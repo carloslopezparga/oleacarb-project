@@ -1,4 +1,6 @@
-# OLEACARB · web v2
+<p align="center">
+<img src="docs/readme/hero.svg" width="100%" alt="OLEACARB: web del proyecto de una planta en Mancha Real (Jaén) que convierte hueso de aceituna en hard carbon para el ánodo de las baterías de ion-sodio, con diagrama de flujo vivo, planta en 3D y simulador Monte Carlo.">
+</p>
 
 Web del proyecto OLEACARB (Grupo T1, Proyectos 55000037, GITI, ETSII-UPM): una planta en Mancha Real (Jaén) que convierte hueso de aceituna en *hard carbon* para el ánodo de las baterías de ion-sodio.
 

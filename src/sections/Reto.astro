@@ -1,6 +1,6 @@
 ---
 import SectionHead from '../components/SectionHead.astro';
-import { key, boneCostPerT, valuePerKgDry, FUEL_PRICE_EUR_KG, plantGWh, economics } from '../lib/data';
+import { key, boneCostPerT, valuePerKgDry, valuePerKgDryFloor, FUEL_PRICE_EUR_KG, plantGWh, economics } from '../lib/data';
 import { num, THIN } from '../lib/format';
 
 const cells = Array.from({ length: 100 }, (_, i) => i);
@@ -8,9 +8,10 @@ const cells = Array.from({ length: 100 }, (_, i) => i);
 const bars = [
   { v: FUEL_PRICE_EUR_KG, d: 2, k: 'como combustible', note: `AVEBIOM, 2T-2026: 204${THIN}€/t sin IVA, entregado`, cls: 'b-muted' },
   { v: boneCostPerT / 1000, d: 2, k: 'le cuesta a la planta, seco y puesto en planta', note: `${num(boneCostPerT)}${THIN}€/t, modelo de la memoria`, cls: 'b-muted' },
-  { v: valuePerKgDry, d: 2, k: 'convertido en ánodo, carbón activo y energía', note: `ventas de un año tipo, ${num(economics.scenarios.C.kpi.sales37, 2)}${THIN}M€, entre ${num(key.hueso_seco_t)}${THIN}t`, cls: 'b-olive' }
+  { v: valuePerKgDryFloor, d: 2, k: 'convertido en ánodo y carbón activo, a 7\u202f€/kg', note: `ventas de un año tipo al precio suelo, ${num(economics.scenarios.SU.kpi.sales37, 1)}${THIN}M€, entre ${num(key.hueso_seco_t)}${THIN}t`, cls: 'b-olive' },
+  { v: valuePerKgDry, d: 2, k: 'convertido en ánodo y carbón activo, a 8\u202f€/kg', note: `ventas de un año tipo en el caso de decisión, ${num(economics.scenarios.RE.kpi.sales37, 1)}${THIN}M€, entre ${num(key.hueso_seco_t)}${THIN}t`, cls: 'b-olive' }
 ];
-const vmax = 1.1;
+const vmax = 1.6;
 ---
 <section id="reto" class="sec on-paper reto" aria-labelledby="reto-h">
   <div class="wrap">
@@ -61,7 +62,7 @@ const vmax = 1.1;
     <figure class="value g12" aria-labelledby="value-cap">
       <figcaption id="value-cap" class="value-cap">
         <h3>Lo que vale un kilo de hueso seco</h3>
-        <p>Convertido en ánodo, carbón activo y energía vale cinco o seis veces más que quemado.</p>
+        <p>Convertido en ánodo y carbón activo vale entre seis y siete veces más que quemado, y la energía de la planta sale del propio hueso.</p>
       </figcaption>
       <div class="vbars" role="list">
         {bars.map(b => (
@@ -71,11 +72,11 @@ const vmax = 1.1;
             <p class="src">{b.note}</p>
           </div>
         ))}
-        <div class="vscale" aria-hidden="true"><span>0</span><span>0,50</span><span>1,00{THIN}€/kg</span></div>
+        <div class="vscale" aria-hidden="true"><span>0</span><span>0,50</span><span>1,00</span><span>1,50{THIN}€/kg</span></div>
       </div>
     </figure>
 
-    <p class="closing g12"><span>Con 1,2–1,5{THIN}kg/kWh, las {num(key.hc_t_diseno_14)}{THIN}t/año del caso de diseño abastecen entre {num(plantGWh.d14.lo, 1)} y {num(plantGWh.d14.hi, 1)}{THIN}GWh de celdas al año ({num(plantGWh.o15.lo, 1)}–{num(plantGWh.o15.hi, 1)}{THIN}GWh con las {num(key.hc_t_objetivo_15)}{THIN}t del 15{THIN}%): una línea piloto grande o una fábrica pequeña.</span></p>
+    <p class="closing g12"><span>Con 1,2–1,5{THIN}kg/kWh, las {num(key.hc_t)}{THIN}t/año de la planta abastecen entre {num(plantGWh.re.lo, 1)} y {num(plantGWh.re.hi, 1)}{THIN}GWh de celdas al año ({num(plantGWh.pr.lo, 1)}–{num(plantGWh.pr.hi, 1)}{THIN}GWh con las {num(key.hc_t_prudente)}{THIN}t de la molienda prudente del 68{THIN}%): una línea piloto grande o una fábrica pequeña.</span></p>
   </div>
 </section>
 
@@ -134,7 +135,7 @@ const vmax = 1.1;
     :global(.js) .vbars:not(.is-in) .fill { transform: scaleX(0); }
     .vbar:nth-child(2) .fill { transition-delay: 120ms; } .vbar:nth-child(3) .fill { transition-delay: 240ms; }
     .vbar .src { margin-top: 6px; }
-    .vscale { display: flex; justify-content: space-between; width: calc(1 / 1.1 * 100%); font: 500 12px var(--f-mono); color: var(--muted); border-top: 1px solid var(--ink); padding-top: 6px; }
+    .vscale { display: flex; justify-content: space-between; width: calc(1.5 / 1.6 * 100%); font: 500 12px var(--f-mono); color: var(--muted); border-top: 1px solid var(--ink); padding-top: 6px; }
 
     .closing { margin-top: clamp(40px, 6vw, 72px); }
     .closing span { grid-column: 3 / 12; font: 400 clamp(20px, 2.1vw, 28px)/1.45 var(--f-serif); font-variation-settings: 'opsz' 28; text-wrap: pretty; }

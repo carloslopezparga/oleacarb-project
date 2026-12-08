@@ -6,13 +6,13 @@ import { key, territory } from '../lib/data';
 import { num, THIN } from '../lib/format';
 import { VIDEO } from '../config';
 
-// key-figures.json: 3.225 t (15 %), 3.010 t (14 %), 61,6 M€, 55 empleos, 72,95 % → 73 %, 0 t, 2 %
+// key-figures.json (memoria final): 4.071 t con tres hornos, 71,2 M€, VAN +30,4 M€ a 8 €/kg, 61 empleos, 100 % del calor, 0 t
 const figs = [
-  { v: key.hc_t_objetivo_15, d: 0, u: 't/año', t: `de <em>hard carbon</em> con un 15${THIN}% de rendimiento (${num(key.hc_t_diseno_14)}${THIN}t con el 14${THIN}% de diseño)` },
+  { v: key.hc_t, d: 0, u: 't/año', t: `de <em>hard carbon</em> con tres hornos (${num(key.hc_kg_por_t_recibida)}${THIN}kg por tonelada de hueso)` },
   { v: key.capex_planta_Meur, d: 1, u: 'M€', t: `de inversión en la planta (±${THIN}30${THIN}%)` },
+  { v: key.escenarios.RE.npv, d: 1, u: 'M€', t: `de VAN a 8${THIN}€/kg, sin ayudas (TIR del ${num(key.escenarios.RE.irr * 100, 1)}${THIN}%)` },
   { v: key.empleos_directos, d: 0, u: '', t: 'empleos directos (tres turnos, cinco equipos)' },
-  { v: Math.round(key.electricidad_propia_pct), d: 0, u: '%', t: 'de la electricidad, producida en la propia planta' },
-  { v: key.vertedero_t, d: 0, u: 't', t: `a vertedero (un ${key.rechazos_a_arido_pct}${THIN}% de rechazos va a árido)` }
+  { v: key.vertedero_t, d: 0, u: 't', t: `a vertedero: los gases dan todo el calor de la planta (un ${key.rechazos_a_arido_pct}${THIN}% de rechazos va a árido)` }
 ];
 const lat = num(territory.planta.lat, 2), lon = num(Math.abs(territory.planta.lon), 2);
 ---

@@ -1,5 +1,5 @@
 {
- "nota": "Etapas del proceso (textos ya revisados), corrientes numeradas del PFD (t/año, t/h, °C) y lista de equipos.",
+ "nota": "Etapas del proceso, corrientes numeradas del PFD (t/año, t/h, °C) y lista de equipos de la ingeniería básica (caso realista, tres hornos).",
  "stages": [
   {
    "short": "Recepción",
@@ -21,7 +21,7 @@
     ],
     [
      "Equipos",
-     "TO-101, CR-101, SI-101/104, AN-101"
+     "BS-101, TO-101, CV-101, CR-101, AN-101, SI-101/104"
     ]
    ]
   },
@@ -40,8 +40,8 @@
      "≈ 0,45 MW de calor residual"
     ],
     [
-     "Equipo",
-     "SE-201, banda de 3 × 14 m"
+     "Equipos",
+     "SE-201 (banda de 3 × 14 m) y FM-201"
     ]
    ]
   },
@@ -49,7 +49,7 @@
    "short": "Pirólisis",
    "title": "Pirólisis a 550 °C",
    "cond": "2 tambores rotatorios indirectos · N₂ · 45 min",
-   "text": "El hueso pierde casi el 80 % de su masa en forma de gases y alquitranes, que van calientes al oxidador térmico. Queda un carbonizado que conserva la forma del hueso. Suponemos un 20,5 % de rendimiento, por debajo del 30–38 % que publican la bibliografía y plantas como Carboliva.",
+   "text": "El hueso pierde dos tercios de su masa en forma de gases y alquitranes, que van calientes al oxidador térmico. Queda un carbonizado que conserva la forma del hueso: el 32 % del hueso seco, el valor que publican la bibliografía y plantas en servicio como Carboliva (30–38 %).",
    "kv": [
     [
      "Entra",
@@ -57,11 +57,11 @@
     ],
     [
      "Carbonizado",
-     "4.319 t/año"
+     "6.742 t/año (32 %)"
     ],
     [
      "Volátiles",
-     "16.751 t/año → oxidador"
+     "14.328 t/año → oxidador"
     ],
     [
      "Equipos",
@@ -73,67 +73,67 @@
    "short": "Lavado",
    "title": "Lavado ácido",
    "cond": "HCl 2 M · 6 h · líquido/sólido 8 L/kg",
-   "text": "Las cenizas del hueso son ricas en calcio y potasio, que estropean la eficiencia del ánodo. Usamos ácido clorhídrico y no sulfúrico porque con sulfúrico se formaría yeso insoluble dentro de los poros. Un filtro prensa separa el sólido y un secadero de paletas lo deja listo para el horno.",
+   "text": "Las cenizas del hueso son ricas en calcio y potasio, que estropean la eficiencia del ánodo. Usamos ácido clorhídrico y no sulfúrico porque con sulfúrico se formaría yeso insoluble dentro de los poros. Tres filtros prensa separan el sólido y un secadero de paletas lo deja listo para el horno.",
    "kv": [
     [
      "Minerales retirados",
-     "130 t/año → sales"
+     "202 t/año → sales"
     ],
     [
      "HCl al 33 %",
-     "≈ 437 t/año"
+     "≈ 682 t/año"
     ],
     [
      "Equipos",
-     "R-401/404 (4 × 15 m³), FP-401/402, SE-401"
+     "R-401/406 (6 × 15 m³), FP-401/403, SE-401"
     ]
    ]
   },
   {
    "short": "Carbonización",
    "title": "Carbonización a 1.300 °C",
-   "cond": "2 hornos de empuje eléctricos · N₂ · 5 °C/min y 2 h de meseta",
-   "text": "Es la etapa que crea el material: a 1.300 °C el carbono se ordena en láminas desordenadas, separadas unos 0,38 nm, con microporos cerrados donde se alojan los iones de sodio. Las gacetas de grafito recorren cada horno en unas once horas.",
+   "cond": "3 hornos de empuje eléctricos · N₂ · 5 °C/min y 2 h de meseta",
+   "text": "Es la etapa que crea el material: a 1.300 °C el carbono se ordena en láminas desordenadas, separadas unos 0,38 nm, con microporos cerrados donde se alojan los iones de sodio. Las gacetas de grafito recorren cada horno en unas once horas. El tercer horno ocupa el hueco que los estudios previos dejaron reservado.",
    "kv": [
     [
      "Entra",
-     "4.190 t/año"
+     "6.540 t/año"
     ],
     [
      "Sale",
-     "3.478 t/año"
+     "5.428 t/año"
     ],
     [
      "Gases",
-     "712 t/año → oxidador"
+     "1.112 t/año → oxidador"
     ],
     [
      "Electricidad",
-     "1,98 kWh por kg de producto"
+     "2,29 kWh por kg de producto"
     ]
    ]
   },
   {
    "short": "Molienda",
    "title": "Molienda y clasificación",
-   "cond": "Molinos de chorro con clasificador · D50 de 5 a 10 µm",
-   "text": "El carbón se microniza con aire comprimido. Un clasificador retira las partículas de menos de 1 µm, que penalizan la eficiencia del primer ciclo, y un separador magnético deja el hierro por debajo de 20 ppm. Los finos no se tiran: se activan con vapor.",
+   "cond": "Molinos de chorro con N₂ en circuito cerrado · D50 de 5 a 10 µm",
+   "text": "El carbón se microniza en tres molinos de chorro. Un clasificador retira las partículas de menos de 1 µm, que penalizan la eficiencia del primer ciclo, y un separador magnético deja el hierro por debajo de 20 ppm. Tres de cada cuatro kilos salen con calidad de ánodo; los finos no se tiran: se activan con vapor.",
    "kv": [
     [
      "Hard carbon",
-     "3.010 t/año (14 % del hueso seco)"
+     "4.071 t/año (18,9 % del hueso seco)"
     ],
     [
      "Finos",
-     "468 t/año → activación"
+     "1.357 t/año → activación"
     ],
     [
      "Carbón activo",
-     "192 t/año"
+     "556 t/año"
     ],
     [
      "Equipos",
-     "MO-601, MC-601/602, CL-601"
+     "MO-601, MC-601/603, CL-601, AC-701"
     ]
    ]
   },
@@ -207,8 +207,8 @@
   {
    "id": "6",
    "name": "Volátiles de pirólisis (gas + alquitranes)",
-   "ta": 16750.65,
-   "th": 2.093831,
+   "ta": 14327.6,
+   "th": 1.79095,
    "T": 550,
    "frm": "Pirólisis",
    "to": "Oxidador térmico"
@@ -216,8 +216,8 @@
   {
    "id": "7",
    "name": "Carbonizado de pirólisis",
-   "ta": 4319.35,
-   "th": 0.539919,
+   "ta": 6742.4,
+   "th": 0.8428,
    "T": 550,
    "frm": "Pirólisis",
    "to": "Lavado ácido"
@@ -225,8 +225,8 @@
   {
    "id": "8",
    "name": "HCl al 33 % de reposición",
-   "ta": 450.0,
-   "th": 0.05625,
+   "ta": 681.978436,
+   "th": 0.085247,
    "T": 20,
    "frm": "Depósitos APQ",
    "to": "Lavado ácido"
@@ -234,8 +234,8 @@
   {
    "id": "9",
    "name": "Minerales disueltos (K, Ca, Mg…)",
-   "ta": 129.5805,
-   "th": 0.016198,
+   "ta": 202.272,
+   "th": 0.025284,
    "T": 40,
    "frm": "Lavado ácido",
    "to": "Neutralización y sales"
@@ -243,8 +243,8 @@
   {
    "id": "10",
    "name": "Carbonizado lavado y seco",
-   "ta": 4189.7695,
-   "th": 0.523721,
+   "ta": 6540.128,
+   "th": 0.817516,
    "T": 120,
    "frm": "Secadero de paletas",
    "to": "Carbonización"
@@ -252,8 +252,8 @@
   {
    "id": "11",
    "name": "Gases de carbonización (CO, H₂, CH₄, alquitranes)",
-   "ta": 712.260815,
-   "th": 0.089033,
+   "ta": 1111.82176,
+   "th": 0.138978,
    "T": 600,
    "frm": "Hornos de empuje",
    "to": "Oxidador térmico"
@@ -261,8 +261,8 @@
   {
    "id": "12",
    "name": "Carbón a 1.300 °C, enfriado",
-   "ta": 3477.508685,
-   "th": 0.434689,
+   "ta": 5428.30624,
+   "th": 0.678538,
    "T": 40,
    "frm": "Hornos de empuje",
    "to": "Molienda"
@@ -270,8 +270,8 @@
   {
    "id": "13",
    "name": "Hard carbon (producto)",
-   "ta": 3010.0,
-   "th": 0.37625,
+   "ta": 4071.22968,
+   "th": 0.508904,
    "T": 30,
    "frm": "Envasado",
    "to": "Clientes"
@@ -279,8 +279,8 @@
   {
    "id": "14",
    "name": "Finos de molienda y clasificación",
-   "ta": 467.508685,
-   "th": 0.058439,
+   "ta": 1357.07656,
+   "th": 0.169635,
    "T": 30,
    "frm": "Clasificador",
    "to": "Activación"
@@ -288,8 +288,8 @@
   {
    "id": "15",
    "name": "Carbón activo (coproducto)",
-   "ta": 191.678561,
-   "th": 0.02396,
+   "ta": 556.40139,
+   "th": 0.06955,
    "T": 30,
    "frm": "Activación",
    "to": "Clientes"
@@ -297,8 +297,8 @@
   {
    "id": "16",
    "name": "Gases de activación",
-   "ta": 275.830124,
-   "th": 0.034479,
+   "ta": 800.67517,
+   "th": 0.100084,
    "T": 850,
    "frm": "Activación",
    "to": "Oxidador térmico"
@@ -307,43 +307,73 @@
  "equipment": [
   {
    "area": "100",
-   "tag": "SI-101/104",
-   "name": "Silos de hueso",
-   "n": 4,
-   "spec": "1.000 m³ útiles c/u (Ø 10,5 × 11,5 m + tolva); 33 días de consumo (2.184 t)",
-   "kw": 15,
-   "mat": "Acero galvanizado",
-   "calc": "24.157 t/año ÷ 365 × 33 d = 2.184 t; ÷ 0,68 t/m³ = 3.212 m³ → 4 × 1.000 m³"
+   "tag": "BS-101",
+   "name": "Báscula puente para camiones",
+   "n": 1,
+   "spec": "60 t, plataforma de 18 × 3 m, lectura en sala de control",
+   "kw": 1,
+   "mat": "Hormigón / acero",
+   "calc": "Camiones de 25 t con margen"
   },
   {
    "area": "100",
    "tag": "TO-101",
-   "name": "Tolva de descarga de camiones",
+   "name": "Tolva de descarga de camiones con extractor de cadenas",
    "n": 1,
-   "spec": "40 m³, parrilla 50 mm, extractor de cadenas 10 t/h",
+   "spec": "40 m³; parrilla de 50 mm; extractor de 10 t/h",
    "kw": 15,
    "mat": "Acero S275 + antidesgaste",
-   "calc": "Descarga de un camión de 25 t en < 15 min"
+   "calc": "Descarga de un camión de 25 t en menos de 15 min"
+  },
+  {
+   "area": "100",
+   "tag": "CV-101",
+   "name": "Cinta transportadora desde El Tejar",
+   "n": 1,
+   "spec": "≈ 250 m; 10 t/h; cubierta; báscula integrada",
+   "kw": 18.5,
+   "mat": "Acero galvanizado / banda EP",
+   "calc": "≈ 6.000 t/año sin camión (≈ 240 cargas menos)"
   },
   {
    "area": "100",
    "tag": "CR-101",
-   "name": "Criba rotativa (trómel) y separador magnético",
+   "name": "Criba rotativa (trómel), separador magnético y detector de metales",
    "n": 1,
-   "spec": "10 t/h; malla 2 y 12 mm; overband + detector de metales",
-   "kw": 11,
+   "spec": "10 t/h; mallas de 2 y 12 mm; overband",
+   "kw": 15,
    "mat": "Acero inoxidable",
-   "calc": "3,3 × caudal medio (3,02 t/h) para trabajar en un turno de descarga"
+   "calc": "3,3 × el caudal medio (3,02 t/h) para trabajar en un turno de descarga"
   },
   {
    "area": "100",
    "tag": "AN-101",
-   "name": "Analizador NIR en línea y muestreador",
+   "name": "Analizador NIR en línea y muestreador automático",
    "n": 1,
    "spec": "Humedad, cenizas y extractivos lote a lote",
    "kw": 2,
    "mat": "—",
    "calc": "—"
+  },
+  {
+   "area": "100",
+   "tag": "EL-101",
+   "name": "Elevador de cangilones a silos",
+   "n": 1,
+   "spec": "10 t/h; 22 m de altura",
+   "kw": 18.5,
+   "mat": "Acero galvanizado",
+   "calc": "—"
+  },
+  {
+   "area": "100",
+   "tag": "SI-101/104",
+   "name": "Silos de hueso con extractor de fondo",
+   "n": 4,
+   "spec": "1.000 m³ útiles c/u (Ø 10,5 × 11,5 m + tolva); 33 días de consumo (2.184 t)",
+   "kw": 7.5,
+   "mat": "Acero galvanizado",
+   "calc": "24.157 t/año ÷ 365 × 33 d = 2.184 t; ÷ 0,68 t/m³ = 3.212 m³ → 4 × 1.000 m³"
   },
   {
    "area": "200",
@@ -356,6 +386,16 @@
    "calc": "Q = 415 kW (ṁ·λ + calor sensible, η = 0,75); área = 326 kg/h ÷ 10 kg/m²·h = 33 m²"
   },
   {
+   "area": "200",
+   "tag": "FM-201",
+   "name": "Filtro de mangas y ventilador del secadero",
+   "n": 1,
+   "spec": "≈ 25.000 m³/h; mangas de poliéster antiestático",
+   "kw": 37,
+   "mat": "Acero al carbono",
+   "calc": "—"
+  },
+  {
    "area": "300",
    "tag": "PI-301/302",
    "name": "Tambores rotatorios de pirólisis (calentamiento indirecto)",
@@ -363,167 +403,207 @@
    "spec": "1,32 t/h de hueso seco c/u; 550 °C; 45 min; Ø 1,8 × 14 m (13 m calentados); sellos con N₂",
    "kw": 45,
    "mat": "Acero refractario AISI 310",
-   "calc": "Q = 1317 kg/h × 1,2 MJ/kg = 439 kW; flujo de pared 6 kW/m² → 73 m² → Ø 1,8 m × 13 m = 74 m²"
+   "calc": "Q = 1317 kg/h × 1,2 MJ/kg = 439 kW; flujo de pared 6 kW/m² → 73 m² → Ø 1,8 × 13 m = 74 m²"
   },
   {
    "area": "300",
    "tag": "EN-301/302",
    "name": "Enfriadores de carbonizado (tornillo encamisado)",
    "n": 2,
-   "spec": "0,27 t/h c/u; de 550 a < 60 °C; agua de refrigeración",
+   "spec": "0,42 t/h c/u; de 550 a < 60 °C; agua de refrigeración",
    "kw": 11,
    "mat": "AISI 316",
-   "calc": "—"
+   "calc": "6.742 t/año ÷ 8.000 h ÷ 2"
   },
   {
    "area": "300",
    "tag": "OX-301",
    "name": "Oxidador térmico de gases",
    "n": 1,
-   "spec": "9,7 MW de combustible medio (diseño 12 MW); ≥ 1.000 °C; ≥ 2 s; Ø 3,2 × 6 m; quemadores bajo NOx",
+   "spec": "7,9 MW de combustible medio (diseño 12 MW); ≥ 1.000 °C; ≥ 2 s; Ø 3,2 × 6 m; quemadores de bajo NOx",
    "kw": 110,
    "mat": "Acero con refractario",
-   "calc": "Humos ≈ 10.481 Nm³/h → 14,1 m³/s a 1.050 °C × 2 s = 28 m³ útiles"
+   "calc": "Humos ≈ 8.571 Nm³/h → 11,5 m³/s a 1.050 °C × 2 s = 23 m³ útiles"
   },
   {
    "area": "300",
    "tag": "CA-301",
    "name": "Caldera de recuperación de aceite térmico",
    "n": 1,
-   "spec": "10 MWt; aceite a 320/250 °C; calor útil medio 8,2 MW",
+   "spec": "10 MWt; aceite a 320/250 °C; calor útil medio 6,7 MW",
    "kw": 90,
    "mat": "Acero al carbono",
-   "calc": "66 GWh/año ÷ 8.000 h = 8,25 MW"
+   "calc": "54,0 GWh/año ÷ 8.000 h = 6,75 MW"
   },
   {
    "area": "300",
    "tag": "DN-301",
-   "name": "Depuración de humos (SNCR + filtro de mangas) y chimenea",
+   "name": "Depuración de humos (SNCR + filtro de mangas), ventilador de tiro y chimenea",
    "n": 1,
-   "spec": "≈ 12.000 Nm³/h; urea; mangas PTFE; chimenea de 30 m con muestreo",
+   "spec": "≈ 12.000 Nm³/h; urea; mangas de PTFE; chimenea de 30 m con plataforma de muestreo",
    "kw": 75,
    "mat": "Acero / PTFE",
-   "calc": "RD 1042/2017 (combustión mediana)"
+   "calc": "RD 1042/2017 (instalaciones de combustión medianas) y condiciones de la AAI"
   },
   {
    "area": "300",
    "tag": "ORC-301",
    "name": "Ciclo orgánico de Rankine (ORC)",
    "n": 1,
-   "spec": "1,0 MWe netos; 6,1 MWt de entrada; condensación a 80/60 °C",
-   "kw": 0,
+   "spec": "0,65 MWe netos; 4,0 MWt de entrada; condensación a 80/60 °C",
+   "kw": 40,
    "mat": "—",
-   "calc": "7,96 GWh ÷ 49,0 GWh = 16 % de rendimiento eléctrico"
+   "calc": "5,19 GWh ÷ 32,0 GWh = 16,2 % de rendimiento eléctrico neto"
+  },
+  {
+   "area": "300",
+   "tag": "AR-301",
+   "name": "Aerorrefrigeradores del condensador del ORC",
+   "n": 1,
+   "spec": "≈ 2,9 MWt; 8 ventiladores",
+   "kw": 88,
+   "mat": "Aluminio / acero galvanizado",
+   "calc": "Calor rechazado por el ORC menos el que aprovecha el secadero de banda"
   },
   {
    "area": "400",
-   "tag": "R-401/404",
+   "tag": "R-401/406",
    "name": "Reactores agitados de lavado ácido",
-   "n": 4,
-   "spec": "15 m³ c/u; HCl 2 M; 6 h + 2 h de carga y descarga; 1,08 t de carbonizado por lote; L/S = 8",
+   "n": 6,
+   "spec": "15 m³ c/u; HCl 2 M; ciclo de 8 h (6 h de reacción + 2 h de carga y descarga); 1,12 t de carbonizado por lote; L/S = 8",
    "kw": 22,
    "mat": "PRFV / acero ebonitado",
-   "calc": "0,54 t/h × 2 h = 1,08 t/lote; × 8 m³/t = 8,6 m³ útiles → 15 m³ nominales"
+   "calc": "0.843 t/h × 1 h 20 min = 1,12 t/lote; × 8 m³/t = 9,0 m³ útiles (60 % del nominal); 8 h ÷ 1 h 20 min = 6 reactores"
   },
   {
    "area": "400",
-   "tag": "FP-401/402",
+   "tag": "FP-401/403",
    "name": "Filtros prensa de membrana",
-   "n": 2,
-   "spec": "≈ 150 m², placas 1.200 × 1.200; lavado y soplado de torta; ciclo de 2 h",
+   "n": 3,
+   "spec": "≈ 150 m²; placas de 1.200 × 1.200 mm; lavado y soplado de torta; ciclo de 2 h",
    "kw": 15,
    "mat": "PP / acero revestido",
-   "calc": "Torta ≈ 2,2 t húmeda por lote (50 % de humedad)"
+   "calc": "Torta ≈ 2,2 t húmeda por lote; 3 filtros con ciclo de 2 h para lotes cada 1 h 20 min (uno en lavado de telas)"
   },
   {
    "area": "400",
    "tag": "SE-401",
    "name": "Secadero de paletas (aceite térmico)",
    "n": 1,
-   "spec": "0,52 t/h de carbonizado seco; evapora 0,52 t/h; 40 m² de intercambio",
-   "kw": 37,
+   "spec": "0,82 t/h de carbonizado seco; evapora ≈ 0,82 t/h; 49 m² de intercambio",
+   "kw": 45,
    "mat": "AISI 316L",
-   "calc": "Q = 524 kg/h × 2,6 MJ/kg ÷ 0,8 = 473 kW; U·ΔT ≈ 15 kW/m² → 32 m²"
+   "calc": "Q = 818 kg/h × 2,6 MJ/kg ÷ 0,8 = 738 kW; U·ΔT ≈ 15 kW/m² → 49 m²"
   },
   {
    "area": "400",
    "tag": "TK-401/402",
    "name": "Depósitos de HCl al 33 % (APQ)",
    "n": 2,
-   "spec": "30 m³ c/u en cubeto; consumo ≈ 437 t/año (≈ 1,6 meses de reserva)",
+   "spec": "30 m³ c/u en cubeto; consumo ≈ 682 t/año (≈ 1,2 meses de reserva)",
    "kw": 0,
    "mat": "PRFV",
-   "calc": "96 t/año de HCl puro estequiométrico × 1,5 = 144 t → ÷ 0,33"
+   "calc": "150 t/año de HCl puro estequiométrico × 1,5 = 225 t → ÷ 0,33"
+  },
+  {
+   "area": "400",
+   "tag": "TK-403/404",
+   "name": "Depósitos de ácido de trabajo (2 M) y de agua de enjuague",
+   "n": 2,
+   "spec": "50 m³ c/u",
+   "kw": 0,
+   "mat": "PRFV",
+   "calc": "—"
+  },
+  {
+   "area": "400",
+   "tag": "P-401/408",
+   "name": "Bombas de ácido, de lodos y de enjuague",
+   "n": 8,
+   "spec": "Centrífugas y de membrana, 5–40 m³/h",
+   "kw": 7.5,
+   "mat": "PVDF / PP",
+   "calc": "—"
   },
   {
    "area": "400",
    "tag": "NE-401",
    "name": "Neutralización con cal y concentración de salmuera",
    "n": 1,
-   "spec": "Reactor de 10 m³ + evaporador de doble efecto 0,5 m³/h; ≈ 274 t/año de sales",
-   "kw": 45,
+   "spec": "Reactor de 10 m³ + evaporador de doble efecto de 0,8 m³/h; ≈ 428 t/año de sales",
+   "kw": 55,
    "mat": "AISI 316L / PRFV",
-   "calc": "Ca(OH)₂ ≈ 53 t/año para el ácido en exceso"
+   "calc": "Ca(OH)₂ ≈ 83 t/año para el ácido en exceso"
   },
   {
    "area": "500",
-   "tag": "HE-501/502",
+   "tag": "HE-501/503",
    "name": "Hornos de empuje eléctricos a 1.300 °C",
-   "n": 2,
-   "spec": "262 kg/h de entrada y 217 kg/h de salida c/u; N₂; 4 filas × 2 pisos; ≈ 30 m; 1,0 MW instalados c/u",
+   "n": 3,
+   "spec": "273 kg/h de entrada y 226 kg/h de salida c/u; N₂; 4 filas × 2 pisos; ≈ 30 m; 1,0 MW instalados c/u",
    "kw": 1000,
-   "mat": "Refractario alúmina / grafito",
-   "calc": "Ciclo = 4,3 h de rampa + 2 h de meseta + 4,7 h de enfriamiento = 11,0 h; 31 gacetas/h → avance 1,62 m/h → 18 m útiles"
+   "mat": "Refractario de alúmina / grafito",
+   "calc": "Ciclo = 4,3 h de rampa + 2 h de meseta + 4,7 h de enfriamiento = 11,0 h; 32 gacetas/h → avance 1,68 m/h → 18 m útiles"
   },
   {
    "area": "500",
-   "tag": "RB-501",
-   "name": "Célula robotizada de llenado y vaciado de gacetas",
-   "n": 1,
-   "spec": "62 gacetas/h; gacetas de grafito 400 × 400 × 120 mm (≈ 8,5 kg)",
+   "tag": "RB-501/503",
+   "name": "Células robotizadas de llenado y vaciado de gacetas (una por horno)",
+   "n": 3,
+   "spec": "32 gacetas/h c/u; gacetas de grafito de 400 × 400 × 120 mm (≈ 8,5 kg)",
    "kw": 40,
    "mat": "—",
-   "calc": "—"
+   "calc": "Una célula por línea: si un horno para, su célula no condiciona a las otras dos"
   },
   {
    "area": "500",
-   "tag": "N2-501",
-   "name": "Generadores de N₂ por PSA y respaldo líquido",
-   "n": 2,
-   "spec": "200 Nm³/h c/u al 99,99 %; depósito de N₂ líquido de 30 m³",
-   "kw": 60,
+   "tag": "N2-501/503",
+   "name": "Generadores de N₂ por PSA y respaldo de N₂ líquido",
+   "n": 3,
+   "spec": "200 Nm³/h c/u al 99,99 %; depósito de N₂ líquido de 30 m³ (≈ 2 días)",
+   "kw": 75,
    "mat": "—",
-   "calc": "2 hornos × 125 Nm³/h + sellos y envasado 50 Nm³/h = 300 Nm³/h; 0,3 kWh/Nm³"
+   "calc": "3 hornos × 125 Nm³/h + sellos, molienda y envasado 68 Nm³/h = 443 Nm³/h (diseño 470); 0,3 kWh/Nm³"
+  },
+  {
+   "area": "500",
+   "tag": "PG-501/502",
+   "name": "Puentes grúa de la nave de hornos",
+   "n": 2,
+   "spec": "10 t; 18 m de luz",
+   "kw": 15,
+   "mat": "Acero",
+   "calc": "Montaje y cambio de resistencias y refractario"
   },
   {
    "area": "600",
    "tag": "MO-601",
    "name": "Premolino de púas",
    "n": 1,
-   "spec": "0,43 t/h a < 150 µm",
-   "kw": 22,
+   "spec": "0,68 t/h a < 150 µm",
+   "kw": 30,
    "mat": "AISI 316 endurecido",
    "calc": "—"
   },
   {
    "area": "600",
-   "tag": "MC-601/602",
-   "name": "Molinos de chorro de lecho fluidizado con clasificador",
-   "n": 2,
-   "spec": "217 kg/h c/u; D50 5–10 µm; aire a 6 bar",
+   "tag": "MC-601/603",
+   "name": "Molinos de chorro de lecho fluidizado con clasificador integrado",
+   "n": 3,
+   "spec": "226 kg/h c/u; D50 de 5–10 µm; N₂ a 6 bar en circuito cerrado",
    "kw": 30,
    "mat": "Revestimiento cerámico",
-   "calc": "435 kg/h × 4 Nm³/kg = 1.739 Nm³/h de aire"
+   "calc": "679 kg/h × 4 Nm³/kg = 2.714 Nm³/h de N₂ de molienda"
   },
   {
    "area": "600",
-   "tag": "CP-601/602",
+   "tag": "CP-601/603",
    "name": "Compresores de tornillo exentos de aceite",
-   "n": 2,
-   "spec": "1.800 Nm³/h a 7 bar c/u (uno en reserva)",
-   "kw": 200,
+   "n": 3,
+   "spec": "1.400 Nm³/h a 7 bar c/u (dos en servicio y uno de reserva); secador y filtros",
+   "kw": 160,
    "mat": "—",
-   "calc": "0,11 kWh/Nm³ × 1.750 Nm³/h ≈ 190 kW"
+   "calc": "0,11 kWh/Nm³ × 2.714 Nm³/h ≈ 299 kW en servicio"
   },
   {
    "area": "600",
@@ -531,7 +611,7 @@
    "name": "Clasificador de corte fino, tamiz de seguridad y desferrizador",
    "n": 1,
    "spec": "Corte < 1 µm; tamiz ultrasónico de 45 µm; separador magnético de 12.000 G",
-   "kw": 20,
+   "kw": 22,
    "mat": "AISI 316L",
    "calc": "Fe < 20 ppm"
   },
@@ -540,9 +620,19 @@
    "tag": "EV-601",
    "name": "Homogeneizador de lotes y envasadora en N₂",
    "n": 1,
-   "spec": "Lotes de 10 t; big bag de 500 kg y bidón de 100 kg; paletizado robotizado",
-   "kw": 35,
+   "spec": "Lotes de 10 t; big bags de 500 kg y bidones de 100 kg; paletizado robotizado",
+   "kw": 45,
    "mat": "AISI 316L",
+   "calc": "407 lotes al año"
+  },
+  {
+   "area": "600",
+   "tag": "FD-601",
+   "name": "Filtro de polvo y ventilador de la sala de molienda",
+   "n": 1,
+   "spec": "≈ 15.000 m³/h; cartuchos con limpieza por pulsos",
+   "kw": 30,
+   "mat": "AISI 304",
    "calc": "—"
   },
   {
@@ -550,20 +640,50 @@
    "tag": "AC-701",
    "name": "Horno rotatorio de activación con vapor",
    "n": 1,
-   "spec": "58 kg/h de finos; 850–900 °C; Ø 0,9 × 8 m; vapor ≈ 2 kg/kg",
-   "kw": 40,
+   "spec": "170 kg/h de finos; 850–900 °C; Ø 1,0 × 10 m; vapor ≈ 2 kg/kg",
+   "kw": 45,
    "mat": "AISI 310",
-   "calc": "468 t/año × 41 % = 192 t/año de carbón activo"
+   "calc": "1.357 t/año × 41 % = 556 t/año de carbón activo"
+  },
+  {
+   "area": "700",
+   "tag": "GV-701",
+   "name": "Generador de vapor calentado con aceite térmico",
+   "n": 1,
+   "spec": "≈ 0,4 t/h de vapor a 6 bar",
+   "kw": 5.5,
+   "mat": "Acero al carbono",
+   "calc": "—"
   },
   {
    "area": "800",
    "tag": "CT-801",
-   "name": "Centro de seccionamiento y transformación",
+   "name": "Centro de seccionamiento, medida y transformación",
    "n": 1,
-   "spec": "20 kV; 2 × 2.000 kVA; grupo electrógeno de emergencia 500 kVA",
+   "spec": "20 kV; 2 × 2.500 kVA (TR-1 20/0,72 kV para los hornos y TR-2 20/0,42 kV); potencia contratada ≈ 2,5 MW",
    "kw": 0,
    "mat": "—",
-   "calc": "Punta ≈ 2,4 MW"
+   "calc": "Demanda media 2,3 MW; máxima demanda ≈ 3,0 MW (3,3 MVA); punta de red ≈ 2,4 MW con el ORC en servicio"
+  },
+  {
+   "area": "800",
+   "tag": "GE-801",
+   "name": "Grupo electrógeno de emergencia",
+   "n": 1,
+   "spec": "500 kVA, gasóleo; arranque < 15 s",
+   "kw": 0,
+   "mat": "—",
+   "calc": "Servicios esenciales: SIS, purga con N₂, control, alumbrado de emergencia y PCI"
+  },
+  {
+   "area": "800",
+   "tag": "SAI-801",
+   "name": "Sistemas de alimentación ininterrumpida",
+   "n": 2,
+   "spec": "60 kVA c/u, 30 min de autonomía",
+   "kw": 0,
+   "mat": "—",
+   "calc": "Control, SIS y comunicaciones"
   },
   {
    "area": "800",
@@ -580,7 +700,7 @@
    "tag": "GN-801",
    "name": "Planta satélite de GNL (respaldo y arranques)",
    "n": 1,
-   "spec": "Depósito de 60 m³ y vaporizadores",
+   "spec": "Depósito de 60 m³ y vaporizadores atmosféricos",
    "kw": 0,
    "mat": "—",
    "calc": "≈ 1.000 MWh/año"
@@ -588,12 +708,42 @@
   {
    "area": "800",
    "tag": "RF-801",
-   "name": "Aerorrefrigeradores y torre de refrigeración",
+   "name": "Torre de refrigeración en circuito cerrado y bombas",
    "n": 1,
-   "spec": "Disipación del condensador del ORC y de los enfriadores",
-   "kw": 120,
+   "spec": "≈ 2,5 MWt; enfriadores, hornos y compresores",
+   "kw": 75,
    "mat": "—",
    "calc": "—"
+  },
+  {
+   "area": "800",
+   "tag": "PCI-801",
+   "name": "Grupo de bombeo contra incendios (eléctrica, diésel y jockey)",
+   "n": 1,
+   "spec": "UNE-EN 12845; 2 × 270 m³/h a 10 bar; depósito de 600 m³",
+   "kw": 110,
+   "mat": "—",
+   "calc": "RSCIEI (RD 2267/2004) y RIPCI (RD 513/2017)"
+  },
+  {
+   "area": "800",
+   "tag": "AA-801",
+   "name": "Climatización de la sala limpia, oficinas y sala de control",
+   "n": 1,
+   "spec": "Sala limpia ISO 8 con filtración HEPA; VRV en oficinas",
+   "kw": 75,
+   "mat": "—",
+   "calc": "—"
+  },
+  {
+   "area": "800",
+   "tag": "TA-801",
+   "name": "Tratamiento de agua (descalcificación y ósmosis)",
+   "n": 1,
+   "spec": "6 m³/h",
+   "kw": 15,
+   "mat": "—",
+   "calc": "Agua de calderas, torres y enjuague final"
   },
   {
    "area": "900",
@@ -603,23 +753,33 @@
    "spec": "Granulometría láser, BET, DRX, ICP-OES, CHNS, TGA; caja de guantes con Ar; 64 canales de ciclado",
    "kw": 60,
    "mat": "—",
+   "calc": "≈ 407 lotes al año con certificado"
+  },
+  {
+   "area": "900",
+   "tag": "TM-901",
+   "name": "Taller de mantenimiento y almacén de repuestos",
+   "n": 1,
+   "spec": "Torno, fresadora, soldadura; almacén de 400 k€",
+   "kw": 35,
+   "mat": "—",
    "calc": "—"
   }
  ],
  "por_tonelada": {
-  "nota": "Lo que pasa con 1.000 kg de hueso tal como llega (11 % de humedad), caso de diseño 14 %. kg.",
+  "nota": "Lo que pasa con 1.000 kg de hueso tal como llega (11 % de humedad), caso realista (pirólisis 32 %, molienda 75 %). kg.",
   "agua_evaporada": 107.8,
   "rechazos": 20.0,
   "a_pirolisis": 872.2,
-  "volatiles": 693.399,
-  "carbonizado": 178.801,
-  "minerales": 5.36403,
-  "lavado": 173.43697,
-  "gases_carbonizacion": 29.484285,
-  "carbonizado_1300": 143.952685,
-  "hard_carbon": 124.6,
-  "finos": 19.352685,
-  "carbon_activo": 7.934601,
+  "volatiles": 593.096,
+  "carbonizado": 279.104,
+  "minerales": 8.37312,
+  "lavado": 270.73088,
+  "gases_carbonizacion": 46.02425,
+  "carbonizado_1300": 224.70663,
+  "hard_carbon": 168.529973,
+  "finos": 56.176658,
+  "carbon_activo": 23.03243,
   "temperaturas_C": {
    "nota": "De la tabla de corrientes y las condiciones de cada etapa",
    "recepcion": 20,

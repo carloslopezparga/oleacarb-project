@@ -1,6 +1,6 @@
 <script lang="ts">
-  /* Simulador financiero en vivo. Todo el cálculo es el modelo de la memoria (src/lib/model.ts),
-     con las correcciones de BASE y la regla de ayudas de src/lib/sim.ts. */
+  /* Simulador financiero en vivo. Todo el cálculo es el modelo de la memoria final (src/lib/model.ts
+     y el caso realista de src/lib/realista.ts), con la regla de ayudas de src/lib/sim.ts. */
   import { onMount } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
@@ -14,10 +14,10 @@
   interface TRow { label: string; key: string; lo: number; hi: number; fmt: string }
   interface MCData {
     n: number;
-    hoy: { price_hc: number[]; yield_hc: number[] };
-    condicionado_al_hito_2: { price_hc: number[]; yield_hc: number[] };
+    hoy: { price_hc: number[]; char_yield: number[]; mill: number[] };
+    hitos: { price_hc: number[]; char_yield: number[]; mill: number[] };
     comunes: MCConfig['comunes'];
-    resultados: { hoy: { p_pos: number }; condicionado: { p_pos: number } };
+    resultados: { hoy: { p_pos: number }; hitos: { p_pos: number } };
   }
   let { presets, sliders, tornado, mc, initial }: { presets: Preset[]; sliders: Slider[]; tornado: TRow[]; mc: MCData; initial: SimState } = $props();
 
@@ -42,7 +42,7 @@
     kMin.target = v.pmin; fcT.target = v.fc;
   });
   onMount(() => {
-    // Lee el estado compartido de la URL: ?p=7&y=0.15&ms=21500&cx=1&b=150&a=0
+    // Lee el estado compartido de la URL: ?p=8&cy=0.32&mi=0.75&ms=21500&cx=1&b=150&a=0
     const q = new URLSearchParams(location.search);
     const rd = (k: string, s: Slider | undefined, fallback: number) => {
       const v = Number(q.get(k));
@@ -50,7 +50,7 @@
       if (s?.options) return s.options.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
       return Math.min(s?.max ?? v, Math.max(s?.min ?? v, v));
     };
-    st = { price_hc: rd('p', S.price_hc, st.price_hc), yield_hc: rd('y', S.yield_hc, st.yield_hc), ms: rd('ms', S.ms, st.ms),
+    st = { price_hc: rd('p', S.price_hc, st.price_hc), char_yield: rd('cy', S.char_yield, st.char_yield), mill: rd('mi', S.mill, st.mill), ms: rd('ms', S.ms, st.ms),
       capex_f: rd('cx', S.capex_f, st.capex_f), p_bone: rd('b', S.p_bone, st.p_bone), aid_ier: rd('a', S.aid_ier, st.aid_ier) };
     const go = () => {
       rolled = true;
@@ -66,7 +66,7 @@
 
   // ---------- URL compartible ----------
   let urlT = 0;
-  const query = () => `?p=${st.price_hc}&y=${st.yield_hc}&ms=${st.ms}&cx=${st.capex_f}&b=${st.p_bone}&a=${st.aid_ier}`;
+  const query = () => `?p=${st.price_hc}&cy=${st.char_yield}&mi=${st.mill}&ms=${st.ms}&cx=${st.capex_f}&b=${st.p_bone}&a=${st.aid_ier}`;
   function touchUrl() {
     clearTimeout(urlT);
     urlT = window.setTimeout(() => history.replaceState(null, '', location.pathname + query() + '#simulador'), 350);
@@ -115,7 +115,6 @@
     if (fmt === 'x') return '×' + num(v, 2);
     if (fmt === 'pct0') return pct(v, 0);
     if (fmt === 'pct') return pct(v, 0);
-    if (fmt === 'staff') return (v > 47008.35 ? '+' : '−') + '15' + THIN + '%';
     if (key === 'delay') return num(v) + THIN + (v === 1 ? 'año' : 'años');
     const d = /\{:\.(\d)f\}/.exec(fmt); return num(v, d ? Number(d[1]) : 0);
   };
@@ -136,30 +135,30 @@
   });
 
   // ---------- Monte Carlo (Web Worker, bajo demanda) ----------
-  type MCMode = 'hoy' | 'cond';
+  type MCMode = 'hoy' | 'hitos';
   let mcMode: MCMode = $state('hoy');
   let mcVals: number[] = $state([]);
   let mcRun = $state(false);
   let worker: Worker | null = null;
-  const BIN = 2.5, LO = -55, HI = 45;
+  const BIN = 2.5, LO = -40, HI = 80;
   const bins = $derived.by(() => {
     const b = new Array(Math.round((HI - LO) / BIN)).fill(0);
     for (const v of mcVals) { const k = Math.min(b.length - 1, Math.max(0, Math.floor((v - LO) / BIN))); b[k]++; }
     return b;
   });
   const pPos = $derived(mcVals.length ? mcVals.filter(v => v > 0).length / mcVals.length : NaN);
-  const memo = $derived(mcMode === 'hoy' ? mc.resultados.hoy.p_pos : mc.resultados.condicionado.p_pos);
+  const memo = $derived(mcMode === 'hoy' ? mc.resultados.hoy.p_pos : mc.resultados.hitos.p_pos);
   function launch() {
     worker?.terminate();
     mcVals = []; mcRun = true;
     worker = new Worker(new URL('../workers/montecarlo.worker.ts', import.meta.url), { type: 'module' });
-    const m = mcMode === 'hoy' ? mc.hoy : mc.condicionado_al_hito_2;
-    const cfg: MCConfig = { modo: { price_hc: m.price_hc as Tri, yield_hc: m.yield_hc as Tri }, comunes: mc.comunes };
+    const m = mcMode === 'hoy' ? mc.hoy : mc.hitos;
+    const cfg: MCConfig = { modo: { price_hc: m.price_hc as Tri, char_yield: m.char_yield as Tri, mill: m.mill as Tri }, comunes: mc.comunes };
     worker.onmessage = (e: MessageEvent<{ values: number[]; done: boolean }>) => {
       mcVals = mcVals.concat(e.data.values);
       if (e.data.done) { mcRun = false; worker?.terminate(); worker = null; }
     };
-    // semillas 7 (hoy) y 8 (condicionado), como en la memoria
+    // semillas 7 (hoy) y 8 (con los hitos), como en la memoria
     worker.postMessage({ n: mc.n, seed: mcMode === 'hoy' ? 7 : 8, cfg });
   }
   function setMc(m: MCMode) { if (m !== mcMode) { mcMode = m; worker?.terminate(); worker = null; mcRun = false; mcVals = []; } }
@@ -201,7 +200,7 @@
               {:else if k === 'ms'}{num(st[k])}{THIN}t/año
               {:else if k === 'capex_f'}{st[k] === 1 ? '±0' : (st[k] > 1 ? '+' : '−') + num(Math.abs(st[k] - 1) * 100)}{THIN}% · ×{num(st[k], 2)}
               {:else if k === 'p_bone'}{num(st[k])}{THIN}€/t
-              {:else if k === 'yield_hc'}{num(st[k] * 100, 1)}{THIN}%{/if}
+              {:else if k === 'char_yield' || k === 'mill'}{num(st[k] * 100, 1)}{THIN}%{/if}
             </output>
           </label>
           <div class="rail" style:--f={`${fill(k)}%`}>
@@ -213,8 +212,9 @@
             {/if}
           </div>
           {#if k === 'price_hc'}<small>{s.nota} · la marca es el precio mínimo para VAN = 0</small>
-          {:else if k === 'ms'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/año de <em>hard carbon</em> y {num(st.ms / 0.89)}{THIN}t de hueso comprado (ms / 0,89). Diseño: 21.500{THIN}t.</small>
-          {:else if k === 'capex_f'}<small>Inversión total en planta: {num(r.capex, 1)}{THIN}M€ (precisión de estudios previos: ±{THIN}30{THIN}%)</small>
+          {:else if k === 'mill'}<small>{s.nota} · rendimiento global: {num(r.b.hc / r.p.ms * 100, 1)}{THIN}% del hueso seco{#if r.p.ms < st.ms - 0.5} · hornos llenos: se compra menos hueso{/if}</small>
+          {:else if k === 'ms'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/año de <em>hard carbon</em> con {r.plant.nf} hornos y {num(r.p.ms / 0.89)}{THIN}t de hueso comprado (ms / 0,89). Diseño: 21.500{THIN}t.</small>
+          {:else if k === 'capex_f'}<small>Inversión total en planta: {num(r.capex, 1)}{THIN}M€ (precisión de ingeniería básica: ±{THIN}30{THIN}%)</small>
           {:else if s.nota}<small>{s.nota}</small>{/if}
         </div>
       {/each}
@@ -278,7 +278,7 @@
       <div class="sens">
         <section class="tor" id="pan-tor" role="tabpanel" aria-labelledby="tab-tor" class:on={tab === 'tornado'}>
           <h3>Qué mueve el VAN alrededor de este punto</h3>
-          <p class="sub">Once parámetros entre sus valores bajo y alto (memoria, anexo C). La línea es el VAN actual: {signed(r.npv, 1)}{THIN}M€.</p>
+          <p class="sub">Diez parámetros entre sus valores bajo y alto (memoria final, capítulo 23). La línea es el VAN actual: {signed(r.npv, 1)}{THIN}M€.</p>
           <div class="tor-w" bind:clientWidth={tw}>
             {#if tX.lw === 0}
               <ol class="tor-m" role="list">
@@ -315,11 +315,11 @@
 
         <section class="mc" id="pan-mc" role="tabpanel" aria-labelledby="tab-mc" class:on={tab === 'mc'}>
           <h3>¿Con qué probabilidad el VAN es positivo?</h3>
-          <p class="sub">4.000 escenarios con las distribuciones triangulares de la memoria (precio, rendimiento, inversión, hueso, electricidad, ayuda y retraso).</p>
+          <p class="sub">4.000 escenarios con las distribuciones triangulares de la memoria (precio, pirólisis, molienda, inversión, hueso, electricidad, ayuda y retraso).</p>
           <div class="mc-ctrl">
             <div class="seg" role="group" aria-label="Distribución">
               <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hoy'} onclick={() => setMc('hoy')}>Hoy</button>
-              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'cond'} onclick={() => setMc('cond')}>Condicionado al Hito 2</button>
+              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hitos'} onclick={() => setMc('hitos')}>Si se cumplen los hitos</button>
             </div>
             <button type="button" class="btn btn--ink" onclick={launch} disabled={mcRun}>{mcRun ? 'Simulando…' : `Lanzar ${num(mc.n)} simulaciones`}</button>
           </div>
@@ -338,7 +338,7 @@
               {/each}
               <line x1={hx(0)} x2={hx(0)} y1="10" y2="160" class="base" />
               <line x1="36" x2={hw - 10} y1="160" y2="160" class="zero" />
-              {#each [-50, -25, 0, 25] as tk (tk)}
+              {#each [-25, 0, 25, 50] as tk (tk)}
                 <text x={hx(tk)} y="178" class="ax" text-anchor="middle">{num(tk)}</text>
               {/each}
               <text x={hw - 10} y="178" class="ax" text-anchor="end">VAN, M€</text>

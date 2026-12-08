@@ -47,7 +47,7 @@ for (const w of [390, 1440]) {
   const sk = await p.locator('.sk').evaluate(e => { const r = e.getBoundingClientRect(); return { x: 0, y: r.top + scrollY, width: innerWidth, height: r.height }; });
   await shot(p, `${w}-balances-energia`, { clip: sk, fullPage: true });
   // simulador con cada escenario
-  for (const name of ['Prudente', 'Condiciones del Hito 2', 'Hito 2 + ayudas', 'Optimista']) {
+  for (const name of ['Prudente', 'Suelo', 'Realista', 'Realista + ayudas']) {
     await p.evaluate(() => document.getElementById('simulador').scrollIntoView());
     await p.getByRole('button', { name, exact: true }).click();
     await p.waitForTimeout(700);
@@ -63,6 +63,8 @@ for (const w of [390, 1440]) {
   // la maqueta 3D, en un navegador con WebGL por software
   const gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const gctx = await gl.newContext({ viewport: { width: w, height: m ? 844 : 900 }, isMobile: m, hasTouch: m });
+  // la web solo ofrece la maqueta con 4 hilos o más; en máquinas de 2 núcleos se simula para poder capturarla
+  await gctx.addInitScript(() => { const hc = navigator.hardwareConcurrency || 0; Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => Math.max(4, hc) }); });
   const gp = await gctx.newPage();
   await gp.goto(BASE + '/#planta', { waitUntil: 'networkidle' });
   await gp.waitForTimeout(1200);
@@ -71,9 +73,12 @@ for (const w of [390, 1440]) {
     await gp.locator('.p3d').evaluate(e => e.scrollIntoView({ block: 'center' }));
     await gp.waitForTimeout(3500);
     await shot(gp, `${w}-planta-3d`);
-    await gp.click('.p3d-tour');
-    await gp.waitForTimeout(9500);
-    await shot(gp, `${w}-planta-3d-recorrido`);
+    // el recorrido con WebGL por software puede tardar más que el tiempo de espera de Playwright: si falla, se sigue
+    try {
+      await gp.click('.p3d-tour', { timeout: 15000 });
+      await gp.waitForTimeout(9500);
+      await shot(gp, `${w}-planta-3d-recorrido`);
+    } catch (e) { console.warn('recorrido 3D sin captura:', e.message.split('\n')[0]); }
   }
   await gl.close();
   // /video y 404

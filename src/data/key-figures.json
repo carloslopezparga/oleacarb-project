@@ -1,23 +1,31 @@
 {
- "nota": "Cifras de la memoria del proyecto (modelo revisado, euros constantes de 2026). Caso de decisión: C (precio 7 €/kg, rendimiento 15 %, sin ayudas).",
+ "nota": "Cifras de la memoria final (ingeniería básica, euros constantes de 2026). Caso de decisión: realista (8 €/kg, pirólisis 32 %, molienda 75 %, tres hornos, sin ayudas).",
  "hueso_recibido_t": 24157.303371,
  "hueso_seco_t": 21500.0,
  "humedad_recepcion": 0.11,
- "hc_t_diseno_14": 3010.0,
- "hc_t_objetivo_15": 3225.0,
- "carbon_activo_t_14": 191.678561,
- "carbon_activo_t_15": 103.528561,
- "capex_planta_Meur": 61.566214,
- "capex_acumulado_con_fases_Meur": 65.3,
- "capex_precision": "±30 % (estudio previo)",
- "empleos_directos": 55,
+ "pirolisis": 0.32,
+ "molienda": 0.75,
+ "rendimiento_global": 0.18936,
+ "hornos": 3,
+ "hc_t": 4071.22968,
+ "hc_t_prudente": 3691.248243,
+ "hc_kg_por_t_recibida": 168.529973,
+ "carbon_activo_t": 556.40139,
+ "carbon_activo_t_prudente": 712.193779,
+ "capex_planta_Meur": 71.237379,
+ "capex_acumulado_con_fases_Meur": 74.937379,
+ "capex_precision": "±30 % (ingeniería básica, sin ofertas firmes)",
+ "pem_Meur": 46.622099,
+ "pec_Meur": 55.480297,
+ "empleos_directos": 61,
  "turnos": "3 turnos diarios, 5 equipos",
- "electricidad_propia_pct": 72.951037,
+ "electricidad_propia_pct": 35.664688,
+ "electricidad_GWh": 18.261564,
  "calor_proceso_propio_pct": 100,
- "conexion_red_MW": 1.2,
- "conexion_red_sin_ORC_MW": 2.6,
- "carbono_fijado_pct": 28.743969,
- "huella_kgCO2_por_kg": 0.205485,
+ "conexion_red_MW": 2.5,
+ "orc_MWe": 0.649116,
+ "carbono_fijado_pct": 41.360241,
+ "huella_kgCO2_por_kg": 0.357061,
  "vertedero_t": 0,
  "rechazos_a_arido_pct": 2,
  "parcela_m": [
@@ -25,73 +33,104 @@
   200
  ],
  "parcela_m2": 40000,
+ "superficie_construida_m2": 10630,
  "arranque": "enero de 2032",
  "tasa_real": 0.08,
  "horizonte": "2027-2051",
+ "ventas_ano_tipo_Meur": 32.288711,
+ "ebitda_ano_tipo_Meur": 17.645994,
+ "margen_ano_tipo": 0.546507,
+ "coste_caja_eur_kg": 3.437562,
+ "coste_completo_eur_kg": 5.313547,
  "financiacion": {
   "deuda_pct": 45,
   "interes_real": 0.035,
-  "aportacion_maxima_Meur": 41.877441,
-  "tir_accionista": 0.094937,
-  "dscr_min": 1.982377
+  "prestamo_Meur": 31.831821,
+  "aportacion_maxima_Meur": 45.449158,
+  "tir_accionista": 0.170906,
+  "dscr_min": 3.024417
  },
  "montecarlo": {
-  "p_van_pos_hoy": 0.149,
-  "p_van_pos_condicionado": 0.87575
+  "p_van_pos_hoy": 0.7935,
+  "p_van_pos_hitos": 0.99925
  },
- "ayudas_totales_CA_Meur": 18.48,
+ "puente_EP_IB": [
+  {
+   "paso": "EP: 7 €/kg, 15 %, dos hornos",
+   "npv": -0.238526,
+   "delta": null
+  },
+  {
+   "paso": "+ rendimiento realista (32 % / 75 %) y tercer horno, a 7 €/kg",
+   "npv": 12.434197,
+   "delta": 12.672723
+  },
+  {
+   "paso": "+ precio objetivo de 8 €/kg",
+   "npv": 30.393945,
+   "delta": 17.959748
+  }
+ ],
  "escenarios": {
-  "P": {
+  "PR": {
    "name": "Prudente",
    "params": {
-    "price_hc": 6.0,
-    "yield_hc": 0.14,
+    "price_hc": 7.0,
+    "char_yield": 0.32,
+    "mill": 0.68,
     "aid_ier": 0.0,
     "aid_test": 0.0
    },
-   "npv": -18.09637,
-   "irr": 0.032407,
-   "pb": 15.358273,
-   "breakeven": 7.343604
+   "npv": 1.979607,
+   "irr": 0.084048,
+   "pb": 8.994807,
+   "breakeven": 6.880044,
+   "hc_t": 3691.248243
   },
-  "C": {
-   "name": "Condiciones del Hito 2",
+  "SU": {
+   "name": "Suelo",
    "params": {
     "price_hc": 7.0,
-    "yield_hc": 0.15,
+    "char_yield": 0.32,
+    "mill": 0.75,
     "aid_ier": 0.0,
     "aid_test": 0.0
    },
-   "npv": -0.238526,
-   "irr": 0.079439,
-   "pb": 9.307057,
-   "breakeven": 7.016543
+   "npv": 12.434197,
+   "irr": 0.104329,
+   "pb": 7.858219,
+   "breakeven": 6.295786,
+   "hc_t": 4071.22968
   },
-  "CA": {
-   "name": "Condiciones + ayudas",
-   "params": {
-    "price_hc": 7.0,
-    "yield_hc": 0.15,
-    "aid_ier": 0.3,
-    "aid_test": 0.4
-   },
-   "npv": 9.431939,
-   "irr": 0.10576,
-   "pb": 7.509772,
-   "breakeven": 6.325016
-  },
-  "O": {
-   "name": "Optimista",
+  "RE": {
+   "name": "Realista (decisión)",
    "params": {
     "price_hc": 8.0,
-    "yield_hc": 0.16,
+    "char_yield": 0.32,
+    "mill": 0.75,
+    "aid_ier": 0.0,
+    "aid_test": 0.0
+   },
+   "npv": 30.393945,
+   "irr": 0.135858,
+   "pb": 6.489402,
+   "breakeven": 6.295786,
+   "hc_t": 4071.22968
+  },
+  "RA": {
+   "name": "Realista + ayudas",
+   "params": {
+    "price_hc": 8.0,
+    "char_yield": 0.32,
+    "mill": 0.75,
     "aid_ier": 0.3,
     "aid_test": 0.4
    },
-   "npv": 29.118182,
-   "irr": 0.151117,
-   "pb": 5.676695,
-   "breakeven": 6.069485
+   "npv": 41.780952,
+   "irr": 0.168183,
+   "pb": 5.177831,
+   "breakeven": 5.661776,
+   "hc_t": 4071.22968
   }
  }
 }

@@ -1,12 +1,13 @@
-/* Monte Carlo del VAN con las distribuciones de economics.json → montecarlo.
- * Triangulares (mín, moda, máx) e independientes; ayuda y retraso discretos.
+/* Monte Carlo del VAN con las distribuciones de economics.json → montecarlo (memoria final, cap. 23).
+ * Triangulares (mín, moda, máx) e independientes; ayuda y retraso discretos. Planta de tres hornos:
+ * si la pirólisis da más carbonizado del que caben los hornos, se compra menos hueso (simulate → caseRun).
  * PRNG con semilla (mulberry32) para que el resultado sea reproducible. */
 import { simulate } from './sim';
 
 export type Tri = [number, number, number];
 export interface Discrete { valores: number[]; prob: number[] }
 export interface MCConfig {
-  modo: { price_hc: Tri; yield_hc: Tri };
+  modo: { price_hc: Tri; char_yield: Tri; mill: Tri };
   comunes: { capex_f: Tri; p_bone: Tri; p_el: Tri; aid_ier: Discrete; delay: Discrete };
 }
 
@@ -38,7 +39,8 @@ export function discrete(u: number, d: Discrete): number {
 export function draw(rand: () => number, cfg: MCConfig): number {
   const over = {
     price_hc: triangular(rand(), cfg.modo.price_hc),
-    yield_hc: triangular(rand(), cfg.modo.yield_hc),
+    char_yield: triangular(rand(), cfg.modo.char_yield),
+    mill: triangular(rand(), cfg.modo.mill),
     capex_f: triangular(rand(), cfg.comunes.capex_f),
     p_bone: triangular(rand(), cfg.comunes.p_bone),
     p_el: triangular(rand(), cfg.comunes.p_el),

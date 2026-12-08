@@ -2,7 +2,7 @@
 import { tonne, tonneKWh, process } from '../lib/data';
 import { num, THIN } from '../lib/format';
 
-/* ------------ pasos (process.json → por_tonelada y temperaturas_C, caso de diseño 14 %) ------------ */
+/* ------------ pasos (process.json → por_tonelada y temperaturas_C, caso realista: pirólisis 32 %, molienda 75 %) ------------ */
 const T = tonne.T;
 const steps = [
   { n: 1, name: 'Recepción', kg: tonne.tras_recepcion, t: T.recepcion, tLabel: `${T.recepcion}${THIN}°C`,
@@ -30,7 +30,7 @@ function mulberry32(a: number) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; 
 const rnd = mulberry32(7);
 const r = (a: number, b: number) => a + (b - a) * rnd();
 
-// Escala por raíz cúbica de la masa, para que el encogimiento se perciba (124,6 kg → 0,50).
+// Escala por raíz cúbica de la masa, para que el encogimiento se perciba (168,5 kg → 0,55).
 const scaleOf = (kg: number) => Math.cbrt(kg / 1000);
 
 // Partículas de cada salida: salen del hueso y abandonan el cuadro en la dirección de su corriente.

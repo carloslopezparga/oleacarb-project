@@ -6,7 +6,7 @@ import { arc } from 'd3-shape';
 import { balances, key, elec } from '../lib/data';
 import { num, THIN } from '../lib/format';
 
-// Anillo de electricidad (balances.json → energy.electricidad): ORC 62,6 %, FV 10,4 %, red 27,0 % de 12,71 GWh/año.
+// Anillo de electricidad (balances.json → energy.electricidad): ORC 28,4 %, FV 7,2 %, red 64,3 % de 18,26 GWh/año.
 const parts = [
   { k: 'ORC', v: elec.orc, cls: 'r-orc', t: 'con el calor de los gases' },
   { k: 'Fotovoltaica', v: elec.fv, cls: 'r-fv', t: 'en cubierta, 0,8 MWp' },
@@ -19,21 +19,21 @@ const segs = parts.map(p => {
   return { ...p, d: arc()({ innerRadius: r0, outerRadius: R, startAngle: a0, endAngle: a1, padAngle: 0.012 } as never) as string };
 });
 const m = balances.mass, e = balances.energy;
-// Entradilla: 124,6 kg de hard carbon por tonelada → 12,5 de cada 100; gases a oxidador = (693,4 + 29,5) kg/t + 275,8 t/año de activación
-// ÷ 24.157 t → 73 %, «casi tres cuartas partes» (process.json → por_tonelada, balances.json → mass.links).
+// Entradilla: 168,5 kg de hard carbon por tonelada → «unos 17 de cada 100»; gases a oxidador = (593,1 + 46,0) kg/t + 800,7 t/año de
+// activación ÷ 24.157 t → 67 %, «dos terceras partes» (process.json → por_tonelada, balances.json → mass.links).
 ---
 <section id="balances" class="sec on-char chapter bal" aria-labelledby="balances-h">
   <div class="wrap">
     <SectionHead n="07" name="Balances" id="balances"
       title="Dónde va cada tonelada y cada kilovatio hora"
-      lede="El balance cierra: de cada 100&#8239;kg de hueso que llegan, unos 12,5 acaban en el ánodo y casi tres cuartas partes se queman como gas de proceso, que calienta la planta y mueve el ORC. Caso de diseño (14&#8239;%)." />
+      lede="El balance cierra: de cada 100&#8239;kg de hueso que llegan, unos 17 acaban en el ánodo y dos terceras partes se queman como gas de proceso, que calienta la planta y mueve el ORC. Caso realista de la ingeniería básica: pirólisis del 32&#8239;% y molienda del 75&#8239;%." />
 
     <Sankey client:visible geo={sankeyGeo} />
 
     <div class="bal-figs">
       <div class="bf"><b class="num">{num(key.carbono_fijado_pct, 1)}{THIN}%</b><span>del carbono del hueso queda fijado en <em>hard carbon</em> y carbón activo</span></div>
       <div class="bf"><b class="num">{num(key.calor_proceso_propio_pct)}{THIN}%</b><span>del calor de proceso sale de los gases de la propia planta</span></div>
-      <div class="bf"><b class="num">{num(key.conexion_red_MW, 1)}{THIN}MW</b><span>de conexión a red en lugar de {num(key.conexion_red_sin_ORC_MW, 1)}{THIN}MW, algo clave en una provincia con la red saturada</span></div>
+      <div class="bf"><b class="num">≈{THIN}{num(key.conexion_red_MW, 1)}{THIN}MW</b><span>de conexión a red, el doble que en los estudios previos: con tres hornos es el riesgo nuevo en una provincia con la red saturada, y por eso es condición del Hito 2</span></div>
       <figure class="ring">
         <svg viewBox="-100 -100 200 200" role="img" aria-label={`Electricidad consumida: ${num(elec.totalGWh, 2)} GWh al año. ORC ${num(elec.orc * 100, 1)} %, fotovoltaica ${num(elec.fv * 100, 1)} %, red ${num(elec.red * 100, 1)} %.`}>
           <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="h-bg" /><line x1="0" y1="0" x2="0" y2="5" class="h-ln" /></pattern></defs>
@@ -54,7 +54,7 @@ const m = balances.mass, e = balances.energy;
       <summary>Ver los balances como tabla</summary>
       <div class="tables">
         <div class="scroll-x"><table class="dtable">
-          <caption>Balance de materia, t/año (caso de diseño, 14 %)</caption>
+          <caption>Balance de materia, t/año (caso realista: pirólisis 32 %, molienda 75 %)</caption>
           <thead><tr><th scope="col">De</th><th scope="col">A</th><th scope="col" class="n">t/año</th></tr></thead>
           <tbody>{(m.links as [string, string, number][]).map(([a, b, v]) => <tr><td>{a}</td><td>{b === 'HARD CARBON' ? 'Hard carbon' : b}</td><td class="n">{num(v)}</td></tr>)}</tbody>
         </table></div>

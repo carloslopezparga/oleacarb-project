@@ -25,7 +25,7 @@ const kindName = { olive: 'materia y producto', ochre: 'calor y gases', ion: 'ag
           {Object.entries(kindName).map(([k, n]) => <li><i class={`lg lg-${k}`}></i>{n}</li>)}
           <li><i class="lg lg-loop"></i>bucle de energía</li>
         </ul>
-        <span class="src">Caudales del caso de diseño (14{THIN}%), t/año. Fuente: memoria, capítulo 8 y anexo B.</span>
+        <span class="src">Caudales del caso realista (pirólisis del 32{THIN}%, molienda del 75{THIN}%, tres hornos), t/año. Fuente: memoria final, capítulo 9 y anexo B.</span>
       </figcaption>
     </figure>
 
@@ -72,7 +72,7 @@ const kindName = { olive: 'materia y producto', ochre: 'calor y gases', ion: 'ag
       <summary>Ver tabla de corrientes</summary>
       <div class="scroll-x">
         <table class="dtable">
-          <caption>Las 16 corrientes del PFD (caso de diseño)</caption>
+          <caption>Las 16 corrientes del PFD (caso realista de la ingeniería básica)</caption>
           <thead><tr><th scope="col">N.º</th><th scope="col">Corriente</th><th scope="col" class="n">t/año</th><th scope="col" class="n">t/h</th><th scope="col" class="n">°C</th><th scope="col">Origen</th><th scope="col">Destino</th></tr></thead>
           <tbody>
             {process.streams.map(s => (

@@ -1,490 +1,433 @@
 {
- "nota": "Actividades del CPM de la memoria (duración y fechas en meses desde enero de 2027; crit = camino crítico) y fases con su capital acumulado.",
+ "nota": "Calendario de la memoria final (capítulo 15): CPM de 51 tareas agrupado en filas para la web (meses desde enero de 2027; crit = alguna tarea de la fila está en el camino crítico) y fases con su capital acumulado.",
  "activities": [
   {
    "id": "A",
    "name": "Constitución de la sociedad y acuerdos de la Fase 0",
-   "d": 1,
-   "pred": [],
+   "d": 1.0,
    "phase": 0,
-   "es": 0,
-   "ef": 1,
-   "ls": 0,
-   "lf": 1,
-   "slack": 0,
-   "crit": true
+   "es": 0.0,
+   "ef": 1.0,
+   "ls": 0.0,
+   "lf": 1.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "A"
+   ]
   },
   {
    "id": "B",
    "name": "Ensayos de laboratorio con la UJA y CIC energiGUNE",
-   "d": 10,
-   "pred": [
-    [
-     "A",
-     0
-    ]
-   ],
+   "d": 10.0,
    "phase": 0,
-   "es": 1,
-   "ef": 11,
-   "ls": 2,
-   "lf": 12,
-   "slack": 1,
-   "crit": false
+   "es": 1.0,
+   "ef": 11.0,
+   "ls": 2.0,
+   "lf": 12.0,
+   "slack": 1.0,
+   "crit": false,
+   "tareas": [
+    "B"
+   ]
   },
   {
    "id": "C",
    "name": "Ingeniería conceptual (± 30 %)",
-   "d": 6,
-   "pred": [
-    [
-     "A",
-     0
-    ]
-   ],
+   "d": 6.0,
    "phase": 0,
-   "es": 1,
-   "ef": 7,
-   "ls": 3,
-   "lf": 9,
-   "slack": 2,
-   "crit": false
+   "es": 1.0,
+   "ef": 7.0,
+   "ls": 3.0,
+   "lf": 9.0,
+   "slack": 2.0,
+   "crit": false,
+   "tareas": [
+    "C"
+   ]
   },
   {
    "id": "D",
    "name": "Preacuerdo con El Tejar: suelo, hueso y servicios",
-   "d": 7,
-   "pred": [
-    [
-     "A",
-     0
-    ]
-   ],
+   "d": 7.0,
    "phase": 0,
-   "es": 1,
-   "ef": 8,
-   "ls": 5,
-   "lf": 12,
-   "slack": 4,
-   "crit": false
+   "es": 1.0,
+   "ef": 8.0,
+   "ls": 5.0,
+   "lf": 12.0,
+   "slack": 4.0,
+   "crit": false,
+   "tareas": [
+    "D"
+   ]
   },
   {
    "id": "E",
    "name": "Cartas de intención de clientes",
-   "d": 9,
-   "pred": [
-    [
-     "A",
-     2
-    ]
-   ],
+   "d": 9.0,
    "phase": 0,
-   "es": 3,
-   "ef": 12,
-   "ls": 3,
-   "lf": 12,
-   "slack": 0,
-   "crit": true
+   "es": 3.0,
+   "ef": 12.0,
+   "ls": 3.0,
+   "lf": 12.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "E"
+   ]
   },
   {
    "id": "F",
-   "name": "Consulta previa ambiental y solicitud de IER",
-   "d": 3,
-   "pred": [
-    [
-     "C",
-     0
-    ]
-   ],
+   "name": "Consulta ambiental y solicitud de incentivos",
+   "d": 3.0,
    "phase": 0,
-   "es": 7,
-   "ef": 10,
-   "ls": 9,
-   "lf": 12,
-   "slack": 2,
-   "crit": false
+   "es": 7.0,
+   "ef": 10.0,
+   "ls": 9.0,
+   "lf": 12.0,
+   "slack": 2.0,
+   "crit": false,
+   "tareas": [
+    "F"
+   ]
   },
   {
    "id": "H1",
    "name": "Hito 1 · decisión de continuar",
-   "d": 0,
-   "pred": [
-    [
-     "B",
-     0
-    ],
-    [
-     "D",
-     0
-    ],
-    [
-     "E",
-     0
-    ],
-    [
-     "F",
-     0
-    ]
-   ],
+   "d": 0.0,
    "phase": 0,
-   "es": 12,
-   "ef": 12,
-   "ls": 12,
-   "lf": 12,
-   "slack": 0,
-   "crit": true
+   "es": 12.0,
+   "ef": 12.0,
+   "ls": 12.0,
+   "lf": 12.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "H1"
+   ]
+  },
+  {
+   "id": "J",
+   "name": "Ingeniería básica y estimación al ± 15 %",
+   "d": 12.0,
+   "phase": 1,
+   "es": 12.0,
+   "ef": 24.0,
+   "ls": 14.0,
+   "lf": 36.0,
+   "slack": 12.0,
+   "crit": false,
+   "tareas": [
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7"
+   ]
   },
   {
    "id": "G",
-   "name": "Ensayos de escalado y muestras en maquila (5–20 t)",
-   "d": 18,
-   "pred": [
-    [
-     "H1",
-     0
-    ]
-   ],
+   "name": "Equipo de ensayos, escalado y muestras (5–20 t)",
+   "d": 18.0,
    "phase": 1,
-   "es": 12,
-   "ef": 30,
-   "ls": 13,
-   "lf": 31,
-   "slack": 1,
-   "crit": false
+   "es": 12.0,
+   "ef": 30.0,
+   "ls": 18.0,
+   "lf": 36.0,
+   "slack": 6.0,
+   "crit": false,
+   "tareas": [
+    "G1",
+    "G2"
+   ]
   },
   {
    "id": "I",
    "name": "Homologación con fabricantes de celdas",
-   "d": 18,
-   "pred": [
-    [
-     "H1",
-     6
-    ]
-   ],
+   "d": 18.0,
    "phase": 1,
-   "es": 18,
-   "ef": 36,
-   "ls": 19,
-   "lf": 37,
-   "slack": 1,
-   "crit": false
-  },
-  {
-   "id": "J",
-   "name": "Ingeniería básica (FEED)",
-   "d": 12,
-   "pred": [
-    [
-     "H1",
-     0
-    ]
-   ],
-   "phase": 1,
-   "es": 12,
-   "ef": 24,
-   "ls": 13,
-   "lf": 25,
-   "slack": 1,
-   "crit": false
+   "es": 18.0,
+   "ef": 36.0,
+   "ls": 18.0,
+   "lf": 36.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "I"
+   ]
   },
   {
    "id": "K",
    "name": "Estudio de impacto ambiental y proyecto para la AAI",
-   "d": 4,
-   "pred": [
-    [
-     "H1",
-     3
-    ]
-   ],
+   "d": 4.0,
    "phase": 1,
-   "es": 15,
-   "ef": 19,
-   "ls": 15,
-   "lf": 19,
-   "slack": 0,
-   "crit": true
+   "es": 15.0,
+   "ef": 19.0,
+   "ls": 15.0,
+   "lf": 19.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "K"
+   ]
   },
   {
    "id": "L",
-   "name": "Tramitación de la AAI (con EIA ordinaria)",
-   "d": 18,
-   "pred": [
-    [
-     "K",
-     0
-    ]
-   ],
+   "name": "Tramitación de la AAI (evaluación ordinaria)",
+   "d": 18.0,
    "phase": 1,
-   "es": 19,
-   "ef": 37,
-   "ls": 19,
-   "lf": 37,
-   "slack": 0,
-   "crit": true
+   "es": 19.0,
+   "ef": 37.0,
+   "ls": 19.0,
+   "lf": 37.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "L"
+   ]
   },
   {
    "id": "M",
-   "name": "Solicitud de acceso y conexión eléctrica",
-   "d": 15,
-   "pred": [
-    [
-     "H1",
-     3
-    ]
-   ],
+   "name": "Solicitud de acceso y conexión eléctrica (2,5 MW)",
+   "d": 15.0,
    "phase": 1,
-   "es": 15,
-   "ef": 30,
-   "ls": 40,
-   "lf": 55,
-   "slack": 25,
-   "crit": false
+   "es": 15.0,
+   "ef": 30.0,
+   "ls": 40.0,
+   "lf": 55.0,
+   "slack": 25.0,
+   "crit": false,
+   "tareas": [
+    "M"
+   ]
   },
   {
    "id": "N",
-   "name": "Contratos de venta y de suministro de hueso",
-   "d": 12,
-   "pred": [
-    [
-     "G",
-     -6
-    ]
-   ],
+   "name": "Contratos de venta (≥ 2.000 t/año) y de hueso",
+   "d": 12.0,
    "phase": 1,
-   "es": 24,
-   "ef": 36,
-   "ls": 25,
-   "lf": 37,
-   "slack": 1,
-   "crit": false
+   "es": 18.0,
+   "ef": 30.0,
+   "ls": 24.0,
+   "lf": 36.0,
+   "slack": 6.0,
+   "crit": false,
+   "tareas": [
+    "N"
+   ]
   },
   {
    "id": "O",
    "name": "Financiación: préstamo y resolución de ayudas",
-   "d": 12,
-   "pred": [
-    [
-     "J",
-     0
-    ]
-   ],
+   "d": 12.0,
    "phase": 1,
-   "es": 24,
-   "ef": 36,
-   "ls": 25,
-   "lf": 37,
-   "slack": 1,
-   "crit": false
+   "es": 21.0,
+   "ef": 33.0,
+   "ls": 23.0,
+   "lf": 35.0,
+   "slack": 2.0,
+   "crit": false,
+   "tareas": [
+    "O"
+   ]
+  },
+  {
+   "id": "P1",
+   "name": "Contrato EPCM (condicionado al Hito 2)",
+   "d": 1.0,
+   "phase": 1,
+   "es": 33.0,
+   "ef": 34.0,
+   "ls": 35.0,
+   "lf": 36.0,
+   "slack": 2.0,
+   "crit": false,
+   "tareas": [
+    "P1"
+   ]
   },
   {
    "id": "H2",
    "name": "Hito 2 · decisión de invertir en la planta",
-   "d": 0,
-   "pred": [
-    [
-     "N",
-     0
-    ],
-    [
-     "O",
-     0
-    ],
-    [
-     "J",
-     0
-    ],
-    [
-     "I",
-     0
-    ]
-   ],
+   "d": 0.0,
    "phase": 1,
-   "es": 36,
-   "ef": 36,
-   "ls": 37,
-   "lf": 37,
-   "slack": 1,
-   "crit": false
+   "es": 36.0,
+   "ef": 36.0,
+   "ls": 36.0,
+   "lf": 36.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "H2"
+   ]
   },
   {
    "id": "P",
-   "name": "Ingeniería de detalle y compras",
-   "d": 12,
-   "pred": [
-    [
-     "H2",
-     0
-    ]
-   ],
+   "name": "Ingeniería de detalle",
+   "d": 12.0,
    "phase": 2,
-   "es": 36,
-   "ef": 48,
-   "ls": 37,
-   "lf": 49,
-   "slack": 1,
-   "crit": false
+   "es": 36.0,
+   "ef": 48.0,
+   "ls": 38.0,
+   "lf": 51.0,
+   "slack": 3.0,
+   "crit": false,
+   "tareas": [
+    "P2",
+    "P3"
+   ]
   },
   {
    "id": "Q",
    "name": "Licencia de obras",
-   "d": 3,
-   "pred": [
-    [
-     "L",
-     0
-    ],
-    [
-     "H2",
-     0
-    ]
-   ],
+   "d": 3.0,
    "phase": 2,
-   "es": 37,
-   "ef": 40,
-   "ls": 37,
-   "lf": 40,
-   "slack": 0,
-   "crit": true
+   "es": 37.0,
+   "ef": 40.0,
+   "ls": 37.0,
+   "lf": 40.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "Q"
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "Hornos de empuje: fabricación y entrega",
+   "d": 14.0,
+   "phase": 2,
+   "es": 37.0,
+   "ef": 51.0,
+   "ls": 41.0,
+   "lf": 55.0,
+   "slack": 4.0,
+   "crit": false,
+   "tareas": [
+    "S1"
+   ]
+  },
+  {
+   "id": "S",
+   "name": "Resto de equipos y paquetes",
+   "d": 12.0,
+   "phase": 2,
+   "es": 38.0,
+   "ef": 50.0,
+   "ls": 40.0,
+   "lf": 54.0,
+   "slack": 4.0,
+   "crit": true,
+   "tareas": [
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+   ]
   },
   {
    "id": "R",
    "name": "Obra civil y edificación",
-   "d": 12,
-   "pred": [
-    [
-     "Q",
-     0
-    ]
-   ],
+   "d": 12.0,
    "phase": 2,
-   "es": 40,
-   "ef": 52,
-   "ls": 40,
-   "lf": 52,
-   "slack": 0,
-   "crit": true
-  },
-  {
-   "id": "S",
-   "name": "Fabricación y entrega de equipos (hornos: 14 meses)",
-   "d": 14,
-   "pred": [
-    [
-     "H2",
-     1
-    ]
-   ],
-   "phase": 2,
-   "es": 37,
-   "ef": 51,
-   "ls": 41,
-   "lf": 55,
-   "slack": 4,
-   "crit": false
+   "es": 40.0,
+   "ef": 52.0,
+   "ls": 40.0,
+   "lf": 60.0,
+   "slack": 8.0,
+   "crit": true,
+   "tareas": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ]
   },
   {
    "id": "T",
    "name": "Montaje mecánico, eléctrico y de instrumentación",
-   "d": 9,
-   "pred": [
-    [
-     "R",
-     -6
-    ],
-    [
-     "P",
-     -3
-    ]
-   ],
+   "d": 9.0,
    "phase": 2,
-   "es": 46,
-   "ef": 55,
-   "ls": 46,
-   "lf": 55,
-   "slack": 0,
-   "crit": true
+   "es": 46.0,
+   "ef": 55.0,
+   "ls": 46.0,
+   "lf": 55.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "TM"
+   ]
   },
   {
    "id": "U",
    "name": "Pruebas en frío y precomisionado",
-   "d": 2,
-   "pred": [
-    [
-     "T",
-     0
-    ],
-    [
-     "S",
-     0
-    ],
-    [
-     "M",
-     0
-    ]
-   ],
+   "d": 2.0,
    "phase": 2,
-   "es": 55,
-   "ef": 57,
-   "ls": 55,
-   "lf": 57,
-   "slack": 0,
-   "crit": true
+   "es": 55.0,
+   "ef": 57.0,
+   "ls": 55.0,
+   "lf": 57.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "U"
+   ]
   },
   {
    "id": "V",
-   "name": "Puesta en marcha en caliente y pruebas de rendimiento",
-   "d": 3,
-   "pred": [
-    [
-     "U",
-     0
-    ]
-   ],
+   "name": "Puesta en marcha en caliente y prestaciones",
+   "d": 3.0,
    "phase": 2,
-   "es": 57,
-   "ef": 60,
-   "ls": 57,
-   "lf": 60,
-   "slack": 0,
-   "crit": true
+   "es": 57.0,
+   "ef": 60.0,
+   "ls": 57.0,
+   "lf": 60.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "V1",
+    "V2"
+   ]
   },
   {
    "id": "X",
    "name": "Arranque comercial",
-   "d": 0,
-   "pred": [
-    [
-     "V",
-     0
-    ]
-   ],
+   "d": 0.0,
    "phase": 3,
-   "es": 60,
-   "ef": 60,
-   "ls": 60,
-   "lf": 60,
-   "slack": 0,
-   "crit": true
+   "es": 60.0,
+   "ef": 60.0,
+   "ls": 60.0,
+   "lf": 60.0,
+   "slack": 0.0,
+   "crit": true,
+   "tareas": [
+    "X"
+   ]
   },
   {
    "id": "Y",
    "name": "Rampa de producción (50 % → 80 % → 100 %)",
-   "d": 24,
-   "pred": [
-    [
-     "X",
-     0
-    ]
-   ],
+   "d": 24.0,
    "phase": 3,
-   "es": 60,
-   "ef": 84,
-   "ls": 60,
-   "lf": 84,
-   "slack": 0,
-   "crit": true
+   "es": 60.0,
+   "ef": 84.0,
+   "ls": 60.0,
+   "lf": 84.0,
+   "slack": 0.0,
+   "crit": false,
+   "tareas": [
+    "Y"
+   ]
   }
  ],
  "phases": [
@@ -497,17 +440,17 @@
   },
   {
    "id": 1,
-   "name": "Fase 1 · Planta de ensayo y muestras a clientes",
+   "name": "Fase 1 · Ingeniería básica, escalado y permisos",
    "years": "2028-2029",
    "capital_Meur": 3.1,
    "cumulative_Meur": 3.7
   },
   {
    "id": 2,
-   "name": "Fase 2 · Ingeniería, obra y montaje",
+   "name": "Fase 2 · Ingeniería de detalle, obra y montaje",
    "years": "2030-2031",
-   "capital_Meur": 61.6,
-   "cumulative_Meur": 65.3
+   "capital_Meur": 71.237379,
+   "cumulative_Meur": 74.937379
   },
   {
    "id": 3,
@@ -519,17 +462,22 @@
   {
    "name": "Hito 1",
    "date": "2027-12",
-   "text": "Rendimiento ≥ 15 % sobre hueso seco, ≥ 330 mAh/g e ICE ≥ 88 % en laboratorio; cartas de intención a ≥ 7 €/kg; preacuerdo con El Tejar. Si se cumple, se pasa a la Fase 1 (3,1 M€)."
+   "text": "Pirólisis ≥ 30 % y rendimiento global ≥ 18 % sobre hueso seco, con ≥ 330 mAh/g e ICE ≥ 88 % en laboratorio; cartas de intención a ≥ 7 €/kg. Si se cumple, se pasa a la Fase 1 (3,1 M€)."
   },
   {
    "name": "Hito 2",
    "date": "2029-12",
-   "text": "Contratos firmes por ≥ 1.500 t/año a ≥ 7 €/kg; AAI encarrilada; acuerdo con El Tejar firmado; préstamo y ayudas resueltos. Es la decisión de construir."
+   "text": "Contratos por ≥ 2.000 t/año a ≥ 7 €/kg sin ayudas; AAI y conexión eléctrica de 2,5 MW concedidas; acuerdo con El Tejar y préstamo firmados; ofertas dentro del ±10 %. Es la decisión de construir."
   },
   {
    "name": "Arranque",
    "date": "2032-01",
    "text": "Primer lote comercial"
   }
- ]
+ ],
+ "obra": {
+  "meses": 15,
+  "punta_trabajadores": 150,
+  "modalidad": "EPCM por lotes"
+ }
 }

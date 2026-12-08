@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fixture from '../src/data/model.test.json';
-import { run, breakeven, BASE, type Overrides } from '../src/lib/model';
+import key from '../src/data/key-figures.json';
+import { caseRun, breakeven, type RealOverrides } from '../src/lib/realista';
 import { withAidRule } from '../src/lib/sim';
 import { num, signed, unit, pct, meur, MINUS, THIN } from '../src/lib/format';
 
@@ -10,20 +11,28 @@ function close(actual: number, expected: number, label: string) {
   expect(Math.abs(actual - expected), `${label}: ${actual} vs ${expected}`).toBeLessThanOrEqual(TOL);
 }
 
-describe('modelo económico (11 casos de data/model.test.json)', () => {
-  it('aplica las correcciones de la memoria sobre BASE', () => {
-    expect(BASE.civil_pec).toBe(fixture.base_overrides.civil_pec);
-    expect(BASE.cost_staff).toBe(fixture.base_overrides.cost_staff);
-  });
-
+describe('modelo económico de la memoria final (11 casos de data/model.test.json)', () => {
   it('tiene los 11 casos', () => {
     expect(fixture.cases).toHaveLength(11);
   });
 
+  it('reproduce los cuatro escenarios de la memoria (tabla R.2)', () => {
+    for (const k of ['PR', 'SU', 'RE', 'RA'] as const) {
+      const e = key.escenarios[k];
+      const r = caseRun(withAidRule(e.params as RealOverrides));
+      close(r.npv, e.npv, `${k} npv`);
+      close(r.irr, e.irr, `${k} irr`);
+      close(r.pb, e.pb, `${k} pb`);
+    }
+    expect(num(key.escenarios.RE.npv, 2)).toBe('30,39');
+    expect(pct(key.escenarios.RE.irr, 2)).toBe('13,59' + THIN + '%');
+    expect(num(key.capex_planta_Meur, 2)).toBe('71,24');
+  });
+
   for (const c of fixture.cases) {
     it(c.name, () => {
-      const over = withAidRule(c.input as unknown as Overrides);
-      const r = run(over);
+      const over = withAidRule(c.input as unknown as RealOverrides);
+      const r = caseRun(over);
       const e = c.expected;
       close(r.npv, e.npv, 'npv');
       close(r.irr, e.irr, 'irr');
@@ -32,6 +41,7 @@ describe('modelo económico (11 casos de data/model.test.json)', () => {
       close(r.capex, e.capex, 'capex');
       close(r.sales37, e.sales37, 'sales37');
       close(r.ebitda37, e.ebitda37, 'ebitda37');
+      close(r.b.hc, e.hc, 'hc');
       close(breakeven(over), e.breakeven, 'breakeven');
       expect(r.fc).toHaveLength(25);
       e.fc.forEach((v, i) => close(r.fc[i], v, `fc[${2027 + i}]`));

@@ -13,34 +13,34 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#simulador .sim[data-ready="true"]')).toBeVisible();
 });
 
-test('«Condiciones del Hito 2» da −0,2 M€ y 7,9 %', async ({ page }) => {
-  await page.getByRole('button', { name: 'Condiciones del Hito 2' }).click();
+test('«Realista», el caso de decisión, da +30,4 M€ y 13,6 %', async ({ page }) => {
+  await page.getByRole('button', { name: 'Realista', exact: true }).click();
   const t = await kpis(page);
-  expect(t).toContain('−0,2 M€');
-  expect(t).toContain('7,9 %');
-  expect(t).toContain('9,3 años');
-  expect(t).toContain('7,02 €/kg');
+  expect(t).toContain('+30,4 M€');
+  expect(t).toContain('13,6 %');
+  expect(t).toContain('6,5 años');
+  expect(t).toContain('6,30 €/kg');
 });
 
-test('«Hito 2 + ayudas» da 9,4 M€', async ({ page }) => {
-  await page.getByRole('button', { name: 'Hito 2 + ayudas' }).click();
+test('«Realista + ayudas» da +41,8 M€', async ({ page }) => {
+  await page.getByRole('button', { name: 'Realista + ayudas', exact: true }).click();
   const t = await kpis(page);
-  expect(t).toContain('9,4 M€');
-  expect(t).toContain('10,6 %');
+  expect(t).toContain('+41,8 M€');
+  expect(t).toContain('16,8 %');
 });
 
-test('«Prudente» y «Optimista» dan las cifras de la memoria', async ({ page }) => {
-  await page.getByRole('button', { name: 'Prudente' }).click();
+test('«Prudente» y «Suelo» dan las cifras de la memoria', async ({ page }) => {
+  await page.getByRole('button', { name: 'Prudente', exact: true }).click();
   let t = await kpis(page);
-  expect(t).toContain('−18,1 M€'); expect(t).toContain('3,2 %'); expect(t).toContain('15,4 años'); expect(t).toContain('7,34 €/kg');
-  await page.getByRole('button', { name: 'Optimista' }).click();
+  expect(t).toContain('+2,0 M€'); expect(t).toContain('8,4 %'); expect(t).toContain('9,0 años'); expect(t).toContain('6,88 €/kg');
+  await page.getByRole('button', { name: 'Suelo', exact: true }).click();
   t = await kpis(page);
-  expect(t).toContain('+29,1 M€'); expect(t).toContain('15,1 %'); expect(t).toContain('5,7 años'); expect(t).toContain('6,07 €/kg');
+  expect(t).toContain('+12,4 M€'); expect(t).toContain('10,4 %'); expect(t).toContain('7,9 años'); expect(t).toContain('6,30 €/kg');
 });
 
 test('el estado viaja en la URL y respeta #simulador', async ({ page }) => {
-  await page.goto('/?p=8&y=0.16&ms=21500&cx=1&b=150&a=0.3#simulador', { waitUntil: 'load' });
+  await page.goto('/?p=8&cy=0.32&mi=0.75&ms=21500&cx=1&b=150&a=0.3#simulador', { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.dataset.anchored === 'simulador');
   await expect(page.locator('#simulador .sim[data-ready="true"]')).toBeVisible();
-  expect(await kpis(page)).toContain('+29,1 M€');
+  expect(await kpis(page)).toContain('+41,8 M€');
 });

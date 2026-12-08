@@ -37,9 +37,9 @@ export function initViaje(): void {
   const mix = gsap.utils.interpolate(OCHRE, BLACK) as (t: number) => string;
   const dry = gsap.utils.interpolate(OCHRE, OCHRE_L) as (t: number) => string;
 
-  // Estado y fotogramas clave al final de cada paso (process.json → por_tonelada)
+  // Estado y fotogramas clave al final de cada paso (process.json → por_tonelada, caso realista de la memoria final)
   const st = { kg: 1000, temp: 20, sc: 1, col: 0, crack: 0, hex: 0, bone: 1, powder: 0, lens: 0, ions: 0, cell: 0, coat: 0, roll: 0, p: [0, 0, 0, 0, 0, 0, 0] };
-  const kgs = [1000, 980, 872.2, 178.801, 173.43697, 143.952685, 124.6, 124.6, 124.6];
+  const kgs = [1000, 980, 872.2, 279.104, 270.73088, 224.70663, 168.529973, 168.529973, 168.529973];
   const temps = [20, 20, 100, 550, 40, 1300, 40, 30, 30];
   const dur = [1, 1, 1, 1, 1.9, 1.3, 1, 1.5];        // duración de cada tramo (unidades de timeline)
   const L = [0]; dur.forEach(d => L.push(L[L.length - 1] + d));

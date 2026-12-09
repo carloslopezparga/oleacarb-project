@@ -2,7 +2,7 @@
   /* Reproductor del vídeo con controles en la identidad. Detrás va el <video> nativo.
      720p en pantallas de menos de 1.000 px o con ahorro de datos; 1080p en el resto, si el archivo existe (HEAD). */
   import { onMount } from 'svelte';
-  let { sd, hd, poster, posterSm, label, duration = 79, eager = false }: { sd: string; hd: string; poster: string; posterSm: string; label: string; duration?: number; eager?: boolean } = $props();
+  let { sd, hd, poster, posterSm, label, duration = 113, eager = false }: { sd: string; hd: string; poster: string; posterSm: string; label: string; duration?: number; eager?: boolean } = $props();
 
   let video: HTMLVideoElement | undefined = $state();
   let wrap: HTMLDivElement | undefined = $state();

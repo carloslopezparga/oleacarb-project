@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('/video carga con src y póster, y el MP4 admite rangos', async ({ page, request }) => {
   await page.goto('/video', { waitUntil: 'load' });
-  await expect(page.locator('h1')).toContainText('La planta en 79');
+  await expect(page.locator('h1')).toContainText('La planta en dos');
   const video = page.locator('video');
   await expect(video).toHaveAttribute('poster', /poster/);
   await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.currentSrc || v.getAttribute('src') || '')).toMatch(/oleacarb-(720|1080)\.mp4/);

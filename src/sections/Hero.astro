@@ -30,12 +30,12 @@ const lat = num(territory.planta.lat, 2), lon = num(Math.abs(territory.planta.lo
       <a class="btn btn--ion" href="#viaje">Sigue una tonelada
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v11M2 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </a>
-      <a class="vthumb" href="/video" aria-label={`Ver el vídeo: la planta en 79 segundos, duración ${VIDEO.duration}`}>
+      <a class="vthumb" href="/video" aria-label={`Ver el vídeo: la planta en dos minutos, duración ${VIDEO.duration}`}>
         <span class="vthumb-img">
           <Picture src={poster} formats={['avif', 'webp']} widths={[160, 320]} sizes="112px" alt="" loading="lazy" decoding="async" />
           <svg class="vthumb-play" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#15191A" opacity=".75"/><path d="M8.5 6.5v9l7-4.5z" fill="#EEF0E7"/></svg>
         </span>
-        <span class="vthumb-t">La planta en 79 segundos<span class="mono">{VIDEO.duration}</span></span>
+        <span class="vthumb-t">La planta en dos minutos<span class="mono">{VIDEO.duration}</span></span>
       </a>
     </div>
     <ul class="figs" role="list">

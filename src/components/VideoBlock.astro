@@ -9,7 +9,7 @@ const pSm = await getImage({ src: posterImg, width: 768, format: 'webp' });
 const pLg = await getImage({ src: posterImg, width: 1280, format: 'webp' });
 interface Props { eager?: boolean }
 const { eager = false } = Astro.props;
-const label = 'Vídeo de 79 segundos sin voz, con los textos en la imagen: el hueso de aceituna como precursor, el problema del ánodo en Europa, las siete etapas del proceso, un recorrido por la planta en Mancha Real y las cifras clave.';
+const label = 'Vídeo de dos minutos con locución y subtítulos: el hueso de aceituna como precursor, el ánodo de las baterías de sodio y su mercado, el proceso, la planta de tres hornos en Mancha Real, la inversión, la rentabilidad y los dos hitos de decisión.';
 ---
 {PUBLIC_YOUTUBE_ID ? (
   <div class="yt" data-id={PUBLIC_YOUTUBE_ID}>

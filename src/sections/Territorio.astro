@@ -6,7 +6,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import provincesTopo from 'es-atlas/es/provinces.json';
-import { territory, impact, supplyTowns, supplyTotal } from '../lib/data';
+import { territory, impact, supplyTowns, supplyTownsJaen, supplyTotal } from '../lib/data';
 import { num, THIN } from '../lib/format';
 
 const topo = provincesTopo as unknown as Topology<{ provinces: GeometryCollection<{ name: string }> }>;
@@ -19,7 +19,7 @@ interface MapSpec { w: number; h: number; pad: number; fs: number; small: boolea
 function buildMap({ w, h, pad, fs, small }: MapSpec) {
   // Encuadre: el anillo de 50 km y todos los orígenes; el contorno provincial se recorta en el marco.
   const ring50 = geoCircle().center([P.lon, P.lat]).radius(50 / R_EARTH * 180 / Math.PI)();
-  const extra = { type: 'MultiPoint' as const, coordinates: supplyTowns.map(t => [t.lon, t.lat]) };
+  const extra = { type: 'MultiPoint' as const, coordinates: supplyTownsJaen.map(t => [t.lon, t.lat]) };
   const proj = geoMercator().fitExtent([[pad, pad], [w - pad, h - pad]], { type: 'GeometryCollection', geometries: [ring50, extra] } as unknown as Feature);
   const path = geoPath(proj);
   const pt = (lon: number, lat: number) => proj([lon, lat]) as [number, number];
@@ -29,7 +29,7 @@ function buildMap({ w, h, pad, fs, small }: MapSpec) {
   // Escala gráfica: píxeles por km a la latitud de la planta (25 km hacia el este).
   const dLon = 25 / (111.32 * Math.cos(P.lat * Math.PI / 180));
   const kmPx = (pt(P.lon + dLon, P.lat)[0] - px) / 25;
-  const arcs = supplyTowns.filter(t => t.name !== 'Mancha Real').map(t => {
+  const arcs = supplyTownsJaen.filter(t => t.name !== 'Mancha Real').map(t => {
     const [x, y] = pt(t.lon, t.lat);
     const mx = (x + px) / 2, my = (y + py) / 2, dx = px - x, dy = py - y, L = Math.hypot(dx, dy);
     const k = 0.16;  // combadura del arco
@@ -55,7 +55,8 @@ const LBL: Record<string, [number, number, 'start' | 'end' | 'middle']> = {
   'Villanueva del Arzobispo': [-4, -12, 'end'], 'Puente del Obispo': [-9, 14, 'end'], 'Linares': [9, 5, 'start']
 };
 const camionesHueso = impact.camiones_hueso_ano;   // (24.157 − 6.000) / 25 = 726
-const camionesTotal = impact.camiones_ano_total;   // + producto / 20 t + 40 de reactivos = 917
+const camionesTotal = impact.camiones_ano_total;   // + producto y carbón activo / 20 t + 40 de reactivos ≈ 970 (memoria final, 11.2)
+const compl = supplyTowns.find(t => (t as { fuera_de_jaen?: boolean }).fuera_de_jaen);
 ---
 <section id="territorio" class="sec sheet on-paper terr" aria-labelledby="territorio-h">
   <div class="wrap">
@@ -63,7 +64,7 @@ const camionesTotal = impact.camiones_ano_total;   // + producto / 20 t + 40 de 
       <div class="terr-text">
         <SectionHead n="03" name="Territorio" id="territorio" title="Hueso de seis municipios, a&nbsp;44&#8239;km de media" />
         <div class="prose">
-          <p>El plan de suministro reparte {num(supplyTotal)}{THIN}t/año entre seis orígenes. La cuarta parte llega de la extractora de El Tejar, la parcela vecina, por una cinta y sin camiones; el resto, en camiones de 25{THIN}t: {num(camionesHueso)} al año, {num(camionesTotal)} contando producto y reactivos.</p>
+          <p>El plan de suministro reparte {num(supplyTotal)}{THIN}t/año entre seis municipios de Jaén y un complemento de {num(compl ? compl.supply_t : 0)}{THIN}t de Palenciana (Córdoba). La cuarta parte llega de la extractora de El Tejar, la parcela vecina, por una cinta y sin camiones; el resto, en camiones de 25{THIN}t: {num(camionesHueso)} al año, {num(camionesTotal)} contando producto y reactivos.</p>
           <p>Jaén genera entre 159.000 y 289.000{THIN}t de hueso al año; la planta compra entre el 8 y el 15{THIN}%. Estar junto a El Tejar, con suelo, una cuarta parte del hueso por cinta y servicios compartidos, vale unos 6{THIN}M€ de VAN frente a una parcela aislada.</p>
         </div>
         <div class="cota" aria-hidden="true"><span class="cota-l"></span><span class="cota-t mono">44{THIN}km de media por carretera · 36{THIN}km en línea recta</span></div>
@@ -72,7 +73,7 @@ const camionesTotal = impact.camiones_ano_total;   // + producto / 20 t + 40 de 
       <figure class="terr-map field">
         {maps.map(m => (
           <svg class={m.small ? 'map-sm' : 'map-lg'} viewBox={`0 0 ${m.w} ${m.h}`} role="img"
-            aria-label={`Mapa de la provincia de Jaén con la planta en Mancha Real, anillos de 25 y 50 km y los arcos de suministro de hueso desde ${supplyTowns.map(t => t.name).join(', ')}.`}>
+            aria-label={`Mapa de la provincia de Jaén con la planta en Mancha Real, anillos de 25 y 50 km y los arcos de suministro de hueso desde ${supplyTownsJaen.map(t => t.name).join(', ')}.`}>
             <defs><clipPath id={`clip-${m.w}`}><rect width={m.w} height={m.h} /></clipPath></defs>
             <g clip-path={`url(#clip-${m.w})`}>
               {m.neigh.map(d => <path d={d} class="neigh" />)}
@@ -122,7 +123,7 @@ const camionesTotal = impact.camiones_ano_total;   // + producto / 20 t + 40 de 
             </g>
           </svg>
         ))}
-        <figcaption class="src">Contorno: es-atlas (IGN). Arcos con grosor proporcional a las t/año de hueso. Carboliva, en Puente del Obispo, piroliza hueso a unos 20{THIN}km (≈{THIN}33{THIN}% de carbonizado); Linares es el plan B, en el Parque Empresarial Santana.</figcaption>
+        <figcaption class="src">Contorno: es-atlas (IGN). Arcos con grosor proporcional a las t/año de hueso. Carboliva, en Puente del Obispo, piroliza hueso a unos 20{THIN}km (≈{THIN}33{THIN}% de carbonizado); Linares es el plan B, en el Parque Empresarial Santana. Palenciana (Córdoba), con 157{THIN}t de complemento a 142{THIN}km, queda fuera del mapa.</figcaption>
       </figure>
     </div>
 
@@ -135,11 +136,11 @@ const camionesTotal = impact.camiones_ano_total;   // + producto / 20 t + 40 de 
             <th scope="row">{t.name === 'Mancha Real' ? 'El Tejar (Mancha Real)' : t.name}</th>
             <td>{t.name === 'Mancha Real' ? 'cinta' : 'camión'}</td>
             <td class="n">{num(t.supply_t)}</td>
-            <td class="n">{num(t.supply_t / supplyTotal * 100, 0)}{THIN}%</td>
+            <td class="n">{num(t.supply_t / supplyTotal * 100, 1)}{THIN}%</td>
           </tr>
         ))}
       </tbody>
-      <tfoot><tr><th scope="row">Total</th><td></td><td class="n">{num(supplyTotal)}</td><td class="n">100{THIN}%</td></tr></tfoot>
+      <tfoot><tr><th scope="row">Total</th><td></td><td class="n">{num(supplyTotal)}</td><td class="n">100,0{THIN}%</td></tr></tfoot>
     </table>
     <Cajetin code="G-00" title="Situación y suministro" scale="escala gráfica" />
   </div>

@@ -7,8 +7,8 @@ import { VIDEO, SITE_URL } from '../config';
 const pSm = await getImage({ src: posterImg, width: 768, format: 'webp' });
 const sdAbs = new URL(VIDEO.sd, SITE_URL).toString();
 ---
-<Base title="OLEACARB · La planta en 79 segundos"
-  description="Del hueso de aceituna al ánodo de sodio: el problema, el proceso, un recorrido por la planta y las cifras clave."
+<Base title="OLEACARB · La planta en dos minutos"
+  description="Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, la inversión, la rentabilidad y los dos hitos de decisión."
   path="/video" ogImage={VIDEO.og} ogType="video.other" headerBase="/" bodyClass="on-char">
   <Fragment slot="head">
     <meta property="og:video" content={sdAbs} />
@@ -22,8 +22,8 @@ const sdAbs = new URL(VIDEO.sd, SITE_URL).toString();
   </Fragment>
   <main id="main" class="vpage on-char chapter">
     <div class="wrap">
-      <h1>OLEACARB · La planta en 79&nbsp;segundos</h1>
-      <p class="lede">Del hueso de aceituna al ánodo de sodio: el problema, el proceso, un recorrido por la planta y las cifras clave.</p>
+      <h1>OLEACARB · La planta en dos&nbsp;minutos</h1>
+      <p class="lede">Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, lo que cuesta, lo que rinde y cómo se decide. Con locución (voz sintética de ElevenLabs) y subtítulos.</p>
       <div class="vframe"><VideoBlock eager /></div>
       <p class="vlinks">
         <a class="btn btn--ion" href="/">Ver la web</a>

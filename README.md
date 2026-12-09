@@ -14,7 +14,7 @@ Web del proyecto OLEACARB (Grupo T1, Proyectos 55000037, GITI, ETSII-UPM): una p
 | `/#proceso` | El diagrama de flujo vivo |
 | `/#planta` | El plano navegable y la maqueta 3D |
 | `/#simulador` | El simulador financiero |
-| `/video` | El vídeo de 79 segundos, alojado en la propia web |
+| `/video` | El vídeo de presentación (1:53, con locución y subtítulos), alojado en la propia web |
 
 Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página espera a las fuentes y a que GSAP monte la sección fijada del viaje, y salta al titular de la sección dejando libre la cabecera. Está cubierto por las pruebas e2e.
 

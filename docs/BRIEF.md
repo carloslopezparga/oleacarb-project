@@ -1,5 +1,7 @@
 # OLEACARB · Brief de la web v2
 
+> **Nota (diciembre de 2026):** este es el brief original con el que se construyó la web en la etapa de estudios previos. Sus cifras (14–15 % de rendimiento, dos hornos, 61,6 M€, Hito 2 con 1.500 t/año…) están superadas. Las vigentes son las de la memoria final, en `src/data/*.json`, y el modelo está en `src/lib/realista.ts`.
+
 Para Claude Code. Este documento manda sobre cualquier otra referencia. Los datos de `data/` mandan sobre este documento.
 Equipo OLEACARB (Grupo T1, Proyectos 55000037, GITI, ETSII-UPM) · 15-11-2026
 

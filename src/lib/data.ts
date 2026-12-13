@@ -54,7 +54,9 @@ export const supplyTowns = Object.entries(territory.towns)
   .filter(([, t]) => t.supply_t)
   .map(([name, t]) => ({ name, ...t, supply_t: t.supply_t as number }))
   .sort((a, b) => b.supply_t - a.supply_t);
-export const supplyTotal = supplyTowns.reduce((s, t) => s + t.supply_t, 0); // 24.000 t/año
+export const supplyTotal = supplyTowns.reduce((s, t) => s + t.supply_t, 0); // 24.157 t/año (memoria final, tabla 6.3)
+/* Orígenes que se dibujan en el mapa de Jaén: Palenciana (Córdoba), 157 t de complemento, queda fuera del encuadre. */
+export const supplyTownsJaen = supplyTowns.filter(t => !(t as { fuera_de_jaen?: boolean }).fuera_de_jaen);
 
 /* ---------- electricidad (balances.json → energy.electricidad) ---------- */
 const el = balances.energy.electricidad;

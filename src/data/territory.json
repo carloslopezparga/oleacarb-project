@@ -1,5 +1,5 @@
 {
- "nota": "Plan de suministro de hueso (t/año) y coordenadas (lat, lon). El Tejar aporta el 25 % por cinta desde la parcela vecina; el resto llega en camiones de 25 t. Distancia media por carretera 44 km (36 km en línea recta según el equipo). Parcela: 37,79° N, 3,61° O, unos 760 m de altitud.",
+ "nota": "Plan de suministro de hueso de la memoria final (tabla 6.3), t/año, y coordenadas (lat, lon). El Tejar aporta 6.000 t por cinta desde la parcela vecina; el resto llega en camiones de 25 t. Palenciana (Córdoba) es un complemento de 157 t que no se dibuja en el mapa de Jaén (fuera_de_jaen). Distancia media ponderada 33 km (44 km en camión). Parcela: 37,79° N, 3,61° O, unos 760 m de altitud.",
  "planta": {
   "name": "OLEACARB · Mancha Real",
   "lat": 37.79,
@@ -65,6 +65,13 @@
    "lat": 37.738,
    "lon": -3.649,
    "supply_t": null
+  },
+  "Palenciana (Córdoba)": {
+   "lat": 37.2489,
+   "lon": -4.5806,
+   "supply_t": 157,
+   "fuera_de_jaen": true,
+   "km_carretera": 142.3
   }
  },
  "referencias": {

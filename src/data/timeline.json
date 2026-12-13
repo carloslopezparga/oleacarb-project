@@ -10,7 +10,7 @@
    "ef": 1.0,
    "ls": 0.0,
    "lf": 1.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "A"
@@ -70,7 +70,7 @@
    "ef": 12.0,
    "ls": 3.0,
    "lf": 12.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "E"
@@ -100,7 +100,7 @@
    "ef": 12.0,
    "ls": 12.0,
    "lf": 12.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "H1"
@@ -152,7 +152,7 @@
    "ef": 36.0,
    "ls": 18.0,
    "lf": 36.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "I"
@@ -167,7 +167,7 @@
    "ef": 19.0,
    "ls": 15.0,
    "lf": 19.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "K"
@@ -182,7 +182,7 @@
    "ef": 37.0,
    "ls": 19.0,
    "lf": 37.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "L"
@@ -257,7 +257,7 @@
    "ef": 36.0,
    "ls": 36.0,
    "lf": 36.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "H2"
@@ -288,7 +288,7 @@
    "ef": 40.0,
    "ls": 37.0,
    "lf": 40.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "Q"
@@ -318,7 +318,7 @@
    "ef": 50.0,
    "ls": 40.0,
    "lf": 54.0,
-   "slack": 4.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "S2",
@@ -339,7 +339,7 @@
    "ef": 52.0,
    "ls": 40.0,
    "lf": 60.0,
-   "slack": 8.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "R1",
@@ -357,7 +357,7 @@
    "ef": 55.0,
    "ls": 46.0,
    "lf": 55.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "T1",
@@ -377,7 +377,7 @@
    "ef": 57.0,
    "ls": 55.0,
    "lf": 57.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "U"
@@ -392,7 +392,7 @@
    "ef": 60.0,
    "ls": 57.0,
    "lf": 60.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "V1",
@@ -408,7 +408,7 @@
    "ef": 60.0,
    "ls": 60.0,
    "lf": 60.0,
-   "slack": 0.0,
+   "slack": 0,
    "crit": true,
    "tareas": [
     "X"

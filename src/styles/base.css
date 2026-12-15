@@ -36,7 +36,7 @@
   sub, sup { font-size: .7em; line-height: 0; }
 
   h1, h2, h3, h4 {
-    font-family: var(--f-serif);
+    font-family: var(--f-display);
     font-weight: 600;
     line-height: 1.08;
     margin: 0;
@@ -63,7 +63,7 @@
 
   .skip {
     position: fixed; left: 12px; top: 8px; z-index: 200;
-    background: var(--ion); color: var(--char); padding: 10px 14px; border-radius: 4px;
+    background: var(--accent); color: var(--char); padding: 10px 14px; border-radius: var(--r);
     font-weight: 600; clip-path: inset(50%); opacity: 0;
   }
   .skip:focus { clip-path: none; opacity: 1; }
@@ -89,7 +89,7 @@
 
   /* Superficies */
   .on-char {
-    --focus: var(--ion);
+    --focus: var(--accent);
     background-color: var(--char);
     color: var(--char-ink);
   }

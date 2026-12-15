@@ -1,5 +1,6 @@
 ---
-/* Logotipo: la marca en SVG y el logotipo escrito en HTML con la fuente real (Source Serif 4, 600, +0,06 em). */
+/* Logotipo: la marca en SVG y el logotipo escrito en HTML con la fuente real (Source Serif 4, 600, +0,06 em).
+   Es la letra de la marca y no cambia con el sistema común (--f-brand, subconjunto en src/fonts). */
 import LogoMark from './LogoMark.astro';
 interface Props { tone?: 'char' | 'paper'; size?: number }
 const { tone = 'char', size = 28 } = Astro.props;
@@ -10,7 +11,7 @@ const { tone = 'char', size = 28 } = Astro.props;
 </span>
 <style>
   .logo { display: inline-flex; align-items: center; gap: 10px; }
-  .wm { font: 600 20px/1 var(--f-serif); letter-spacing: .06em; font-variation-settings: 'opsz' 32; }
+  .wm { font: 600 20px/1 var(--f-brand); letter-spacing: .06em; }
   .logo--char .a { color: var(--olive-l); }
   .logo--char .b { color: var(--char-ink); }
   .logo--paper .a { color: var(--olive); }

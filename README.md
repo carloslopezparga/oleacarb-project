@@ -1,24 +1,16 @@
 <p align="center">
-<img src="docs/readme/hero.svg" width="100%" alt="OLEACARB: web del proyecto de una planta en Mancha Real (Jaén) que convierte hueso de aceituna en hard carbon para el ánodo de las baterías de ion-sodio, con diagrama de flujo vivo, planta en 3D y simulador Monte Carlo.">
+<img src="docs/hero.svg" width="100%" alt="oleacarb-project: planta que convierte hueso de aceituna en hard carbon para el ánodo de las baterías de ion-sodio. Etapas: recepción, secado, pirólisis a 550 °C, lavado ácido, carbonización a 1.300 °C, molienda y envasado.">
 </p>
 
-Web del proyecto OLEACARB (Grupo T1, Proyectos 55000037, GITI, ETSII-UPM): una planta en Mancha Real (Jaén) que convierte hueso de aceituna en *hard carbon* para el ánodo de las baterías de ion-sodio.
+## Qué es
+
+Web del proyecto OLEACARB, del Grupo T1 de Proyectos (55000037, GITI, ETSII-UPM).
+Presenta una planta en Mancha Real (Jaén) que convierte hueso de aceituna en *hard carbon* para el ánodo de las baterías de ion-sodio.
+Las cifras son las de la memoria final (ingeniería básica) y se exploran en la web: proceso, planta en 2D y 3D, balances, calendario y simulador económico con Monte Carlo.
 
 **Producción:** https://oleacarb.vercel.app
 
-## Direcciones de los QR de la memoria
-
-| Dirección | Qué abre |
-|---|---|
-| `/` | La web completa |
-| `/#proceso` | El diagrama de flujo vivo |
-| `/#planta` | El plano navegable y la maqueta 3D |
-| `/#simulador` | El simulador financiero |
-| `/video` | El vídeo de presentación (1:53, con locución y subtítulos), alojado en la propia web |
-
-Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página espera a las fuentes y a que GSAP monte la sección fijada del viaje, y salta al titular de la sección dejando libre la cabecera. Está cubierto por las pruebas e2e.
-
-## Puesta en marcha
+## Cómo se ejecuta
 
 Requiere Node 22.23.4 o posterior.
 
@@ -36,6 +28,47 @@ npm run screens    # capturas de revisión en docs/screens/
 
 Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app npx playwright test`.
 
+## Piezas
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Web | `src/pages`, `src/sections`, `src/layouts` | Astro 7 estática con islas Svelte 5; doce secciones, `/video` y 404. |
+| Diagrama de proceso | `src/components/Pfd.astro`, `src/lib/pfd.ts`, `src/scripts/proceso.ts`, `src/data/process.json` | PFD de las siete etapas con sus corrientes numeradas, calculado en la compilación, y ficha de cada etapa. |
+| Planta | `src/scripts/planta.ts`, `src/components/PlantSheet.svelte`, `src/data/plant.json` | Plano a escala de la parcela de 200 × 200 m, con ruta del material y ficha de cada edificio. |
+| Planta 3D | `src/scripts/plant3d.ts` | Maqueta en three.js (alturas supuestas), que se carga con `import()` solo al pulsar «Ver en 3D». |
+| Balances | `src/components/Sankey.svelte`, `src/lib/sankey.ts`, `src/data/balances.json` | Sankey de materia y de energía. |
+| Simulador | `src/components/Simulator.svelte`, `src/lib/model.ts`, `realista.ts`, `sim.ts` | Modelo económico de la memoria: escenarios, deslizadores, flujos y tornado. |
+| Monte Carlo | `src/lib/montecarlo.ts`, `src/workers/montecarlo.worker.ts` | VAN con distribuciones triangulares y PRNG con semilla (mulberry32), en un *worker*. |
+
+## Resultados
+
+Caso realista de la memoria final (ingeniería básica, diciembre de 2026), en euros constantes de 2026. Fuente: `src/data/key-figures.json`, generado desde el modelo Python de la memoria (fuera de este repositorio).
+
+| Magnitud | Valor | Campo |
+|---|---|---|
+| Hueso recibido | 24.157 t/año | `hueso_recibido_t` |
+| *Hard carbon*, tres hornos | 4.071 t/año | `hc_t` |
+| Inversión en la planta | 71,24 M€ (± 30 %) | `capex_planta_Meur`, `capex_precision` |
+| VAN real al 8 %, a 8 €/kg y sin ayudas | +30,39 M€ | `escenarios.RE.npv` |
+| TIR real del proyecto | 13,59 % | `escenarios.RE.irr` |
+| Precio mínimo para VAN = 0 | 6,30 €/kg | `escenarios.RE.breakeven` |
+| Empleos directos | 61 | `empleos_directos` |
+| Probabilidad de VAN positivo (Monte Carlo) | 79,35 % hoy · 99,925 % si se cumplen los hitos | `montecarlo.p_van_pos_hoy`, `montecarlo.p_van_pos_hitos` |
+
+La web reproduce el modelo: `tests/model.test.ts` recorre los 11 casos de `src/data/model.test.json` con tolerancia 1e-6, y `tests/montecarlo.test.ts` comprueba que el Monte Carlo de la web queda a ± 2 puntos (hoy) y ± 1 punto (hitos) de la memoria.
+
+## Direcciones de los QR de la memoria
+
+| Dirección | Qué abre |
+|---|---|
+| `/` | La web completa |
+| `/#proceso` | El diagrama de flujo vivo |
+| `/#planta` | El plano navegable y la maqueta 3D |
+| `/#simulador` | El simulador financiero |
+| `/video` | El vídeo de presentación (1:53, con locución y subtítulos), alojado en la propia web |
+
+Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página espera a las fuentes y a que GSAP monte la sección fijada del viaje, y salta al titular de la sección dejando libre la cabecera. Está cubierto por las pruebas e2e.
+
 ## Stack
 
 - **Astro 7** con salida estática y TypeScript estricto.
@@ -43,8 +76,8 @@ Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app
 - **GSAP + ScrollTrigger + SplitText** y **Lenis** (solo con ratón; en pantallas táctiles, scroll nativo), sincronizados por el ticker de GSAP.
 - **d3** en módulos sueltos (`d3-sankey`, `d3-geo`, `d3-scale`, `d3-shape`) y `es-atlas`. El Sankey, el mapa, el PFD, el plano y el Gantt se calculan en la compilación: no cuestan JS en el cliente.
 - **three.js** a pelo, cargado con `import()` solo al pulsar «Ver en 3D».
-- **Fuentes** de `@fontsource` (Source Serif 4 variable con eje óptico, IBM Plex Sans, Mono y Sans Condensed), solo latin y latin-ext, más un subconjunto propio de flechas, signos y subíndices (← → ≈ ≤ ≥ ₂) en `src/fonts/` que solo se descarga si la página los usa.
-- CSS propio con *custom properties* y capas (`tokens`, `base`, `components`, `sections`). Sin Tailwind ni bibliotecas de gráficos genéricas.
+- **Fuentes** de `@fontsource`, solo latin y latin-ext: Syne (titulares y cifras) e Instrument Sans (texto), del sistema común de `.design/`; IBM Plex Mono y Plex Sans Condensed para datos y rótulos técnicos. El logotipo escrito conserva Source Serif 4 en un subconjunto de 1,6 kB. Más un subconjunto propio de flechas, signos y subíndices (← → ≈ ≤ ≥ ₂) en `src/fonts/` que solo se descarga si la página los usa.
+- CSS propio con *custom properties* y capas (`tokens`, `base`, `components`, `sections`); los tokens del sistema común (`--ds-*`) están al principio de `src/styles/tokens.css`. Sin Tailwind ni bibliotecas de gráficos genéricas.
 
 ## Estructura
 
@@ -58,10 +91,11 @@ src/
   workers/      montecarlo.worker.ts
   data/         *.json de la memoria final (mandan sobre todo lo demás)
   styles/       tokens.css · base.css · components.css
-  fonts/        subconjuntos de glifos (U+2070–209F, U+2190–21FF, U+2248, U+2264–2265) y sus licencias OFL
+  fonts/        subconjuntos de glifos (U+2070–209F, U+2190–21FF, U+2248, U+2264–2265), el del logotipo y sus licencias OFL
 public/         video/ (720p, 1080p y póster) · img/ · favicon.svg · apple-touch-icon.png
 tests/          model.test.ts · montecarlo.test.ts · e2e/*.spec.ts
-docs/           BRIEF.md · PROMPT.md · DIRECCION.md · reference/ · brand/ · screens/ (y screens/revision/)
+docs/           hero.svg · BRIEF.md · PROMPT.md · DIRECCION.md · reference/ · brand/ · readme/ · screens/ (y screens/revision/)
+.design/        DESIGN.md (sistema común aplicado a esta web) · README.md · hero.py (genera docs/hero.svg)
 ```
 
 ## Datos y modelo
@@ -75,12 +109,14 @@ docs/           BRIEF.md · PROMPT.md · DIRECCION.md · reference/ · brand/ ·
 
 ## Calidad
 
-**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`):
+**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`), medido tras aplicar el sistema común de `.design/`:
 
 | Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| `/` | 97–99 | 100 | 100 | 100 | 1,8–2,0 s | 0 | 50–140 ms |
-| `/video` | 100 | 100 | 100 | 100 | 1,1–1,6 s | 0 | 0 ms |
+| `/` | 95–96 | 100 | 100 | 100 | 1,9–2,3 s | 0,001 | 140–190 ms |
+| `/video` | 100 | 100 | 100 | 100 | 1,1–1,4 s | < 0,001 | 0–55 ms |
+
+La tabla anterior (97–99 en `/`, CLS 0) se midió en otro momento. En esta misma máquina, `main` antes del cambio daba en `/` 95–97, CLS 0 y TBT 140–200 ms: el rendimiento no cambia y el CLS pasa de 0 a 0,001, el salto horizontal de unos píxeles de algunos textos al pasar de las fuentes de reserva a Syne e Instrument Sans.
 
 JS de la carga inicial: 67 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis y el código de la página). Las islas, three.js y el *worker* de Monte Carlo se cargan cuando hacen falta.
 
@@ -101,6 +137,16 @@ Con la URL definitiva, se cambia en `site.mjs` (la usan `astro.config.mjs` y `sr
 
 Sin cookies ni rastreadores.
 
+## Sistema de diseño
+
+La web usa el sistema común descrito en [`.design/DESIGN.md`](.design/DESIGN.md): fondo `#0b0b0b`, tinta `#f2ede6`, acento ámbar `#d9a441`, Syne en titulares e Instrument Sans en el texto, radios de 18 px y trazo de 1 px. Se aplica solo con *tokens* y CSS: las hojas de papel, los colores de los datos, las cifras y la maqueta 3D no cambian.
+
 ## Créditos
 
+Proyecto del Grupo T1 de Proyectos (55000037), GITI, ETSII, Universidad Politécnica de Madrid, diciembre de 2026. El contenido técnico y las cifras salen de la memoria final del proyecto del grupo.
+
+Como dice la propia web (sección «Fuentes»): el contenido se creó con ayuda de Claude Code y de repositorios de GitHub, y la información se contrastó con investigaciones hechas con Claude. La bibliografía completa está en esa sección (`src/sections/Fuentes.astro`).
+
 Foto de portada: Veinticuatro de Jahén, CC BY-SA 4.0, virada a duotono. Cifras de la memoria final del proyecto (ingeniería básica), en euros constantes de 2026; inversión con precisión de ± 30 %.
+
+Fuentes tipográficas con licencia SIL Open Font License 1.1 (Syne, Instrument Sans, IBM Plex y Source Serif 4; ver `src/fonts/`).

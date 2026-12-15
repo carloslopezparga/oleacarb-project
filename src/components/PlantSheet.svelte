@@ -73,7 +73,7 @@
 
 <style>
   .pficha {
-    background: var(--surface); border: 1px solid var(--rule); padding: 20px 22px 22px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 20px 22px 22px;
     display: grid; gap: 12px; align-content: start;
   }
   .grab { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }

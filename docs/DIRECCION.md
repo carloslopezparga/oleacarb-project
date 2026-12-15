@@ -1,5 +1,7 @@
 # Dirección de arte · OLEACARB v2
 
+> **Actualización (diciembre de 2026).** La web aplica ahora el sistema común de [`.design/DESIGN.md`](../.design/DESIGN.md): carbón `#0b0b0b` con tinta `#f2ede6` y acento ámbar, Syne en titulares e Instrument Sans en el texto, radios de 18 px. Donde este documento cite Source Serif 4, Plex Sans o los radios de 2–4 px, manda `DESIGN.md`; la idea, la retícula, las hojas de plano y los colores de los datos siguen como aquí se describen.
+
 **Idea.** La web es la memoria abierta sobre la mesa de la oficina técnica. Lo narrativo va en **capítulos de carbón** (`--char`, grano y luz rasante, como el vídeo) y lo técnico en **hojas de plano** (`--paper` con retícula de 5 mm, marco, cotas y cajetín). Las hojas no son tarjetas: ocupan todo el ancho, tienen su código (`G-01`) y se separan entre sí por el borde del papel.
 
 ## Retícula

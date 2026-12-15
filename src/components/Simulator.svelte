@@ -363,7 +363,7 @@
   .sim-sticky b.neg { color: var(--terra-l); }
   .sim-sticky .pill { margin-left: auto; }
   .sim-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gutter); align-items: start; }
-  .ctrl { display: grid; gap: 22px; background: var(--surface); border: 1px solid var(--rule); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
+  .ctrl { display: grid; gap: 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .presets legend, .aid legend { font: 500 12px var(--f-mono); color: var(--muted); margin-bottom: 8px; padding: 0; }
@@ -393,7 +393,7 @@
   .share { justify-self: start; }
 
   .res { display: grid; gap: 16px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; background: var(--surface); border: 1px solid var(--rule); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); }
   .kpis div { padding: 16px 16px 14px; }
   .kpis div + div { border-left: 1px solid var(--rule); }
   .kpis dt { font-size: 13px; color: var(--muted); line-height: 1.3; }
@@ -406,7 +406,7 @@
   .pill.good { background: var(--olive-p); color: var(--olive-d); }
   .pill.mid { background: var(--ochre-p); color: var(--ink); }
   .pill.bad { background: var(--terra-p); color: var(--ink); }
-  .fc { background: var(--surface); border: 1px solid var(--rule); padding: 8px 6px 4px; }
+  .fc { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 6px 4px; }
   .fc svg { width: 100%; height: auto; display: block; }
   .ax { font: 500 11.5px var(--f-mono); fill: var(--muted); }
   .gl { stroke: var(--rule-2); stroke-width: 1; }
@@ -428,7 +428,7 @@
   .lg-pos { background: var(--olive); } .lg-neg { background: var(--terra); } .lg-cum { height: 0 !important; border-top: 2.4px solid var(--ion-d); vertical-align: 3px !important; }
   .sens h3 { font-size: clamp(20px, 1.8vw, 24px); margin-bottom: 6px; }
   .sens .sub { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
-  .tor-w, .mc-out { background: var(--surface); border: 1px solid var(--rule); padding: 14px 12px 8px; }
+  .tor-w, .mc-out { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px 12px 8px; }
   .tor-w svg, .mc-out svg { width: 100%; height: auto; display: block; }
   .tlab { font: 500 12.5px var(--f-sans); fill: var(--ink); }
   .tval { font: 500 11.5px var(--f-mono); fill: var(--muted); }

@@ -78,31 +78,31 @@
 </div>
 
 <style>
-  .vp { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; --focus: var(--ion); }
+  .vp { position: relative; background: #000; aspect-ratio: 16 / 9; width: 100%; --focus: var(--accent); border-radius: var(--r); overflow: hidden; }
   .vp video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
   .vp-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-  .vp:fullscreen { aspect-ratio: auto; }
+  .vp:fullscreen { aspect-ratio: auto; border-radius: 0; }
   .vp-big {
     position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px;
-    min-height: 56px; padding: 0 22px 0 16px; border: 0; border-radius: 4px; background: var(--ion); color: var(--char);
+    min-height: 56px; padding: 0 22px 0 16px; border: 0; border-radius: var(--r); background: var(--accent); color: var(--char);
     font: 600 16px var(--f-sans);
   }
   .vp-big:hover { background: var(--char-ink); }
   .vp-bar {
     position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
-    background: linear-gradient(0deg, rgba(21,25,26,.92), rgba(21,25,26,.6)); color: var(--char-ink);
+    background: linear-gradient(0deg, rgba(11,11,11,.92), rgba(11,11,11,.6)); color: var(--char-ink);
     opacity: 1; transition: opacity 200ms ease-out;
   }
   .vp.is-playing:not(:hover):not(:focus-within) .vp-bar { opacity: 0; }
   @media (hover: none) { .vp.is-playing .vp-bar { opacity: 1 !important; } }
-  .vp-b { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; border-radius: 4px; flex: none; }
-  .vp-b:hover { background: rgba(238,240,231,.1); }
+  .vp-b { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; border-radius: var(--r); flex: none; }
+  .vp-b:hover { background: rgba(242,237,230,.1); }
   .vp-t { font-size: 12.5px; color: var(--char-muted); min-width: 3ch; }
   .vp-range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; background: transparent; cursor: pointer; }
-  .vp-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--ion) var(--p), var(--char-rule) var(--p)); }
+  .vp-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--accent) var(--p), var(--char-rule) var(--p)); }
   .vp-range::-moz-range-track { height: 4px; background: var(--char-rule); }
-  .vp-range::-moz-range-progress { height: 4px; background: var(--ion); }
-  .vp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--ion); }
-  .vp-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--ion); }
+  .vp-range::-moz-range-progress { height: 4px; background: var(--accent); }
+  .vp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--accent); }
+  .vp-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
   @media (max-width: 480px) { .vp-t:first-of-type { display: none; } }
 </style>

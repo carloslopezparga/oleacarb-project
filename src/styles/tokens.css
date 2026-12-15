@@ -2,9 +2,16 @@
 
 @layer tokens {
   :root {
-    /* carbón */
-    --char: #15191A;  --char-2: #1D2320;  --char-rule: #333B35;
-    --char-ink: #EEF0E7;  --char-muted: #A9B0A4;
+    /* Sistema común (.design/DESIGN.md): fondo, tinta, acento, trazo y radio compartidos con los demás proyectos.
+       Solo gobierna las superficies oscuras, la tipografía y los radios; el papel y los colores de datos siguen igual. */
+    --ds-bg: #0b0b0b;  --ds-bg-2: #161513;  --ds-ink: #f2ede6;  --ds-ink-2: #a8a5a0;
+    --ds-accent: #d9a441;  --ds-line: rgba(242,237,230,.14);  --ds-radius: 18px;
+
+    /* carbón: ahora es el fondo del sistema común */
+    --char: var(--ds-bg);  --char-2: var(--ds-bg-2);  --char-rule: var(--ds-line);
+    --char-ink: var(--ds-ink);  --char-muted: var(--ds-ink-2);
+    /* acento de interfaz (botón principal, foco y progreso sobre carbón); sobre papel el foco sigue en --ion-d */
+    --accent: var(--ds-accent);
     /* papel */
     --paper: #F6F4EE;  --surface: #FFFFFF;  --ink: #1B201C;  --muted: #5D655E;
     --rule: #D8DCD0;  --rule-2: #E9ECE3;  --grid: rgba(27,32,28,.06);
@@ -12,7 +19,7 @@
     --olive: #5B6B2E;  --olive-d: #3C4A1C;  --olive-m: #8C9A55;
     --olive-l: #A3B465;  /* sobre carbón */  --olive-p: #DDE3C8;
     /* ocre: calor y gases */
-    --ochre: #B9862C;  --ochre-l: #D6A54A;  --ochre-p: #F1E2BF;
+    --ochre: #B9862C;  --ochre-l: var(--ds-accent);  /* era #D6A54A */  --ochre-p: #F1E2BF;
     /* terracota: riesgo, crítico, flujo negativo */
     --terra: #A35A3A;  --terra-l: #D88A66;  --terra-p: #F1DCD0;
     /* ion: sodio y electricidad; --ion-d para texto sobre papel */
@@ -21,12 +28,18 @@
     /* Contraste medido (WCAG):
        --ink/--paper 15,0 · --muted/--paper 5,5 · --olive/--paper 5,3 · --terra/--paper 4,7
        --ion-d/--paper 4,3 → solo texto grande o sobre --surface (4,7)
-       --ochre/--paper 2,9 → solo gráfico sobre --surface (3,2) o sobre carbón (5,5)
-       --char-muted/--char 8,0 · --olive-l/--char 7,8 · --ion/--char 6,6 · --ochre-l/--char 7,9 */
+       --ochre/--paper 2,9 → solo gráfico sobre --surface (3,2) o sobre carbón (6,1)
+       Sobre el fondo del sistema común (#0b0b0b): --char-ink 16,9 · --char-muted 8,0 · --accent 8,8 · --olive-l 8,7
+       · --ion 7,4 · --terra-l 7,3 · texto #0b0b0b sobre --accent 8,8. --accent sobre --paper 2,0 → nunca sobre papel */
 
     /* tipografía */
-    --f-serif: 'Source Serif 4', 'Source Serif Fallback', Georgia, serif;
-    --f-sans: 'IBM Plex Sans', 'Plex Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Titulares y cifras grandes en Syne; texto en Instrument Sans. Las flechas, ≈ ≤ ≥ y los subíndices que no traen
+       salen del subconjunto propio de IBM Plex Sans (src/fonts), que solo se descarga si la página los usa. */
+    --f-display: 'Syne', 'IBM Plex Sans', 'Syne Fallback', system-ui, sans-serif;
+    --f-serif: var(--f-display);  /* nombre heredado: todos sus usos de peso 600 son titulares o cifras */
+    --f-sans: 'Instrument Sans', 'IBM Plex Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* el logotipo escrito y el cajetín conservan la letra de la marca (Source Serif 4, 600), como el vídeo y la memoria */
+    --f-brand: 'Source Serif 4 Wordmark', 'Source Serif Fallback', Georgia, serif;
     --f-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, Menlo, monospace;
     --f-cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
 
@@ -35,6 +48,9 @@
     --gutter: 24px;
     --side: max(20px, 4vw);
     --header-h: 56px;
+
+    /* radios: 18px en contenedores y botones; etiquetas y marcas pequeñas conservan el suyo */
+    --r: var(--ds-radius);
 
     /* movimiento */
     --ease-out: cubic-bezier(.2, .7, .2, 1);

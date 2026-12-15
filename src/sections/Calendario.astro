@@ -131,7 +131,7 @@ const msText = timeline.milestones;
   @layer sections {
     .cal-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-bottom: clamp(40px, 5vw, 64px); }
     .capital { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-    .capital svg { width: 100%; max-width: 440px; height: auto; background: var(--surface); border: 1px solid var(--rule); }
+    .capital svg { width: 100%; max-width: 440px; height: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); }
     .capital .grid { stroke: var(--rule-2); stroke-width: 1; }
     .capital .ax { font: 500 12px var(--f-mono); fill: var(--muted); }
     .brk path { stroke: var(--ink); stroke-width: 1.4; fill: none; }
@@ -145,7 +145,7 @@ const msText = timeline.milestones;
     .cap-big { font: 600 clamp(64px, 8vw, 120px)/.9 var(--f-serif); font-variation-settings: 'opsz' 60; letter-spacing: -.03em; color: var(--olive-d); }
     .cap-big small { font-size: .32em; letter-spacing: 0; color: var(--ink); }
     .capital figcaption { display: grid; gap: 14px; }
-    .capital figcaption > p:not(.cap-big) { font: 400 19px/1.45 var(--f-serif); }
+    .capital figcaption > p:not(.cap-big) { font: 400 19px/1.45 var(--f-sans); }
     .ph-list { display: grid; margin: 0; font-size: 14px; border-top: 1px solid var(--ink); }
     .ph-list li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
     .ph-list .mono { font-size: 12.5px; color: var(--muted); }

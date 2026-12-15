@@ -104,7 +104,7 @@ const vmax = 1.6;
     .reto-b { row-gap: 48px; margin-bottom: clamp(64px, 9vw, 112px); }
     .eq-block { grid-column: 1 / 8; display: grid; gap: 14px; align-content: start; padding-top: 22px; border-top: 2px solid var(--ink); }
     .prec-block { grid-column: 9 / 13; display: grid; gap: 14px; align-content: start; padding-top: 22px; border-top: 1px solid var(--rule); }
-    .eq-block p, .prec-block p { max-width: 58ch; }
+    .eq-block p, .prec-block p { max-width: 52ch; }
     .eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .35em; font: 600 clamp(36px, 4.6vw, 64px)/1.05 var(--f-serif); font-variation-settings: 'opsz' 60; font-variant-numeric: tabular-nums; }
     .eq small { font: 500 .36em var(--f-sans); color: var(--muted); }
     .eq .op { color: var(--muted); font-weight: 400; }
@@ -138,7 +138,7 @@ const vmax = 1.6;
     .vscale { display: flex; justify-content: space-between; width: calc(1.5 / 1.6 * 100%); font: 500 12px var(--f-mono); color: var(--muted); border-top: 1px solid var(--ink); padding-top: 6px; }
 
     .closing { margin-top: clamp(40px, 6vw, 72px); }
-    .closing span { grid-column: 3 / 12; font: 400 clamp(20px, 2.1vw, 28px)/1.45 var(--f-serif); font-variation-settings: 'opsz' 28; text-wrap: pretty; }
+    .closing span { grid-column: 3 / 12; font: 400 clamp(20px, 2.1vw, 28px)/1.45 var(--f-sans); text-wrap: pretty; }
 
     @media (max-width: 900px) {
       /* En el móvil el «>» queda entero dentro del margen; el «95» sigue a sangre por la derecha si no cabe. */

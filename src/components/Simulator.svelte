@@ -326,9 +326,9 @@
           <div class="mc-out" bind:clientWidth={hw}>
             <p class="mc-p" aria-live="polite">
               {#if mcVals.length}
-                <b class="num">{pct(pPos, 1)}</b> de VAN positivo · <span class="num">{num(mcVals.length)}</span> de {num(mc.n)} · la memoria da {pct(memo, 1)}
+                <b class="num">{pct(pPos, 1)}</b> de VAN positivo · <span class="num">{num(mcVals.length)}</span> de {num(mc.n)} · la memoria da {pct(memo, mcMode === 'hoy' ? 2 : 3)}
               {:else}
-                <span class="sub">Pulsa el botón: el histograma se llena en vivo. La memoria da {pct(memo, 1)}.</span>
+                <span class="sub">Pulsa el botón: el histograma se llena en vivo. La memoria da {pct(memo, mcMode === 'hoy' ? 2 : 3)}.</span>
               {/if}
             </p>
             <svg viewBox={`0 0 ${hw} 190`} role="img" aria-label={mcVals.length ? `Histograma del VAN en ${num(mcVals.length)} escenarios: ${pct(pPos, 1)} con VAN positivo.` : 'Histograma vacío'}>

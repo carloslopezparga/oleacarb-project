@@ -159,7 +159,8 @@
       if (e.data.done) { mcRun = false; worker?.terminate(); worker = null; }
     };
     // semillas 7 (hoy) y 8 (con los hitos), como en la memoria
-    worker.postMessage({ n: mc.n, seed: mcMode === 'hoy' ? 7 : 8, cfg });
+    // las props llegan de Astro como $state (proxies), que no se pueden clonar hacia el worker: se manda una copia plana
+    worker.postMessage($state.snapshot({ n: mc.n, seed: mcMode === 'hoy' ? 7 : 8, cfg }));
   }
   function setMc(m: MCMode) { if (m !== mcMode) { mcMode = m; worker?.terminate(); worker = null; mcRun = false; mcVals = []; } }
   let hw = $state(640);

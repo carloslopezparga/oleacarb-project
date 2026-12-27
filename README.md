@@ -1,14 +1,34 @@
-<p align="center">
-<img src="docs/hero.svg" width="100%" alt="oleacarb-project: planta que convierte hueso de aceituna en hard carbon para el ánodo de las baterías de ion-sodio. Etapas: recepción, secado, pirólisis a 550 °C, lavado ácido, carbonización a 1.300 °C, molienda y envasado.">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/readme/banner-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/banner-light.webp">
+  <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.avif">
+  <source type="image/avif" srcset="docs/readme/banner-light.avif">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
+  <img src="docs/readme/banner-light.webp" width="100%" alt="Maqueta del proceso: los huesos de aceituna suben por una cinta a un horno rotatorio con bandas al rojo, el carbón cae en una bandeja y al lado se carga una batería.">
+</picture>
+
+# Oleacarb
+
+**De hueso de aceituna a *hard carbon* para baterías de ion-sodio: la web de un proyecto de planta industrial.**
+
+[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
+
+<details>
+<summary>In English</summary>
+
+<br>
+
+University team project at ETSII-UPM: the basic engineering of a plant in Mancha Real (Jaén, Spain) that turns olive pits into hard carbon, the anode material of sodium-ion batteries. This repository is its website, with a live process diagram, a 2D and 3D plant, mass and energy balances, and an economic simulator with a Monte Carlo. The site and the rest of this document are in Spanish.
+
+Built with Astro, Svelte, d3 and three.js; tested with Vitest and Playwright.
+
+</details>
 
 ## Qué es
 
 Web del proyecto OLEACARB, del Grupo T1 de Proyectos (55000037, GITI, ETSII-UPM).
 Presenta una planta en Mancha Real (Jaén) que convierte hueso de aceituna en *hard carbon* para el ánodo de las baterías de ion-sodio.
 Las cifras son las de la memoria final (ingeniería básica) y se exploran en la web: proceso, planta en 2D y 3D, balances, calendario y simulador económico con Monte Carlo.
-
-**Producción:** https://oleacarb.vercel.app
 
 ## Cómo se ejecuta
 

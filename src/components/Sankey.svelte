@@ -67,7 +67,7 @@
 
   {#each (['h', 'v'] as const) as o (o)}
     {@const G = geo[mode][o]}
-    <svg class={`sk-svg sk-${o}`} viewBox={`0 0 ${G.w} ${G.h}`} role="img"
+    <svg class={`sk-svg sk-${o}`} viewBox={`0 0 ${G.w} ${G.h}`} role="group"
       aria-label={mode === 'mass'
         ? 'Diagrama de Sankey del balance de materia: de 24.157 toneladas de hueso recibido salen agua, rechazos, volátiles, minerales, gases, hard carbon y carbón activo.'
         : 'Diagrama de Sankey del balance de energía: de 77,6 GWh de gases de proceso salen calor de proceso, electricidad del ORC, calor a 80 °C y pérdidas por humos.'}>

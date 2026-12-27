@@ -53,7 +53,7 @@
     <img class="vp-ph" src={posterSm} srcset={`${posterSm} 768w, ${poster} 1280w`} sizes="(max-width: 1000px) 100vw, 1240px" alt="" loading="lazy" decoding="async" />
   {/if}
   {#if ready && !started}
-    <button type="button" class="vp-big" onclick={toggle} aria-label="Reproducir el vídeo">
+    <button type="button" class="vp-big" onclick={toggle}>
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M11 7v20l17-10z" fill="currentColor" /></svg>
       <span>Reproducir · {fmt(duration)}</span>
     </button>

@@ -14,6 +14,7 @@ const CAT: Record<string, keyof typeof C> = { Proceso: 'proc', Almacenes: 'alm',
 const FLAT = new Set(['PK', 'BP', 'BS', 'RS']);
 // Si una zona no tiene altura: 3 m en exteriores (BRIEF §5.6); las zonas planas van a ras de suelo.
 const heightOf = (z: typeof plant.zones[number]) => z.height_m ?? (FLAT.has(z.id) ? 0.25 : 3);
+const HALF_WIDTH = 0.36;   // tangente del semiángulo horizontal mínimo: la parcela entera desde la vista inicial
 const P = (x: number, y: number) => new THREE.Vector3(x - 100, 0, y - 100);   // plano (x este, y sur) → escena
 
 function pvTexture(): THREE.CanvasTexture {
@@ -143,7 +144,11 @@ export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
   const resize = () => {
     const r = host.getBoundingClientRect();
     renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
-    camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
+    camera.aspect = Math.max(1, r.width) / Math.max(1, r.height);
+    // en vertical se abre el campo hasta que la parcela cabe a lo ancho; en horizontal quedan los 32° de siempre
+    const halfV = Math.max(Math.tan(THREE.MathUtils.degToRad(16)), HALF_WIDTH / camera.aspect);
+    camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(halfV));
+    camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });

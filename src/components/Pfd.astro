@@ -10,6 +10,7 @@ const ST = process.stages;
 const heatGWh = balances.energy.links[0][2] as number;      // 66,0 GWh de calor útil en aceite térmico
 const orcGWh = balances.energy.electricidad.orc_MWh / 1000; // 7,96 GWh eléctricos
 const fs = mob ? 13.5 : 15;
+const stageName = (i: number) => (ST[i].short === 'Lavado' ? 'Lavado ácido' : ST[i].short);
 const label = (s: typeof process.streams[number]) =>
   `Corriente ${s.id}: ${s.name}. ${num(s.ta)} toneladas al año, ${num(s.th, 2)} t/h, ${s.T} °C, de ${s.frm} a ${s.to}.`;
 ---
@@ -44,11 +45,11 @@ const label = (s: typeof process.streams[number]) =>
 
   <!-- etapas -->
   {L.stages.map(s => (
-    <g class="stage" data-i={s.i} tabindex="0" role="button" aria-label={`Etapa ${s.i + 1}: ${ST[s.i].title}. Abrir su panel.`}>
+    <g class="stage" data-i={s.i} tabindex="0" role="button">
       <rect x={s.x} y={s.y} width={s.w} height={s.h} class="sbox" />
       <circle cx={s.x + 18} cy={s.y + 20} r="10.5" class="snum" />
       <text x={s.x + 18} y={s.y + 24.5} class="snum-t">{s.i + 1}</text>
-      <text x={s.x + 34} y={s.y + 25} class="sname" font-size={fs + 1}>{ST[s.i].short === 'Lavado' ? 'Lavado ácido' : ST[s.i].short}</text>
+      <text x={s.x + 34} y={s.y + 25} class="sname" font-size={fs + 1}>{stageName(s.i)}</text>
       <text x={s.x + 12} y={s.y + s.h - 13} class="ssub" font-size={mob ? 12 : 12.5}>{s.sub}</text>
     </g>
   ))}

@@ -39,7 +39,7 @@ npm ci
 npm run dev        # desarrollo en http://localhost:4321
 npm run build      # build estática en dist/
 npm run preview    # sirve dist/
-npm test           # Vitest: 11 casos del modelo de la memoria final (1e-6), formato es-ES y Monte Carlo
+npm test           # Vitest: modelo, formato es-ES y Monte Carlo
 npm run check      # astro check (TypeScript estricto)
 npm run test:e2e   # Playwright (Chromium y WebKit), contra la build servida en :4321
 npm run lhci       # Lighthouse móvil sobre dist/ con los umbrales del brief
@@ -50,30 +50,28 @@ Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app
 
 ## Piezas
 
-| Pieza | Dónde | Qué hace |
-|---|---|---|
-| Web | `src/pages`, `src/sections`, `src/layouts` | Astro 7 estática con islas Svelte 5; doce secciones, `/video` y 404. |
-| Diagrama de proceso | `src/components/Pfd.astro`, `src/lib/pfd.ts`, `src/scripts/proceso.ts`, `src/data/process.json` | PFD de las siete etapas con sus corrientes numeradas, calculado en la compilación, y ficha de cada etapa. |
-| Planta | `src/scripts/planta.ts`, `src/components/PlantSheet.svelte`, `src/data/plant.json` | Plano a escala de la parcela de 200 × 200 m, con ruta del material y ficha de cada edificio. |
-| Planta 3D | `src/scripts/plant3d.ts` | Maqueta en three.js (alturas supuestas), que se carga con `import()` solo al pulsar «Ver en 3D». |
-| Balances | `src/components/Sankey.svelte`, `src/lib/sankey.ts`, `src/data/balances.json` | Sankey de materia y de energía. |
-| Simulador | `src/components/Simulator.svelte`, `src/lib/model.ts`, `realista.ts`, `sim.ts` | Modelo económico de la memoria: escenarios, deslizadores, flujos y tornado. |
-| Monte Carlo | `src/lib/montecarlo.ts`, `src/workers/montecarlo.worker.ts` | VAN con distribuciones triangulares y PRNG con semilla (mulberry32), en un *worker*. |
+- **Web** (`src/pages`, `src/sections`, `src/layouts`). Astro 7 estática con islas Svelte 5; doce secciones, `/video` y 404.
+- **Diagrama de proceso** (`src/components/Pfd.astro`, `src/lib/pfd.ts`, `src/scripts/proceso.ts`, `src/data/process.json`). PFD de las siete etapas con sus corrientes numeradas, calculado en la compilación, y ficha de cada etapa.
+- **Planta** (`src/scripts/planta.ts`, `src/components/PlantSheet.svelte`, `src/data/plant.json`). Plano a escala de la parcela de 200 × 200 m, con ruta del material y ficha de cada edificio.
+- **Planta 3D** (`src/scripts/plant3d.ts`). Maqueta en three.js (alturas supuestas), que se carga con `import()` solo al pulsar «Ver en 3D».
+- **Balances** (`src/components/Sankey.svelte`, `src/lib/sankey.ts`, `src/data/balances.json`). Sankey de materia y de energía.
+- **Simulador** (`src/components/Simulator.svelte`, `src/lib/model.ts`, `realista.ts`, `sim.ts`). Modelo económico de la memoria: escenarios, deslizadores, flujos y tornado.
+- **Monte Carlo** (`src/lib/montecarlo.ts`, `src/workers/montecarlo.worker.ts`). VAN con distribuciones triangulares y PRNG con semilla (mulberry32), en un *worker*.
 
 ## Resultados
 
 Caso realista de la memoria final (ingeniería básica, diciembre de 2026), en euros constantes de 2026. Fuente: `src/data/key-figures.json`, generado desde el modelo Python de la memoria (fuera de este repositorio).
 
-| Magnitud | Valor | Campo |
-|---|---|---|
-| Hueso recibido | 24.157 t/año | `hueso_recibido_t` |
-| *Hard carbon*, tres hornos | 4.071 t/año | `hc_t` |
-| Inversión en la planta | 71,24 M€ (± 30 %) | `capex_planta_Meur`, `capex_precision` |
-| VAN real al 8 %, a 8 €/kg y sin ayudas | +30,39 M€ | `escenarios.RE.npv` |
-| TIR real del proyecto | 13,59 % | `escenarios.RE.irr` |
-| Precio mínimo para VAN = 0 | 6,30 €/kg | `escenarios.RE.breakeven` |
-| Empleos directos | 61 | `empleos_directos` |
-| Probabilidad de VAN positivo (Monte Carlo) | 79,35 % hoy · 99,925 % si se cumplen los hitos | `montecarlo.p_van_pos_hoy`, `montecarlo.p_van_pos_hitos` |
+| Magnitud y campo | Valor |
+|---|---|
+| Hueso recibido<br>`hueso_recibido_t` | 24.157 t/año |
+| *Hard carbon*, tres hornos<br>`hc_t` | 4.071 t/año |
+| Inversión en la planta<br>`capex_planta_Meur`, `capex_precision` | 71,24 M€ (± 30 %) |
+| VAN real al 8 %, a 8 €/kg y sin ayudas<br>`escenarios.RE.npv` | +30,39 M€ |
+| TIR real del proyecto<br>`escenarios.RE.irr` | 13,59 % |
+| Precio mínimo para VAN = 0<br>`escenarios.RE.breakeven` | 6,30 €/kg |
+| Empleos directos<br>`empleos_directos` | 61 |
+| Probabilidad de VAN positivo (Monte Carlo)<br>`montecarlo.p_van_pos_hoy`, `montecarlo.p_van_pos_hitos` | 79,35 % hoy · 99,925 % si se cumplen los hitos |
 
 La web reproduce el modelo: `tests/model.test.ts` recorre los 11 casos de `src/data/model.test.json` con tolerancia 1e-6, y `tests/montecarlo.test.ts` comprueba que el Monte Carlo de la web queda a ± 2 puntos (hoy) y ± 1 punto (hitos) de la memoria.
 
@@ -101,22 +99,19 @@ Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página 
 
 ## Estructura
 
-```
-src/
-  pages/        index.astro · video.astro · 404.astro
-  sections/     Hero · Reto · Territorio · Viaje · Proceso · Planta · Balances · Calendario · Simulador · Impacto · Video · Fuentes
-  components/   Header · Logo · SectionHead · Cajetin · Pfd · Fonts · Simulator.svelte · Sankey.svelte · PlantSheet.svelte · VideoPlayer.svelte …
-  scripts/      hero · viaje · proceso · planta · plant3d (three.js) · inview
-  lib/          model.ts · realista.ts · sim.ts · montecarlo.ts · format.ts · data.ts · pfd.ts · sankey.ts · motion.ts · anchors.ts · sheet.ts
-  workers/      montecarlo.worker.ts
-  data/         *.json de la memoria final (mandan sobre todo lo demás)
-  styles/       tokens.css · base.css · components.css
-  fonts/        subconjuntos de glifos (U+2070–209F, U+2190–21FF, U+2248, U+2264–2265), el del logotipo y sus licencias OFL
-public/         video/ (720p, 1080p y póster) · img/ · favicon.svg · apple-touch-icon.png
-tests/          model.test.ts · montecarlo.test.ts · e2e/*.spec.ts
-docs/           hero.svg · BRIEF.md · PROMPT.md · DIRECCION.md · reference/ · brand/ · readme/ · screens/ (y screens/revision/)
-.design/        DESIGN.md (sistema común aplicado a esta web) · README.md · hero.py (genera docs/hero.svg)
-```
+- `src/pages/`: `index.astro`, `video.astro` y `404.astro`.
+- `src/sections/`: Hero, Reto, Territorio, Viaje, Proceso, Planta, Balances, Calendario, Simulador, Impacto, Video y Fuentes.
+- `src/components/`: Header, Logo, SectionHead, Cajetin, Pfd y Fonts, más las islas Svelte (Simulator, Sankey, PlantSheet, VideoPlayer…).
+- `src/scripts/`: hero, viaje, proceso, planta, plant3d (three.js) e inview.
+- `src/lib/`: el modelo (`model.ts`, `realista.ts`, `sim.ts`, `montecarlo.ts`), los datos y el formato (`data.ts`, `format.ts`) y el dibujo (`pfd.ts`, `sankey.ts`, `sheet.ts`, `motion.ts`, `anchors.ts`).
+- `src/workers/`: `montecarlo.worker.ts`.
+- `src/data/`: los JSON de la memoria final, que mandan sobre todo lo demás.
+- `src/styles/`: `tokens.css`, `base.css` y `components.css`.
+- `src/fonts/`: subconjuntos de glifos (flechas, signos y subíndices), el del logotipo y sus licencias OFL.
+- `public/`: el vídeo (720p, 1080p y póster), `img/` y los iconos.
+- `tests/`: `model.test.ts`, `montecarlo.test.ts` y las e2e (`e2e/*.spec.ts`).
+- `docs/`: `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
+- `.design/`: `DESIGN.md` (sistema común aplicado a esta web), `README.md` y `hero.py` (genera `docs/hero.svg`).
 
 ## Datos y modelo
 

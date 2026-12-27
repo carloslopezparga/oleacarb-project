@@ -62,16 +62,14 @@ Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app
 
 Caso realista de la memoria final (ingeniería básica, diciembre de 2026), en euros constantes de 2026. Fuente: `src/data/key-figures.json`, generado desde el modelo Python de la memoria (fuera de este repositorio).
 
-| Magnitud y campo | Valor |
-|---|---|
-| Hueso recibido<br>`hueso_recibido_t` | 24.157 t/año |
-| *Hard carbon*, tres hornos<br>`hc_t` | 4.071 t/año |
-| Inversión en la planta<br>`capex_planta_Meur`, `capex_precision` | 71,24 M€ (± 30 %) |
-| VAN real al 8 %, a 8 €/kg y sin ayudas<br>`escenarios.RE.npv` | +30,39 M€ |
-| TIR real del proyecto<br>`escenarios.RE.irr` | 13,59 % |
-| Precio mínimo para VAN = 0<br>`escenarios.RE.breakeven` | 6,30 €/kg |
-| Empleos directos<br>`empleos_directos` | 61 |
-| Probabilidad de VAN positivo (Monte Carlo)<br>`montecarlo.p_van_pos_hoy`, `montecarlo.p_van_pos_hitos` | 79,35 % hoy · 99,925 % si se cumplen los hitos |
+- **Hueso recibido:** 24.157 t/año (`hueso_recibido_t`).
+- ***Hard carbon*, tres hornos:** 4.071 t/año (`hc_t`).
+- **Inversión en la planta:** 71,24 M€ (± 30 %) (`capex_planta_Meur`, `capex_precision`).
+- **VAN real al 8 %, a 8 €/kg y sin ayudas:** +30,39 M€ (`escenarios.RE.npv`).
+- **TIR real del proyecto:** 13,59 % (`escenarios.RE.irr`).
+- **Precio mínimo para VAN = 0:** 6,30 €/kg (`escenarios.RE.breakeven`).
+- **Empleos directos:** 61 (`empleos_directos`).
+- **Probabilidad de VAN positivo (Monte Carlo):** 79,35 % hoy · 99,925 % si se cumplen los hitos (`montecarlo.p_van_pos_hoy`, `montecarlo.p_van_pos_hitos`).
 
 La web reproduce el modelo: `tests/model.test.ts` recorre los 11 casos de `src/data/model.test.json` con tolerancia 1e-6, y `tests/montecarlo.test.ts` comprueba que el Monte Carlo de la web queda a ± 2 puntos (hoy) y ± 1 punto (hitos) de la memoria.
 
@@ -124,14 +122,10 @@ Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página 
 
 ## Calidad
 
-**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`), medido tras aplicar el sistema común de `.design/`:
+**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`), medido el 27 de diciembre de 2026 con Lighthouse CI 0.18:
 
-| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|
-| `/` | 95–96 | 100 | 100 | 100 | 1,9–2,3 s | 0,001 | 140–190 ms |
-| `/video` | 100 | 100 | 100 | 100 | 1,1–1,4 s | < 0,001 | 0–55 ms |
-
-La tabla anterior (97–99 en `/`, CLS 0) se midió en otro momento. En esta misma máquina, `main` antes del cambio daba en `/` 95–97, CLS 0 y TBT 140–200 ms: el rendimiento no cambia y el CLS pasa de 0 a 0,001, el salto horizontal de unos píxeles de algunos textos al pasar de las fuentes de reserva a Syne e Instrument Sans.
+- `/`: 95–97 en rendimiento y 100 en accesibilidad, buenas prácticas y SEO. LCP de 1,2 a 1,4 s, CLS de 0,001 y TBT de 200 a 260 ms.
+- `/video`: 100 en todo. LCP de 0,9 s, CLS de 0 y TBT de 20 a 30 ms.
 
 JS de la carga inicial: 67 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis y el código de la página). Las islas, three.js y el *worker* de Monte Carlo se cargan cuando hacen falta.
 

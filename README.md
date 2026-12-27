@@ -30,6 +30,16 @@ Web del proyecto OLEACARB, del Grupo T1 de Proyectos (55000037, GITI, ETSII-UPM)
 Presenta una planta en Mancha Real (Jaén) que convierte hueso de aceituna en *hard carbon* para el ánodo de las baterías de ion-sodio.
 Las cifras son las de la memoria final (ingeniería básica) y se exploran en la web: proceso, planta en 2D y 3D, balances, calendario y simulador económico con Monte Carlo.
 
+<a href="https://oleacarb.vercel.app/#planta">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/planta-3d.webp">
+  <source type="image/avif" srcset="docs/readme/planta-3d.avif">
+  <img src="docs/readme/planta-3d.webp" width="100%" alt="La maqueta 3D de la web dando una vuelta completa: naves de proceso en oliva con placas solares, silos y almacén en ocre, servicios en gris, seguridad en terracota y personas en azul, sobre la parcela de 200 × 200 metros.">
+</picture>
+</a>
+
+La planta tal y como se ve en la web, con las alturas supuestas de la memoria: oliva, proceso; ocre, almacenes; gris, servicios; terracota, seguridad; azul, personas.
+
 ## Cómo se ejecuta
 
 Requiere Node 22.23.4 o posterior.
@@ -61,6 +71,13 @@ Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app
 ## Resultados
 
 Caso realista de la memoria final (ingeniería básica, diciembre de 2026), en euros constantes de 2026. Fuente: `src/data/key-figures.json`, generado desde el modelo Python de la memoria (fuera de este repositorio).
+
+<a href="https://oleacarb.vercel.app/#simulador">
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/readme/simulador-tall.webp">
+  <img src="docs/readme/simulador-wide.webp" width="100%" alt="El simulador de la web en el caso realista: VAN de más 30,4 millones de euros, TIR del 13,6 %, recuperación en 6,5 años y precio mínimo de 6,30 euros por kilo, con el flujo anual y el acumulado de 2027 a 2051.">
+</picture>
+</a>
 
 - **Hueso recibido:** 24.157 t/año (`hueso_recibido_t`).
 - ***Hard carbon*, tres hornos:** 4.071 t/año (`hc_t`).

@@ -1,3 +1,4 @@
+<a href="https://motionforge-gamma.vercel.app/taller/oleacarb">
 <picture>
   <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/readme/banner-dark.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/banner-light.webp">
@@ -6,12 +7,15 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.webp">
   <img src="docs/readme/banner-light.webp" width="100%" alt="Maqueta del proceso: los huesos de aceituna suben por una cinta a un horno rotatorio con bandas al rojo, el carbón cae en una bandeja y al lado se carga una batería.">
 </picture>
+</a>
 
 # Oleacarb
 
 **De hueso de aceituna a *hard carbon* para baterías de ion-sodio: la web de un proyecto de planta industrial.**
 
 [Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
+
+[Abre la máquina en 3D](https://motionforge-gamma.vercel.app/taller/oleacarb): gírala, párala y mira de cerca [el hueso de aceituna](https://motionforge-gamma.vercel.app/taller/oleacarb#1), [el horno](https://motionforge-gamma.vercel.app/taller/oleacarb#2), [el *hard carbon*](https://motionforge-gamma.vercel.app/taller/oleacarb#3), [la batería](https://motionforge-gamma.vercel.app/taller/oleacarb#4) y [las cuentas](https://motionforge-gamma.vercel.app/taller/oleacarb#5).
 
 <details>
 <summary>In English</summary>

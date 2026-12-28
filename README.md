@@ -95,9 +95,9 @@ It opens at `http://localhost:4321/en`. The rest:
 - **The 3D plant** ([`plant3d.ts`](src/scripts/plant3d.ts)). Plain three.js, fetched only when somebody asks for it.
 - **Two languages** ([`src/i18n`](src/i18n)). Both versions of a text sit side by side: `t('Índice', 'Contents')`.
 
-**On a phone** (Lighthouse, simulated slow 4G, three runs, 28 December 2026), `/en` gets 97–98 for performance and 100 for accessibility, best practices and SEO, with the largest content in 1.3 s. The first load brings 63 kB of JavaScript. No cookies and no trackers.
+**On a phone** (Lighthouse, simulated slow 4G, three runs, 28 December 2026), `/` gets 96–97 for performance and `/en` 97–98. Both get 100 for accessibility, best practices and SEO, with the largest content in 1.3 to 1.4 s. The first load brings 63 kB of JavaScript. No cookies and no trackers.
 
-The code and its comments are in Spanish. [The Spanish README](README.es.md) goes further: every file, the data formats, the deployment and the options.
+The code and its comments are in Spanish. [The technical notes](docs/TECNICA.md), in Spanish too, go further: every file, the data formats, the deployment and the options.
 
 ## Credits
 

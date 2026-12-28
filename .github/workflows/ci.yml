@@ -45,7 +45,10 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: timeout 420 npx playwright install --with-deps chromium webkit || timeout 420 npx playwright install --with-deps chromium webkit
+      # Al cortarlo, su apt-get sigue vivo: el segundo intento espera a que acabe en vez de fallar.
+      - run: |
+          echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99espera
+          timeout 420 npx playwright install --with-deps chromium webkit || timeout 900 npx playwright install --with-deps chromium webkit
       - run: npm run build
       - run: npx playwright test
       - uses: actions/upload-artifact@v6

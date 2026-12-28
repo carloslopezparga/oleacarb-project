@@ -7,7 +7,8 @@ import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import provincesTopo from 'es-atlas/es/provinces.json';
 import { territory, impact, supplyTowns, supplyTownsJaen, supplyTotal } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
+const { en, t, num, pct, THIN } = site(Astro.currentLocale);
 
 const topo = provincesTopo as unknown as Topology<{ provinces: GeometryCollection<{ name: string }> }>;
 const provs = feature(topo, topo.objects.provinces) as FeatureCollection<Geometry, { name: string }>;
@@ -62,18 +63,22 @@ const compl = supplyTowns.find(t => (t as { fuera_de_jaen?: boolean }).fuera_de_
   <div class="wrap">
     <div class="terr-grid g12">
       <div class="terr-text">
-        <SectionHead n="03" name="Territorio" id="territorio" title="Hueso de seis municipios, a&nbsp;44&#8239;km de media" />
-        <div class="prose">
+        <SectionHead n="03" name={t('Territorio', 'Territory')} id="territorio" title={t('Hueso de seis municipios, a&nbsp;44&#8239;km de media', 'Pits from six towns, 44&#8239;km away on&nbsp;average')} />
+        {en ? <div class="prose">
+          <p>The supply plan splits {num(supplyTotal)}{THIN}t/year among six towns in Jaén, plus {num(compl ? compl.supply_t : 0)}{THIN}t from Palenciana (Córdoba). A quarter comes from the El Tejar pomace plant, on the plot next door, by conveyor and without trucks; the rest, in 25{THIN}t trucks: {num(camionesHueso)} a year, {num(camionesTotal)} counting product and reagents.</p>
+          <p>Jaén produces between 159,000 and 289,000{THIN}t of pits a year; the plant buys between 8 and 15% of them. Being next to El Tejar, with land, a quarter of the pits by conveyor and shared services, is worth some €6M of NPV against a stand-alone plot.</p>
+        </div> : <div class="prose">
           <p>El plan de suministro reparte {num(supplyTotal)}{THIN}t/año entre seis municipios de Jaén y un complemento de {num(compl ? compl.supply_t : 0)}{THIN}t de Palenciana (Córdoba). La cuarta parte llega de la extractora de El Tejar, la parcela vecina, por una cinta y sin camiones; el resto, en camiones de 25{THIN}t: {num(camionesHueso)} al año, {num(camionesTotal)} contando producto y reactivos.</p>
           <p>Jaén genera entre 159.000 y 289.000{THIN}t de hueso al año; la planta compra entre el 8 y el 15{THIN}%. Estar junto a El Tejar, con suelo, una cuarta parte del hueso por cinta y servicios compartidos, vale unos 6{THIN}M€ de VAN frente a una parcela aislada.</p>
-        </div>
-        <div class="cota" aria-hidden="true"><span class="cota-l"></span><span class="cota-t mono">44{THIN}km de media por carretera · 36{THIN}km en línea recta</span></div>
+        </div>}
+        <div class="cota" aria-hidden="true"><span class="cota-l"></span><span class="cota-t mono">44{THIN}km {t('de media por carretera', 'on average by road')} · 36{THIN}km {t('en línea recta', 'as the crow flies')}</span></div>
       </div>
 
       <figure class="terr-map field">
         {maps.map(m => (
           <svg class={m.small ? 'map-sm' : 'map-lg'} viewBox={`0 0 ${m.w} ${m.h}`} role="img"
-            aria-label={`Mapa de la provincia de Jaén con la planta en Mancha Real, anillos de 25 y 50 km y los arcos de suministro de hueso desde ${supplyTownsJaen.map(t => t.name).join(', ')}.`}>
+            aria-label={t(`Mapa de la provincia de Jaén con la planta en Mancha Real, anillos de 25 y 50 km y los arcos de suministro de hueso desde ${supplyTownsJaen.map(s => s.name).join(', ')}.`,
+              `Map of the province of Jaén with the plant in Mancha Real, rings at 25 and 50 km and the supply arcs of pits from ${supplyTownsJaen.map(s => s.name).join(', ')}.`)}>
             <defs><clipPath id={`clip-${m.w}`}><rect width={m.w} height={m.h} /></clipPath></defs>
             <g clip-path={`url(#clip-${m.w})`}>
               {m.neigh.map(d => <path d={d} class="neigh" />)}
@@ -106,7 +111,7 @@ const compl = supplyTowns.find(t => (t as { fuera_de_jaen?: boolean }).fuera_de_
                 <circle cx={m.px} cy={m.py} r={m.small ? 9 : 12} class="halo" />
                 <circle cx={m.px} cy={m.py} r={m.small ? 4.5 : 6} class="dot" />
                 <text x={m.px + (m.small ? 10 : 16)} y={m.py + (m.small ? 22 : 30)} font-size={m.fs + 1} class="pl">OLEACARB · Mancha Real</text>
-                {!m.small && <text x={m.px + 16} y={m.py + 48} font-size={m.fs - 0.5} class="pl2">El Tejar: {num(territory.towns['Mancha Real'].supply_t as number)}{THIN}t/año por cinta</text>}
+                {!m.small && <text x={m.px + 16} y={m.py + 48} font-size={m.fs - 0.5} class="pl2">El Tejar: {num(territory.towns['Mancha Real'].supply_t as number)}{THIN}{t('t/año por cinta', 't/year by conveyor')}</text>}
               </g>
               {m.rings.map(r => {
                 const rr = r.km * m.kmPx;
@@ -123,26 +128,28 @@ const compl = supplyTowns.find(t => (t as { fuera_de_jaen?: boolean }).fuera_de_
             </g>
           </svg>
         ))}
-        <figcaption class="src">Contorno: es-atlas (IGN). Arcos con grosor proporcional a las t/año de hueso. Carboliva, en Puente del Obispo, piroliza hueso a unos 20{THIN}km (≈{THIN}33{THIN}% de carbonizado); Linares es el plan B, en el Parque Empresarial Santana. Palenciana (Córdoba), con 157{THIN}t de complemento a 142{THIN}km, queda fuera del mapa.</figcaption>
+        {en
+          ? <figcaption class="src">Outline: es-atlas (IGN). The arcs are as thick as the t/year of pits they carry. Carboliva, in Puente del Obispo, pyrolyses pits some 20{THIN}km away (≈{THIN}33% of char); Linares is plan B, in the Santana business park. Palenciana (Córdoba), with an extra 157{THIN}t from 142{THIN}km away, is off the map.</figcaption>
+          : <figcaption class="src">Contorno: es-atlas (IGN). Arcos con grosor proporcional a las t/año de hueso. Carboliva, en Puente del Obispo, piroliza hueso a unos 20{THIN}km (≈{THIN}33{THIN}% de carbonizado); Linares es el plan B, en el Parque Empresarial Santana. Palenciana (Córdoba), con 157{THIN}t de complemento a 142{THIN}km, queda fuera del mapa.</figcaption>}
       </figure>
     </div>
 
     <table class="dtable towns">
-      <caption>Plan de suministro de hueso, t/año (camiones de 25{THIN}t)</caption>
-      <thead><tr><th scope="col">Origen</th><th scope="col">Llega en</th><th scope="col" class="n">t/año</th><th scope="col" class="n">Cuota</th></tr></thead>
+      <caption>{t(`Plan de suministro de hueso, t/año (camiones de 25${THIN}t)`, `Supply plan for the pits, t/year (25${THIN}t trucks)`)}</caption>
+      <thead><tr><th scope="col">{t('Origen', 'Origin')}</th><th scope="col">{t('Llega en', 'Comes by')}</th><th scope="col" class="n">{t('t/año', 't/year')}</th><th scope="col" class="n">{t('Cuota', 'Share')}</th></tr></thead>
       <tbody>
-        {supplyTowns.map(t => (
+        {supplyTowns.map(s => (
           <tr>
-            <th scope="row">{t.name === 'Mancha Real' ? 'El Tejar (Mancha Real)' : t.name}</th>
-            <td>{t.name === 'Mancha Real' ? 'cinta' : 'camión'}</td>
-            <td class="n">{num(t.supply_t)}</td>
-            <td class="n">{num(t.supply_t / supplyTotal * 100, 1)}{THIN}%</td>
+            <th scope="row">{s.name === 'Mancha Real' ? 'El Tejar (Mancha Real)' : s.name}</th>
+            <td>{s.name === 'Mancha Real' ? t('cinta', 'conveyor') : t('camión', 'truck')}</td>
+            <td class="n">{num(s.supply_t)}</td>
+            <td class="n">{pct(s.supply_t / supplyTotal)}</td>
           </tr>
         ))}
       </tbody>
-      <tfoot><tr><th scope="row">Total</th><td></td><td class="n">{num(supplyTotal)}</td><td class="n">100,0{THIN}%</td></tr></tfoot>
+      <tfoot><tr><th scope="row">Total</th><td></td><td class="n">{num(supplyTotal)}</td><td class="n">{pct(1)}</td></tr></tfoot>
     </table>
-    <Cajetin code="G-00" title="Situación y suministro" scale="escala gráfica" />
+    <Cajetin code="G-00" title={t('Situación y suministro', 'Location and supply')} scale={t('escala gráfica', 'graphic scale')} />
   </div>
 </section>
 

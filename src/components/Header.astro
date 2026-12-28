@@ -1,38 +1,48 @@
 ---
 import Logo from './Logo.astro';
 import { VIDEO } from '../config';
-interface Props { base?: string }
-const { base = '' } = Astro.props;   // '' en la portada, '/' en /video y /404
+import { site, pathOf, type Page } from '../i18n';
+interface Props { page: Page | '404' }
+const { page } = Astro.props;
+const { lang, t } = site(Astro.currentLocale);
+const base = page === 'inicio' ? '' : pathOf('inicio', lang);   // las secciones están en la portada
+const video = pathOf('video', lang);
+const other = t('en', 'es') as 'en' | 'es';
+const otherPage = pathOf(page === '404' ? 'inicio' : page, other);
 
 const SECTIONS = [
-  ['inicio', 'Inicio'], ['reto', 'El reto'], ['territorio', 'Territorio'], ['viaje', 'Una tonelada'],
-  ['proceso', 'Proceso'], ['planta', 'Planta'], ['balances', 'Balances'], ['calendario', 'Calendario'],
-  ['simulador', 'Simulador'], ['impacto', 'Impacto'], ['video', 'Vídeo'], ['fuentes', 'Fuentes']
+  ['inicio', t('Inicio', 'Start')], ['reto', t('El reto', 'Challenge')], ['territorio', t('Territorio', 'Territory')],
+  ['viaje', t('Una tonelada', 'One tonne')], ['proceso', t('Proceso', 'Process')], ['planta', t('Planta', 'Plant')],
+  ['balances', t('Balances', 'Balances')], ['calendario', t('Calendario', 'Schedule')], ['simulador', t('Simulador', 'Simulator')],
+  ['impacto', t('Impacto', 'Impact')], ['video', t('Vídeo', 'Video')], ['fuentes', t('Fuentes', 'Sources')]
 ] as const;
 const NAV = ['viaje', 'proceso', 'planta', 'balances', 'calendario', 'simulador', 'impacto'];
 const label = (id: string) => SECTIONS.find(s => s[0] === id)![1];
 ---
-<a class="skip" href={`${base}#main`}>Saltar al contenido</a>
+<a class="skip" href="#main">{t('Saltar al contenido', 'Skip to content')}</a>
 <header class="site-head on-char">
   <div class="wrap head-row">
-    <a class="brand" href={`${base}#inicio`} aria-label="OLEACARB, ir al inicio"><Logo /></a>
-    <nav class="head-nav" aria-label="Secciones">
+    <a class="brand" href={`${base}#inicio`} aria-label={t('OLEACARB, ir al inicio', 'OLEACARB, go to the start')}><Logo /></a>
+    <nav class="head-nav" aria-label={t('Secciones', 'Sections')}>
       <ul role="list">
         {NAV.map(id => <li><a href={`${base}#${id}`} data-nav={id}>{label(id)}</a></li>)}
       </ul>
     </nav>
+    <a class="head-lang" href={otherPage} hreflang={other} lang={other}>
+      <span class="l-code" aria-hidden="true">{t('EN', 'ES')}</span><span class="l-full">{t('English', 'Español')}</span>
+    </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
-      <span class="bars" aria-hidden="true"><i></i><i></i></span><span>Índice</span>
+      <span class="bars" aria-hidden="true"><i></i><i></i></span><span>{t('Índice', 'Contents')}</span>
     </button>
   </div>
   <div class="progress" aria-hidden="true"><i></i></div>
 </header>
 
-<div id="menu" class="menu on-char" role="dialog" aria-modal="true" aria-label="Índice de secciones" hidden>
+<div id="menu" class="menu on-char" role="dialog" aria-modal="true" aria-label={t('Índice de secciones', 'Table of contents')} hidden>
   <div class="wrap menu-in">
     <div class="menu-top">
-      <span class="mono menu-k">Índice · {SECTIONS.length} secciones</span>
-      <button class="menu-close" type="button" aria-label="Cerrar el índice">Cerrar <span aria-hidden="true">×</span></button>
+      <span class="mono menu-k">{t('Índice', 'Contents')} · {SECTIONS.length} {t('secciones', 'sections')}</span>
+      <button class="menu-close" type="button" aria-label={t('Cerrar el índice', 'Close the contents')}>{t('Cerrar', 'Close')} <span aria-hidden="true">×</span></button>
     </div>
     <ol class="menu-list" role="list">
       {SECTIONS.map(([id, name], i) => (
@@ -40,8 +50,8 @@ const label = (id: string) => SECTIONS.find(s => s[0] === id)![1];
       ))}
     </ol>
     <div class="menu-short">
-      <a class="btn btn--ion" href="/video">Ver el vídeo <span class="mono">{VIDEO.duration}</span></a>
-      <a class="btn btn--line" href={`${base}#simulador`}>Abrir el simulador</a>
+      <a class="btn btn--ion" href={video}>{t('Ver el vídeo', 'Watch the video')} <span class="mono">{VIDEO.duration}</span></a>
+      <a class="btn btn--line" href={`${base}#simulador`}>{t('Abrir el simulador', 'Open the simulator')}</a>
     </div>
   </div>
 </div>
@@ -75,7 +85,19 @@ const label = (id: string) => SECTIONS.find(s => s[0] === id)![1];
   .menu-btn:hover { border-color: var(--char-ink); }
   .bars { display: grid; gap: 5px; width: 16px; }
   .bars i { display: block; height: 1.5px; background: currentColor; }
-  @media (max-width: 1180px) { .head-nav { display: none; } .menu-btn { margin-left: auto; } }
+  .head-lang {
+    position: relative; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 6px;
+    font: 500 14px/1 var(--f-sans); color: var(--char-muted); text-decoration: none;
+  }
+  .head-lang:hover { color: var(--char-ink); text-decoration: underline; text-underline-offset: 4px; }
+  .l-code { display: none; }
+  @media (max-width: 1240px) { .head-nav { display: none; } .head-lang { margin-left: auto; } }
+  @media (max-width: 350px) { .menu-btn .bars { display: none; } }
+  /* En el móvil se ve el código y se lee el nombre. */
+  @media (max-width: 480px) {
+    .head-row { gap: 12px; } .l-code { display: inline; }
+    .l-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
 
   .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
   .progress i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
@@ -143,6 +165,17 @@ const label = (id: string) => SECTIONS.find(s => s[0] === id)![1];
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
   upd();
+
+  // El otro idioma se abre en la misma sección y con el mismo escenario del simulador.
+  const lang = document.querySelector<HTMLAnchorElement>('.head-lang');
+  const page = lang?.getAttribute('href') ?? '';
+  const keepPlace = () => {
+    const here = [...document.querySelectorAll<HTMLElement>('main > section[id]')]
+      .filter(s => s.getBoundingClientRect().top < innerHeight / 2).pop();
+    lang!.href = page + location.search + (here && here.id !== 'inicio' ? '#' + here.id : '');
+  };
+  lang?.addEventListener('pointerdown', keepPlace);
+  lang?.addEventListener('focus', keepPlace);
 
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
   if (links.length && 'IntersectionObserver' in window) {

@@ -4,13 +4,14 @@
 import { gsap, ScrollTrigger, reduced, coarse } from '../lib/motion';
 import { headerHeight } from '../lib/anchors';
 import { getLenis } from '../lib/motion';
-import { num } from '../lib/format';
+import { page } from '../i18n/pick';
 
 const OCHRE = '#B9862C', OCHRE_L = '#D6A54A', BLACK = '#0E1010';
 
 export function initViaje(): void {
   const sec = document.getElementById('viaje');
   if (!sec || reduced) return;
+  const { num } = page();
   const pin = sec.querySelector<HTMLElement>('.vpin')!;
   const svg = sec.querySelector<SVGSVGElement>('.vsvg')!;
   const q = <T extends Element>(s: string) => svg.querySelector<T>(s)!;

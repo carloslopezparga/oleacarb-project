@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-for (const width of [360, 375, 390, 768, 1024, 1440]) {
-  test(`sin scroll horizontal a ${width} px`, async ({ page }) => {
+for (const path of ['/', '/en']) for (const width of [360, 375, 390, 768, 1024, 1440]) {
+  test(`${path} sin scroll horizontal a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto(path, { waitUntil: 'load' });
     await page.waitForTimeout(300);
     // recorre la página para que se monten las piezas que esperan a entrar en pantalla
     await page.evaluate(async () => {
@@ -21,11 +21,11 @@ test('la página /404 enlaza a la portada', async ({ page }) => {
 });
 
 // Portátiles habituales: el botón «Sigue una tonelada» y las cinco cifras se ven sin hacer scroll.
-for (const [width, height] of [[1440, 810], [1366, 768], [1440, 900]]) {
-  test(`portada sobre el pliegue a ${width} × ${height}`, async ({ page, isMobile }) => {
+for (const path of ['/', '/en']) for (const [width, height] of [[1440, 810], [1366, 768], [1440, 900]]) {
+  test(`${path} sobre el pliegue a ${width} × ${height}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'solo escritorio');
     await page.setViewportSize({ width, height });
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto(path, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => ({

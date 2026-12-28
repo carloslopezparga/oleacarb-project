@@ -1,8 +1,11 @@
 ---
 import SectionHead from '../components/SectionHead.astro';
 import Cajetin from '../components/Cajetin.astro';
-import { timeline, monthLabel } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { timeline, monthLabels } from '../lib/data';
+import { site } from '../i18n';
+const { lang, t, d, num, meur, euros, THIN } = site(Astro.currentLocale);
+const monthLabel = monthLabels(lang);
+const [eur, , meurUnit] = euros(0);   // «3,7 M€» y «€3.7M»
 
 const A = timeline.activities;
 const PH = timeline.phases;
@@ -12,13 +15,13 @@ const G = { w: 1240, lx: 392, rx: 1228, top: 64, row: 24 };
 const xm = (m: number) => G.lx + (m / M) * (G.rx - G.lx);
 const gh = G.top + A.length * G.row + 16;
 const phaseBands = [
-  { name: 'Fase 0', a: 0, b: 12, cls: 'ph0' }, { name: 'Fase 1', a: 12, b: 36, cls: 'ph1' },
-  { name: 'Fase 2 · obra', a: 36, b: 60, cls: 'ph2' }, { name: 'Arranque y rampa', a: 60, b: 84, cls: 'ph3' }
+  { name: t('Fase 0', 'Phase 0'), a: 0, b: 12, cls: 'ph0' }, { name: t('Fase 1', 'Phase 1'), a: 12, b: 36, cls: 'ph1' },
+  { name: t('Fase 2 · obra', 'Phase 2 · building'), a: 36, b: 60, cls: 'ph2' }, { name: t('Arranque y rampa', 'Start-up, ramp-up'), a: 60, b: 84, cls: 'ph3' }
 ];
 const gates = [
-  { id: 'H1', m: 12, name: 'Hito 1', date: 'dic-2027' },
-  { id: 'H2', m: 36, name: 'Hito 2', date: 'dic-2029' },
-  { id: 'X', m: 60, name: 'Arranque', date: 'ene-2032' }
+  { id: 'H1', m: 12, name: t('Hito 1', 'Milestone 1'), date: monthLabel(11) },
+  { id: 'H2', m: 36, name: t('Hito 2', 'Milestone 2'), date: monthLabel(35) },
+  { id: 'X', m: 60, name: t('Arranque', 'Start-up'), date: monthLabel(60) }
 ];
 // --- Gantt simplificado del móvil ---
 const S = { w: 360, lx: 8, rx: 352, top: 34 };
@@ -35,17 +38,19 @@ const msText = timeline.milestones;
 ---
 <section id="calendario" class="sec sheet on-paper cal" aria-labelledby="calendario-h">
   <div class="wrap">
-    <SectionHead n="08" name="Calendario" id="calendario" title="3,7&#8239;M€ en juego antes de decidir construir"
-      lede="La inversión va por fases. Cada fase termina en un hito que funciona como una puerta: si no se cumple, el proyecto se para y solo se ha gastado el capital de las fases anteriores." />
+    <SectionHead n="08" name={t('Calendario', 'Schedule')} id="calendario" title={t('3,7&#8239;M€ en juego antes de decidir construir', '€3.7M at stake before deciding to build')}
+      lede={t('La inversión va por fases. Cada fase termina en un hito que funciona como una puerta: si no se cumple, el proyecto se para y solo se ha gastado el capital de las fases anteriores.',
+        'The investment goes by phases. Each phase ends at a milestone that works as a gate: if it is not met, the project stops and only the capital of the earlier phases has been spent.')} />
 
     <div class="cal-top">
       <figure class="capital" aria-labelledby="cap-cap">
-        <svg viewBox={`0 0 ${C.w} ${C.h}`} role="img" aria-label={`Capital comprometido acumulado: 0,6 M€ en 2027, 3,7 M€ en 2028 y 2029 y ${num(TOT, 1)} M€ desde 2030. Eje vertical partido entre 4 y 72 M€.`}>
+        <svg viewBox={`0 0 ${C.w} ${C.h}`} role="img" aria-label={t(`Capital comprometido acumulado: 0,6 M€ en 2027, 3,7 M€ en 2028 y 2029 y ${num(TOT, 1)} M€ desde 2030. Eje vertical partido entre 4 y 72 M€.`,
+          `Cumulative committed capital: €0.6M in 2027, €3.7M in 2028 and 2029, and ${meur(TOT)} from 2030. Vertical axis broken between €4M and €72M.`)}>
           <!-- eje partido: dos tramos con la marca de corte -->
           {[0, 2, 4].map(v => <><line x1={C.lx} x2={C.rx} y1={yLow(v)} y2={yLow(v)} class="grid" /><text x={C.lx - 8} y={yLow(v) + 4} class="ax" text-anchor="end">{num(v)}</text></>)}
           {[72, 74, 76].map(v => <><line x1={C.lx} x2={C.rx} y1={yHi(v)} y2={yHi(v)} class="grid" /><text x={C.lx - 8} y={yHi(v) + 4} class="ax" text-anchor="end">{num(v)}</text></>)}
           <g class="brk"><path d={`M${C.lx - 6},${C.hiBot + 18} l12,-6 M${C.lx - 6},${C.hiBot + 26} l12,-6`} /><path d={`M${C.rx - 6},${C.hiBot + 18} l12,-6 M${C.rx - 6},${C.hiBot + 26} l12,-6`} /></g>
-          <text x={C.lx + 12} y={C.hiBot + 27} class="brk-t">eje partido</text>
+          <text x={C.lx + 12} y={C.hiBot + 27} class="brk-t">{t('eje partido', 'broken axis')}</text>
           <!-- escalones -->
           <path class="step lo" d={`M${xc(2027)},${yLow(0)} V${yLow(0.6)} H${xc(2028)} V${yLow(3.7)} H${xc(2030)} V${C.lowTop - 4}`} />
           <path class="step hi" d={`M${xc(2030)},${C.hiBot + 4} V${yHi(TOT)} H${xc(2032)}`} />
@@ -53,15 +58,15 @@ const msText = timeline.milestones;
           <circle cx={xc(2029)} cy={yLow(3.7)} r="4" class="dot d2" /><text x={xc(2029)} y={yLow(3.7) - 9} class="val v2" text-anchor="middle">{num(3.7, 1)}</text>
           <circle cx={xc(2031)} cy={yHi(TOT)} r="4" class="dot" /><text x={xc(2031)} y={yHi(TOT) - 9} class="val" text-anchor="middle">{num(TOT, 1)}</text>
           {yrs.map(y => <text x={xc(y)} y={C.h - 16} class="ax" text-anchor="middle">{y}</text>)}
-          <text x={C.lx - 8} y="16" class="ax">M€</text>
+          <text x={C.lx - 8} y="16" class="ax">{t('M€', '€M')}</text>
           <line x1={xc(2030)} x2={xc(2030)} y1={C.hiTop - 10} y2={C.lowBot} class="gate-l" />
-          <text x={xc(2030) - 6} y={C.hiTop - 14} class="ax gate-t" text-anchor="end">Hito 2</text>
+          <text x={xc(2030) - 6} y={C.hiTop - 14} class="ax gate-t" text-anchor="end">{t('Hito 2', 'Milestone 2')}</text>
         </svg>
         <figcaption id="cap-cap">
-          <p class="cap-big"><span class="num">{num(3.7, 1)}</span><small>{THIN}M€</small></p>
-          <p>Si el Hito 2 no se cumple, se para con {num(3.7, 1)}{THIN}M€ gastados y no con {num(TOT, 1)}.</p>
+          <p class="cap-big"><span class="num">{eur}{num(3.7, 1)}</span><small>{meurUnit}</small></p>
+          <p>{t(`Si el Hito 2 no se cumple, se para con ${num(3.7, 1)}${THIN}M€ gastados y no con ${num(TOT, 1)}.`, `If Milestone 2 is not met, it stops with ${meur(3.7)} spent, not ${meur(TOT)}.`)}</p>
           <ul class="ph-list" role="list">
-            {cap.map(p => <li><span class="mono">{p.years}</span><span>{p.name}</span><b class="num">{num(p.cumulative_Meur, 1)}{THIN}M€</b></li>)}
+            {cap.map(p => <li><span class="mono">{p.years}</span><span>{d(p.name)}</span><b class="num">{meur(p.cumulative_Meur)}</b></li>)}
           </ul>
         </figcaption>
       </figure>
@@ -69,15 +74,16 @@ const msText = timeline.milestones;
       <ol class="gates" role="list">
         {msText.map((m, i) => (
           <li class={`gate g${i}`}>
-            <p class="gate-h"><span class="dia" aria-hidden="true"></span><b>{m.name}</b><span class="mono">{m.date === '2027-12' ? 'dic-2027' : m.date === '2029-12' ? 'dic-2029' : 'ene-2032'}</span></p>
-            <p>{m.text}</p>
+            <p class="gate-h"><span class="dia" aria-hidden="true"></span><b>{d(m.name)}</b><span class="mono">{gates[i].date}</span></p>
+            <p>{d(m.text)}</p>
           </li>
         ))}
       </ol>
     </div>
 
     <figure class="gantt field">
-      <svg class="g-lg" viewBox={`0 0 ${G.w} ${gh}`} role="img" aria-label={`Diagrama de Gantt de las ${A.length} actividades del proyecto, de enero de 2027 a diciembre de 2033, con el camino crítico en terracota, las holguras como bigotes y los hitos de decisión.`}>
+      <svg class="g-lg" viewBox={`0 0 ${G.w} ${gh}`} role="img" aria-label={t(`Diagrama de Gantt de las ${A.length} actividades del proyecto, de enero de 2027 a diciembre de 2033, con el camino crítico en terracota, las holguras como bigotes y los hitos de decisión.`,
+        `Gantt chart of the project’s ${A.length} activities, from January 2027 to December 2033, with the critical path in terracotta, the slack as whiskers and the decision milestones.`)}>
         {phaseBands.map(p => <rect x={xm(p.a)} y={G.top - 8} width={xm(p.b) - xm(p.a)} height={gh - G.top} class={`phb ${p.cls}`} />)}
         {phaseBands.map(p => <text x={xm(p.a) + 6} y={G.top - 16} class="ph-t">{p.name}</text>)}
         {Array.from({ length: 7 }, (_, i) => <><line x1={xm(i * 12)} x2={xm(i * 12)} y1={22} y2={gh} class="yr-l" /><text x={xm(i * 12) + 4} y={20} class="yr-t">{2027 + i}</text></>)}
@@ -87,7 +93,7 @@ const msText = timeline.milestones;
           return (
             <g class={`act ${a.crit ? 'crit' : ''} ${ms ? 'ms' : ''}`} style={`--i:${i}`}>
               <text x="8" y={y + 16} class="a-id">{a.id}</text>
-              <text x="40" y={y + 16} class="a-n">{a.name}</text>
+              <text x="40" y={y + 16} class="a-n">{d(a.name)}</text>
               {ms
                 ? <rect x={xm(a.es) - 6} y={y + 6} width="12" height="12" transform={`rotate(45 ${xm(a.es)} ${y + 12})`} class="dia" />
                 : <rect x={xm(a.es)} y={y + 5} width={xm(a.ef) - xm(a.es)} height="14" class="bar" />}
@@ -100,30 +106,31 @@ const msText = timeline.milestones;
         {gates.map(g => <line x1={xm(g.m)} x2={xm(g.m)} y1={G.top - 8} y2={gh} class="gate-v" />)}
       </svg>
 
-      <svg class="g-sm" viewBox={`0 0 ${S.w} 250`} role="img" aria-label="Fases del proyecto e hitos: Fase 0 en 2027, Fase 1 en 2028 y 2029, Fase 2 de obra en 2030 y 2031, arranque en enero de 2032 y rampa hasta 2033.">
+      <svg class="g-sm" viewBox={`0 0 ${S.w} 250`} role="img" aria-label={t('Fases del proyecto e hitos: Fase 0 en 2027, Fase 1 en 2028 y 2029, Fase 2 de obra en 2030 y 2031, arranque en enero de 2032 y rampa hasta 2033.',
+        'Project phases and milestones: Phase 0 in 2027, Phase 1 in 2028 and 2029, Phase 2, building, in 2030 and 2031, start-up in January 2032 and ramp-up until 2033.')}>
         {Array.from({ length: 7 }, (_, i) => <><line x1={xs(i * 12)} x2={xs(i * 12)} y1="22" y2="200" class="yr-l" /><text x={xs(i * 12) + 2} y="16" class="yr-t s">{String(2027 + i).slice(2)}</text></>)}
         {phaseBands.map((p, i) => <><rect x={xs(p.a)} y={S.top + i * 38} width={xs(p.b) - xs(p.a)} height="22" class={`phs ${p.cls}`} /><text x={p.a < 40 ? xs(p.b) + 6 : xs(p.a) - 6} y={S.top + i * 38 + 16} class="phs-t" text-anchor={p.a < 40 ? 'start' : 'end'}>{p.name}</text></>)}
         {gates.map(g => <><line x1={xs(g.m)} x2={xs(g.m)} y1="22" y2="200" class="gate-v" /><rect x={xs(g.m) - 6} y="200" width="12" height="12" transform={`rotate(45 ${xs(g.m)} 206)`} class="dia" /><text x={xs(g.m)} y="234" text-anchor="middle" class="g-t">{g.name}</text><text x={xs(g.m)} y="248" text-anchor="middle" class="g-d">{g.date}</text></>)}
       </svg>
       <figcaption class="g-leg">
-        <span class="lg-full"><i class="lg-bar"></i>actividad</span><span class="lg-full"><i class="lg-crit"></i>camino crítico</span><span class="lg-full"><i class="lg-slack"></i>holgura</span><span><i class="lg-dia"></i>hito de decisión</span>
-        <span class="src">Meses desde enero de 2027. CPM de 51 tareas de la memoria final (capítulo 15), agrupado por paquetes.</span>
+        <span class="lg-full"><i class="lg-bar"></i>{t('actividad', 'activity')}</span><span class="lg-full"><i class="lg-crit"></i>{t('camino crítico', 'critical path')}</span><span class="lg-full"><i class="lg-slack"></i>{t('holgura', 'slack')}</span><span><i class="lg-dia"></i>{t('hito de decisión', 'decision milestone')}</span>
+        <span class="src">{t('Meses desde enero de 2027. CPM de 51 tareas de la memoria final (capítulo 15), agrupado por paquetes.', 'Months from January 2027. CPM of 51 tasks from the final report (chapter 15), grouped by packages.')}</span>
       </figcaption>
       <details class="as-table g-all">
-        <summary>Ver todas las actividades</summary>
+        <summary>{t('Ver todas las actividades', 'See every activity')}</summary>
         <ol class="acts" role="list">
           {A.map(a => (
             <li class={a.crit ? 'crit' : ''}>
               <span class="mono a-id">{a.id}</span>
-              <span class="a-name">{a.name}{a.crit && <em> · crítica</em>}</span>
-              <span class="a-when mono">{a.d === 0 ? monthLabel(a.es === 60 ? 60 : a.es - 1) : `${monthLabel(a.es)} → ${monthLabel(a.ef - 1)} · ${a.d} m`}{a.slack ? ` · holgura ${a.slack} m` : ''}</span>
+              <span class="a-name">{d(a.name)}{a.crit && <em> · {t('crítica', 'critical')}</em>}</span>
+              <span class="a-when mono">{a.d === 0 ? monthLabel(a.es === 60 ? 60 : a.es - 1) : `${monthLabel(a.es)} → ${monthLabel(a.ef - 1)} · ${a.d} m`}{a.slack ? ` · ${t('holgura', 'slack')} ${a.slack} m` : ''}</span>
               <span class="a-track" aria-hidden="true"><i style={`left:${(a.es / M * 100).toFixed(2)}%;width:${Math.max(1.2, a.d / M * 100).toFixed(2)}%`}></i></span>
             </li>
           ))}
         </ol>
       </details>
     </figure>
-    <Cajetin code="PL-01" title="Planificación por fases" scale="meses" />
+    <Cajetin code="PL-01" title={t('Planificación por fases', 'Plan by phases')} scale={t('meses', 'months')} />
   </div>
 </section>
 

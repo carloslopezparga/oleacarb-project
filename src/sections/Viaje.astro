@@ -1,27 +1,38 @@
 ---
 import { tonne, tonneKWh, process } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
+const { en, t, num, THIN } = site(Astro.currentLocale);
 
 /* ------------ pasos (process.json → por_tonelada y temperaturas_C, caso realista: pirólisis 32 %, molienda 75 %) ------------ */
 const T = tonne.T;
+const kg = (x: number) => `${num(x, 1)}${THIN}kg`;
 const steps = [
-  { n: 1, name: 'Recepción', kg: tonne.tras_recepcion, t: T.recepcion, tLabel: `${T.recepcion}${THIN}°C`,
-    what: `Criba y separador magnético. Salen ${num(tonne.rechazos, 1)}${THIN}kg de rechazos a árido.`, out: [['p-gray', `${num(tonne.rechazos, 1)}${THIN}kg de piedras y metales → árido`]] },
-  { n: 2, name: 'Secado', kg: tonne.a_pirolisis, t: 100, tLabel: `aire a ${T.aire_secado}${THIN}°C`,
-    what: `Se evaporan ${num(tonne.agua, 1)}${THIN}kg de agua con calor residual del ORC.`, out: [['p-ion', `${num(tonne.agua, 1)}${THIN}kg de agua → vapor`]] },
-  { n: 3, name: 'Pirólisis', kg: tonne.carbonizado, t: T.pirolisis, tLabel: `${num(T.pirolisis)}${THIN}°C`,
-    what: `${num(tonne.volatiles, 1)}${THIN}kg pasan a volátiles, que van al oxidador y calientan toda la planta. Queda carbonizado.`, out: [['p-ochre', `${num(tonne.volatiles, 1)}${THIN}kg de volátiles → oxidador`]] },
-  { n: 4, name: 'Lavado ácido', kg: tonne.lavado, t: T.lavado_acido, tLabel: `${T.lavado_acido}${THIN}°C`,
-    what: `El HCl 2${THIN}M retira ${num(tonne.minerales, 1)}${THIN}kg de minerales, que salen como sales.`, out: [['p-gray', `${num(tonne.minerales, 1)}${THIN}kg de minerales → sales`]] },
-  { n: 5, name: 'Carbonización', kg: tonne.c1300, t: T.carbonizacion, tLabel: `${num(T.carbonizacion)}${THIN}°C`,
-    what: `${num(tonne.gases_carb, 1)}${THIN}kg de gases van al oxidador y nace la microestructura.`, out: [['p-ochre', `${num(tonne.gases_carb, 1)}${THIN}kg de gases → oxidador`]],
-    micro: `Así guarda la energía el ánodo: el sodio se aloja entre láminas desordenadas, separadas ${num(process.microestructura.interlaminar_nm, 2)}${THIN}nm, y en poros cerrados.` },
-  { n: 6, name: 'Molienda', kg: tonne.hc, t: T.salida_hornos, tLabel: `${T.salida_hornos}${THIN}°C`,
-    what: `Salen ${num(tonne.finos, 1)}${THIN}kg de finos, que se activan y dan ${num(tonne.carbon_activo, 1)}${THIN}kg de carbón activo.`, out: [['p-olive', `${num(tonne.finos, 1)}${THIN}kg de finos → ${num(tonne.carbon_activo, 1)}${THIN}kg de carbón activo`]] },
-  { n: 7, name: 'Envasado', kg: tonne.hc, t: T.producto, tLabel: `${T.producto}${THIN}°C`,
-    what: `Lote de 10${THIN}t con certificado: ≥${THIN}330${THIN}mAh/g e ICE ≥${THIN}88${THIN}%.`, out: [], product: true }
+  { n: 1, name: t('Recepción', 'Intake'), kg: tonne.tras_recepcion, tLabel: `${T.recepcion}${THIN}°C`,
+    what: t(`Criba y separador magnético. Salen ${kg(tonne.rechazos)} de rechazos a árido.`, `Screen and magnetic separator. ${kg(tonne.rechazos)} of rejects leave as aggregate.`),
+    out: [['p-gray', t(`${kg(tonne.rechazos)} de piedras y metales → árido`, `${kg(tonne.rechazos)} of stones and metals → aggregate`)]] },
+  { n: 2, name: t('Secado', 'Drying'), kg: tonne.a_pirolisis, tLabel: `${t('aire a', 'air at')} ${T.aire_secado}${THIN}°C`,
+    what: t(`Se evaporan ${kg(tonne.agua)} de agua con calor residual del ORC.`, `${kg(tonne.agua)} of water evaporate with waste heat from the ORC.`),
+    out: [['p-ion', t(`${kg(tonne.agua)} de agua → vapor`, `${kg(tonne.agua)} of water → vapour`)]] },
+  { n: 3, name: t('Pirólisis', 'Pyrolysis'), kg: tonne.carbonizado, tLabel: `${num(T.pirolisis)}${THIN}°C`,
+    what: t(`${kg(tonne.volatiles)} pasan a volátiles, que van al oxidador y calientan toda la planta. Queda carbonizado.`,
+      `${kg(tonne.volatiles)} turn into volatiles, which go to the oxidiser and heat the whole plant. Char remains.`),
+    out: [['p-ochre', t(`${kg(tonne.volatiles)} de volátiles → oxidador`, `${kg(tonne.volatiles)} of volatiles → oxidiser`)]] },
+  { n: 4, name: t('Lavado ácido', 'Acid washing'), kg: tonne.lavado, tLabel: `${T.lavado_acido}${THIN}°C`,
+    what: t(`El HCl 2${THIN}M retira ${kg(tonne.minerales)} de minerales, que salen como sales.`, `HCl at 2${THIN}M takes out ${kg(tonne.minerales)} of minerals, which leave as salts.`),
+    out: [['p-gray', t(`${kg(tonne.minerales)} de minerales → sales`, `${kg(tonne.minerales)} of minerals → salts`)]] },
+  { n: 5, name: t('Carbonización', 'Carbonisation'), kg: tonne.c1300, tLabel: `${num(T.carbonizacion)}${THIN}°C`,
+    what: t(`${kg(tonne.gases_carb)} de gases van al oxidador y nace la microestructura.`, `${kg(tonne.gases_carb)} of gases go to the oxidiser and the microstructure is born.`),
+    out: [['p-ochre', t(`${kg(tonne.gases_carb)} de gases → oxidador`, `${kg(tonne.gases_carb)} of gases → oxidiser`)]],
+    micro: t(`Así guarda la energía el ánodo: el sodio se aloja entre láminas desordenadas, separadas ${num(process.microestructura.interlaminar_nm, 2)}${THIN}nm, y en poros cerrados.`,
+      `This is how the anode stores energy: the sodium settles between disordered sheets, ${num(process.microestructura.interlaminar_nm, 2)}${THIN}nm apart, and in closed pores.`) },
+  { n: 6, name: t('Molienda', 'Milling'), kg: tonne.hc, tLabel: `${T.salida_hornos}${THIN}°C`,
+    what: t(`Salen ${kg(tonne.finos)} de finos, que se activan y dan ${kg(tonne.carbon_activo)} de carbón activo.`, `${kg(tonne.finos)} of fines come off, which are activated and give ${kg(tonne.carbon_activo)} of activated carbon.`),
+    out: [['p-olive', t(`${kg(tonne.finos)} de finos → ${kg(tonne.carbon_activo)} de carbón activo`, `${kg(tonne.finos)} of fines → ${kg(tonne.carbon_activo)} of activated carbon`)]] },
+  { n: 7, name: t('Envasado', 'Packing'), kg: tonne.hc, tLabel: `${T.producto}${THIN}°C`,
+    what: t(`Lote de 10${THIN}t con certificado: ≥${THIN}330${THIN}mAh/g e ICE ≥${THIN}88${THIN}%.`, `A 10${THIN}t batch with its certificate: ≥${THIN}330${THIN}mAh/g and ICE ≥${THIN}88%.`), out: [], product: true }
 ];
-const final = { what: `${num(tonne.hc, 1)}${THIN}kg dan para unos ${num(tonneKWh.lo)}–${num(tonneKWh.hi)}${THIN}kWh de celdas de sodio (a 1,2–1,5${THIN}kg/kWh).` };
+const final = { what: t(`${kg(tonne.hc)} dan para unos ${num(tonneKWh.lo)}–${num(tonneKWh.hi)}${THIN}kWh de celdas de sodio (a 1,2–1,5${THIN}kg/kWh).`,
+  `${kg(tonne.hc)} are enough for some ${num(tonneKWh.lo)}–${num(tonneKWh.hi)}${THIN}kWh of sodium cells (at 1.2–1.5${THIN}kg/kWh).`) };
 
 /* ------------ geometría del escenario (viewBox 800 × 800) ------------ */
 const CX = 400, CY = 380, K = 5;                 // almendra de 90·K de alto a 1.000 kg
@@ -129,18 +140,19 @@ const FOIL = { x: 150, y: 600, w: 500, h: 14 };
 <section id="viaje" class="viaje on-char chapter" aria-labelledby="viaje-h">
   <div class="vpin">
     <div class="vhead">
-      <p class="sec-idx"><b>04</b> / Una tonelada</p>
-      <h2 id="viaje-h">Una tonelada de hueso, siete paradas</h2>
+      <p class="sec-idx"><b>04</b> / {t('Una tonelada', 'One tonne')}</p>
+      <h2 id="viaje-h">{t('Una tonelada de hueso, siete paradas', 'One tonne of pits, seven stops')}</h2>
     </div>
 
     <div class="vmass" aria-hidden="true">
-      <span class="vlabel mono">masa</span>
+      <span class="vlabel mono">{t('masa', 'mass')}</span>
       <span class="vtrack"><span class="vfill vfill-mass"></span><span class="vmark" style={`--y:${(tonne.hc / 1000 * 100).toFixed(2)}%`}></span></span>
-      <span class="vread num"><b class="kg">1.000</b><small>{THIN}kg</small></span>
+      <span class="vread num"><b class="kg">{num(1000)}</b><small>{THIN}kg</small></span>
     </div>
 
     <div class="vstage">
-      <svg class="vsvg" viewBox="0 0 800 800" role="img" aria-label={`Ilustración: un hueso de aceituna en forma de almendra que encoge y pasa de ocre a negro a lo largo de las siete etapas, suelta partículas de cada salida y termina convertido en la microestructura del hard carbon y en el recubrimiento del ánodo de una celda.`}>
+      <svg class="vsvg" viewBox="0 0 800 800" role="img" aria-label={t('Ilustración: un hueso de aceituna en forma de almendra que encoge y pasa de ocre a negro a lo largo de las siete etapas, suelta partículas de cada salida y termina convertido en la microestructura del hard carbon y en el recubrimiento del ánodo de una celda.',
+        'Illustration: an almond-shaped olive pit that shrinks and turns from ochre to black through the seven stages, sheds particles for each stream that leaves, and ends up as the microstructure of hard carbon and the coating on the anode of a cell.')}>
         <defs>
           <clipPath id="lens"><circle class="lens-c" cx={CX} cy={CY} r="0" /></clipPath>
           <clipPath id="alm-clip"><path d={ALMOND} /></clipPath>
@@ -176,7 +188,7 @@ const FOIL = { x: 150, y: 600, w: 500, h: 14 };
             <line x1={hiX + 86} y1={hiY - 4} x2={hiX + 86} y2={hiY + GAP * 3 - 4} />
             <line x1={hiX + 78} y1={hiY - 4} x2={hiX + 94} y2={hiY - 4} />
             <line x1={hiX + 78} y1={hiY + GAP * 3 - 4} x2={hiX + 94} y2={hiY + GAP * 3 - 4} />
-            <text x={hiX + 104} y={hiY + GAP * 1.5 + 6}>0,38{THIN}nm</text>
+            <text x={hiX + 104} y={hiY + GAP * 1.5 + 6}>{num(0.38, 2)}{THIN}nm</text>
           </g>
           {ions.map(o => <circle class="na" cx={o.x.toFixed(1)} cy={o.y.toFixed(1)} r="7" data-sx={(o.sx - o.x).toFixed(1)} data-sy={(o.sy - o.y).toFixed(1)} />)}
           <circle class="lens-ring" cx={CX} cy={CY} r="0" />
@@ -184,11 +196,11 @@ const FOIL = { x: 150, y: 600, w: 500, h: 14 };
 
         <g class="cell">
           <rect x="70" y="70" width="660" height="660" class="cell-sheet" />
-          <text x="100" y="124" class="cell-k">Detalle A · ánodo</text>
+          <text x="100" y="124" class="cell-k">{t('Detalle A · ánodo', 'Detail A · anode')}</text>
           <g class="foil-g">
             <rect x={FOIL.x} y={FOIL.y - 26} width={FOIL.w} height={FOIL.h + 52} class="coat" />
             <rect x={FOIL.x} y={FOIL.y} width={FOIL.w} height={FOIL.h} class="foil" />
-            <text x={FOIL.x} y={FOIL.y + 84} class="cell-t">aluminio + <tspan font-style="italic">hard carbon</tspan></text>
+            <text x={FOIL.x} y={FOIL.y + 84} class="cell-t">{t('aluminio', 'aluminium')} + <tspan font-style={t('italic', undefined)}>hard carbon</tspan></text>
           </g>
           <g class="roll" transform="translate(400 300)">
             <path class="can" d="M-90,-100 L-90,130 A90,24 0 0 0 90,130 L90,-100" />
@@ -210,33 +222,37 @@ const FOIL = { x: 150, y: 600, w: 500, h: 14 };
 
     <ol class="vsteps" role="list">
       <li class="vstep is-intro" data-i="0">
-        <p class="lede">Sigue 1.000{THIN}kg de hueso tal como llega de la almazara, con un 11{THIN}% de humedad. Al final quedan {num(tonne.hc, 1)}{THIN}kg de <em>hard carbon</em>; el resto es calor, electricidad, carbón activo y sales.</p>
-        <p class="vhint mono" aria-hidden="true">Desplázate para avanzar ↓</p>
+        {en
+          ? <p class="lede">Follow 1,000{THIN}kg of pits just as they come from the olive mill, with 11% moisture. At the end {num(tonne.hc, 1)}{THIN}kg of hard carbon are left; the rest is heat, electricity, activated carbon and salts.</p>
+          : <p class="lede">Sigue 1.000{THIN}kg de hueso tal como llega de la almazara, con un 11{THIN}% de humedad. Al final quedan {num(tonne.hc, 1)}{THIN}kg de <em>hard carbon</em>; el resto es calor, electricidad, carbón activo y sales.</p>}
+        <p class="vhint mono" aria-hidden="true">{t('Desplázate para avanzar', 'Scroll to move on')} ↓</p>
       </li>
       {steps.map(s => (
         <li class="vstep" data-i={s.n}>
-          <p class="vn mono">Paso {s.n} de 7</p>
+          <p class="vn mono">{t('Paso', 'Step')} {s.n} {t('de', 'of')} 7</p>
           <h3>{s.name}</h3>
           <p class="vwhat">{s.what}</p>
           <dl class="vkv">
-            <div><dt>siguen</dt><dd class="num">{s.product ? <strong>{num(s.kg, 1)}{THIN}kg de <em>hard carbon</em></strong> : <>{num(s.kg, 1)}{THIN}kg{s.n === 3 ? ' de carbonizado' : ''}</>}</dd></div>
-            <div><dt>temperatura</dt><dd>{s.tLabel}</dd></div>
+            <div><dt>{t('siguen', 'left')}</dt><dd class="num">{s.product
+              ? <strong>{num(s.kg, 1)}{THIN}kg {en ? 'of hard carbon' : <>de <em>hard carbon</em></>}</strong>
+              : <>{num(s.kg, 1)}{THIN}kg{s.n === 3 ? t(' de carbonizado', ' of char') : ''}</>}</dd></div>
+            <div><dt>{t('temperatura', 'temperature')}</dt><dd>{s.tLabel}</dd></div>
           </dl>
-          {s.out.length > 0 && <p class="vout">{s.out.map(([c, t]) => <span><i class={c}></i>{t}</span>)}</p>}
+          {s.out.length > 0 && <p class="vout">{s.out.map(([c, text]) => <span><i class={c}></i>{text}</span>)}</p>}
           {s.micro && <p class="vmicro">{s.micro}</p>}
         </li>
       ))}
       <li class="vstep" data-i="8">
-        <p class="vn mono">Final</p>
-        <h3>La celda</h3>
+        <p class="vn mono">{t('Final', 'End')}</p>
+        <h3>{t('La celda', 'The cell')}</h3>
         <p class="vwhat">{final.what}</p>
-        <p class="vmicro">El polvo se extiende sobre una lámina de aluminio que se enrolla dentro de la celda: es el ánodo.</p>
+        <p class="vmicro">{t('El polvo se extiende sobre una lámina de aluminio que se enrolla dentro de la celda: es el ánodo.', 'The powder is spread over a sheet of aluminium that is rolled up inside the cell: that is the anode.')}</p>
       </li>
     </ol>
 
-    <nav class="vrail" aria-label="Pasos del viaje">
-      {['Inicio', ...steps.map(s => s.name), 'Celda'].map((name, i) => (
-        <button type="button" data-go={i} aria-label={i === 0 ? 'Inicio del viaje' : i === 8 ? 'Final: la celda' : `Paso ${i}: ${name}`}>
+    <nav class="vrail" aria-label={t('Pasos del viaje', 'Steps of the journey')}>
+      {[t('Inicio', 'Start'), ...steps.map(s => s.name), t('Celda', 'Cell')].map((name, i) => (
+        <button type="button" data-go={i} aria-label={i === 0 ? t('Inicio del viaje', 'Start of the journey') : i === 8 ? t('Final: la celda', 'End: the cell') : `${t('Paso', 'Step')} ${i}: ${name}`}>
           <span class="mono">{i === 0 ? '0' : i === 8 ? '·' : i}</span><em>{name}</em>
         </button>
       ))}

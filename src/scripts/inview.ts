@@ -1,8 +1,9 @@
 /* Piezas que se dibujan, se llenan o se ensamblan al entrar en pantalla (CSS + clase is-in). */
 import { markInView, reduced, gsap } from '../lib/motion';
-import { num } from '../lib/format';
+import { page } from '../i18n/pick';
 
 export function initInView(): void {
+  const { num } = page();
   markInView('.waffle, .eq, .prec, .vbars, .terr-map, .pl-fig, .gantt, .fp, [data-inview]', 0.3);
   // La cuenta de la ecuación del reto rueda una vez.
   document.querySelectorAll<HTMLElement>('.eqn').forEach(el => {

@@ -1,0 +1,55 @@
+---
+/* La página del vídeo, en el idioma de la dirección: /video y /en/video. */
+import Base from '../layouts/Base.astro';
+import VideoBlock from '../components/VideoBlock.astro';
+import { getImage } from 'astro:assets';
+import posterImg from '../assets/poster.jpg';
+import { VIDEO, SITE_URL } from '../config';
+import { site, pathOf } from '../i18n';
+const { lang, t } = site(Astro.currentLocale);
+const pSm = await getImage({ src: posterImg, width: 768, format: 'webp' });
+const sdAbs = new URL(VIDEO.sd, SITE_URL).toString();
+---
+<Base page="video" ogType="video.other" bodyClass="on-char"
+  title={t('OLEACARB · La planta en dos minutos', 'OLEACARB · The plant in two minutes')}
+  description={t('Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, la inversión, la rentabilidad y los dos hitos de decisión.',
+    'From the olive pit to the sodium anode: the market, the process, the three-kiln plant, the investment, the return and the two decision milestones.')}>
+  <Fragment slot="head">
+    <meta property="og:video" content={sdAbs} />
+    <meta property="og:video:secure_url" content={sdAbs} />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="1280" />
+    <meta property="og:video:height" content="720" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <link rel="preload" as="image" href={pSm.src} fetchpriority="high" />
+  </Fragment>
+  <main id="main" class="vpage on-char chapter">
+    <div class="wrap">
+      <h1 set:html={t('OLEACARB&nbsp;· La planta en dos&nbsp;minutos', 'OLEACARB&nbsp;· The&nbsp;plant in two&nbsp;minutes')} />
+      <!-- En los dos idiomas el texto está medido: ocupa las mismas líneas con la letra de reserva y con la suya, y el vídeo no se mueve. -->
+      <p class="lede">{t('Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, lo que cuesta, lo que rinde y cómo se decide. Con locución (voz sintética de ElevenLabs) y subtítulos.',
+        'From the olive pit to the sodium anode: the market, the process, the plant, what it costs, what it returns and how the decision is made. Narrated in Spanish (ElevenLabs synthetic voice), with English subtitles.')}</p>
+      <div class="vframe"><VideoBlock eager /></div>
+      <p class="vlinks">
+        <a class="btn btn--ion" href={pathOf('inicio', lang)}>{t('Ver la web', 'See the site')}</a>
+        <a class="btn btn--line" href={VIDEO.hd} download="oleacarb-1080.mp4">{t('Descargar MP4', 'Download MP4')} <span class="mono">1080p</span></a>
+        <span class="mono dur">{t('Duración', 'Length')} {VIDEO.duration}</span>
+      </p>
+    </div>
+  </main>
+</Base>
+<style>
+  .vpage { min-height: 100svh; padding: calc(var(--header-h) + clamp(28px, 6vh, 64px)) 0 calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .vpage h1 { font-size: clamp(30px, 4.4vw, 56px); max-width: 16ch; color: var(--char-ink); }
+  .vpage .lede { margin: 14px 0 clamp(20px, 3vw, 32px); }
+  .vframe { margin-inline: calc(-1 * clamp(0px, 2vw, 24px)); }
+  .vlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px; }
+  .vlinks .mono { font-size: 12.5px; }
+  .dur { color: var(--char-muted); font-size: 13px !important; }
+  @media (max-width: 720px) { .vframe { margin-inline: calc(-1 * var(--side)); } }
+</style>
+<script>
+  import { initMotion } from '../lib/motion';
+  initMotion();
+</script>

@@ -1,10 +1,12 @@
 /* Plano navegable: zoom (rueda tras hacer clic, pellizco con dos dedos, botones y teclado), arrastre,
  * chips de categoría, ruta del material y selección de edificios (abre la ficha). La maqueta 3D se carga bajo demanda. */
 import { reduced } from '../lib/motion';
+import { page } from '../i18n/pick';
 
 export function initPlanta(): void {
   const sec = document.getElementById('planta');
   if (!sec) return;
+  const { t } = page();
   const map = sec.querySelector<HTMLElement>('.pl-map')!;
   const svg = sec.querySelector<SVGSVGElement>('.plan')!;
   const hint = sec.querySelector<HTMLElement>('.pl-hint')!;
@@ -49,7 +51,7 @@ export function initPlanta(): void {
   map.addEventListener('pointerdown', () => { active = true; });
   document.addEventListener('pointerdown', (e) => { if (!map.contains(e.target as Node)) active = false; });
   svg.addEventListener('wheel', (e) => {
-    if (!active && !e.ctrlKey && !e.metaKey) { showHint('Haz clic en el plano para acercar con la rueda'); return; }
+    if (!active && !e.ctrlKey && !e.metaKey) { showHint(t('Haz clic en el plano para acercar con la rueda', 'Click on the plan to zoom with the wheel')); return; }
     e.preventDefault(); e.stopPropagation();
     const p = toSvg(e.clientX, e.clientY);
     zoom(e.deltaY > 0 ? 1.15 : 0.87, p.x, p.y);
@@ -144,11 +146,12 @@ export function initPlanta(): void {
   const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
   if (hasGL && (navigator.hardwareConcurrency || 0) >= 4) {
     btn3d.hidden = false;
+    const label = btn3d.textContent;
     btn3d.addEventListener('click', async () => {
-      btn3d.disabled = true; btn3d.textContent = 'Cargando…';
+      btn3d.disabled = true; btn3d.textContent = t('Cargando…', 'Loading…');
       const m = await import('./plant3d');
-      await m.open3D(sec, { reduced, onClose: () => { btn3d.disabled = false; btn3d.textContent = 'Ver en 3D'; btn3d.focus(); } });
-      btn3d.textContent = 'Ver en 3D';
+      await m.open3D(sec, { reduced, onClose: () => { btn3d.disabled = false; btn3d.textContent = label; btn3d.focus(); } });
+      btn3d.textContent = label;
     });
   }
 }

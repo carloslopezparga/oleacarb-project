@@ -3,7 +3,7 @@ module.exports = {
   ci: {
     collect: {
       staticDistDir: './dist',
-      url: ['http://localhost/index.html', 'http://localhost/video.html'],
+      url: ['http://localhost/index.html', 'http://localhost/en.html', 'http://localhost/video.html'],
       numberOfRuns: 3,
       settings: { formFactor: 'mobile', throttlingMethod: 'simulate', screenEmulation: { mobile: true, width: 412, height: 823, deviceScaleFactor: 1.75 }, onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'], chromeFlags: '--no-sandbox --headless=new' }
     },

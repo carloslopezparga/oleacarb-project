@@ -13,7 +13,7 @@
 
 **De hueso de aceituna a *hard carbon* para baterías de ion-sodio: la web de un proyecto de planta industrial.**
 
-[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
+[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Website in English](https://oleacarb.vercel.app/en) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
 
 [Abre la máquina en 3D](https://motionforge-gamma.vercel.app/taller/oleacarb): gírala, párala y mira de cerca [el hueso de aceituna](https://motionforge-gamma.vercel.app/taller/oleacarb#1), [el horno](https://motionforge-gamma.vercel.app/taller/oleacarb#2), [el *hard carbon*](https://motionforge-gamma.vercel.app/taller/oleacarb#3), [la batería](https://motionforge-gamma.vercel.app/taller/oleacarb#4) y [las cuentas](https://motionforge-gamma.vercel.app/taller/oleacarb#5).
 
@@ -22,9 +22,17 @@
 
 <br>
 
-University team project at ETSII-UPM: the basic engineering of a plant in Mancha Real (Jaén, Spain) that turns olive pits into hard carbon, the anode material of sodium-ion batteries. This repository is its website, with a live process diagram, a 2D and 3D plant, mass and energy balances, and an economic simulator with a Monte Carlo. The site and the rest of this document are in Spanish.
+University team project at ETSII-UPM: the basic engineering of a plant in Mancha Real (Jaén, Spain) that turns olive pits into hard carbon, the anode material of sodium-ion batteries. This repository is its website, and [the whole site is also in English](https://oleacarb.vercel.app/en):
 
-Built with Astro, Svelte, d3 and three.js; tested with Vitest and Playwright.
+- [Follow one tonne of pits](https://oleacarb.vercel.app/en#viaje) through the seven stages, down to 168.5 kg of hard carbon.
+- [Tap a stream or a stage](https://oleacarb.vercel.app/en#proceso) of the process diagram to see its flow, temperature and equipment.
+- [Walk the plant](https://oleacarb.vercel.app/en#planta) on the site plan, or in 3D.
+- [Move the price, the yields or the investment](https://oleacarb.vercel.app/en#simulador) and see the NPV, the IRR and the payback change, with a tornado chart and a 4,000-run Monte Carlo.
+- [Watch the two-minute video](https://oleacarb.vercel.app/en/video), with English subtitles.
+
+In the realistic case the plant makes 4,071 t of hard carbon a year with an investment of €71.2M (±30%), and at €8/kg without grants it has a real NPV of +€30.4M and an IRR of 13.6%.
+
+Built with Astro, Svelte, d3 and three.js; tested with Vitest and Playwright. The rest of this document is in Spanish.
 
 </details>
 
@@ -53,7 +61,7 @@ npm ci
 npm run dev        # desarrollo en http://localhost:4321
 npm run build      # build estática en dist/
 npm run preview    # sirve dist/
-npm test           # Vitest: modelo, formato es-ES y Monte Carlo
+npm test           # Vitest: modelo, formatos, Monte Carlo y las cifras de las dos lenguas
 npm run check      # astro check (TypeScript estricto)
 npm run test:e2e   # Playwright (Chromium y WebKit), contra la build servida en :4321
 npm run lhci       # Lighthouse móvil sobre dist/ con los umbrales del brief
@@ -71,6 +79,7 @@ Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app
 - **Balances** (`src/components/Sankey.svelte`, `src/lib/sankey.ts`, `src/data/balances.json`). Sankey de materia y de energía.
 - **Simulador** (`src/components/Simulator.svelte`, `src/lib/model.ts`, `realista.ts`, `sim.ts`). Modelo económico de la memoria: escenarios, deslizadores, flujos y tornado.
 - **Monte Carlo** (`src/lib/montecarlo.ts`, `src/workers/montecarlo.worker.ts`). VAN con distribuciones triangulares y PRNG con semilla (mulberry32), en un *worker*.
+- **Dos idiomas** (`src/i18n`). La web entera está también en inglés, en `/en` y `/en/video`, con su enlace en la cabecera, que abre la misma sección y el mismo escenario del simulador.
 
 ## Resultados
 
@@ -104,7 +113,9 @@ La web reproduce el modelo: `tests/model.test.ts` recorre los 11 casos de `src/d
 | `/#simulador` | El simulador financiero |
 | `/video` | El vídeo de presentación (1:53, con locución y subtítulos), alojado en la propia web |
 
-Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página espera a las fuentes y a que GSAP monte la sección fijada del viaje, y salta al titular de la sección dejando libre la cabecera. Está cubierto por las pruebas e2e.
+En inglés son las mismas con `/en` delante: `/en`, `/en#proceso`, `/en#planta`, `/en#simulador` y `/en/video` (con subtítulos en inglés).
+
+Todas funcionan en carga en frío (iOS Safari y Chrome Android): la página espera a las fuentes y a que GSAP monte la sección fijada del viaje, y salta al titular de la sección dejando libre la cabecera. Está cubierto por las pruebas e2e.
 
 ## Stack
 
@@ -118,24 +129,33 @@ Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página 
 
 ## Estructura
 
-- `src/pages/`: `index.astro`, `video.astro` y `404.astro`.
+- `src/pages/`: `index.astro`, `video.astro`, sus versiones en `en/` y `404.astro`. Cada una es una línea: la página está en `src/views/`.
+- `src/views/`: `Portada.astro` y `PaginaVideo.astro`, para los dos idiomas.
+- `src/i18n/`: `index.ts` (elige el idioma por la dirección), `data.en.ts` (los nombres de `src/data`, en inglés) y `pick.ts` (lo que necesita el navegador).
 - `src/sections/`: Hero, Reto, Territorio, Viaje, Proceso, Planta, Balances, Calendario, Simulador, Impacto, Video y Fuentes.
 - `src/components/`: Header, Logo, SectionHead, Cajetin, Pfd y Fonts, más las islas Svelte (Simulator, Sankey, PlantSheet, VideoPlayer…).
 - `src/scripts/`: hero, viaje, proceso, planta, plant3d (three.js) e inview.
-- `src/lib/`: el modelo (`model.ts`, `realista.ts`, `sim.ts`, `montecarlo.ts`), los datos y el formato (`data.ts`, `format.ts`) y el dibujo (`pfd.ts`, `sankey.ts`, `sheet.ts`, `motion.ts`, `anchors.ts`).
+- `src/lib/`: el modelo (`model.ts`, `realista.ts`, `sim.ts`, `montecarlo.ts`), los datos y el formato (`data.ts`, `format.ts`) y el dibujo (`pfd.ts`, `sankey.ts`, `bands.ts`, `sheet.ts`, `motion.ts`, `anchors.ts`).
 - `src/workers/`: `montecarlo.worker.ts`.
 - `src/data/`: los JSON de la memoria final, que mandan sobre todo lo demás.
 - `src/styles/`: `tokens.css`, `base.css` y `components.css`.
 - `src/fonts/`: subconjuntos de glifos (flechas, signos y subíndices), el del logotipo y sus licencias OFL.
-- `public/`: el vídeo (720p, 1080p y póster), `img/` y los iconos.
-- `tests/`: `model.test.ts`, `montecarlo.test.ts` y las e2e (`e2e/*.spec.ts`).
+- `public/`: el vídeo (720p, 1080p y póster), sus subtítulos en inglés (`subtitles/`), `img/` y los iconos.
+- `tests/`: `model.test.ts`, `montecarlo.test.ts`, `idiomas.test.ts` y las e2e (`e2e/*.spec.ts`).
 - `docs/`: `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
 - `.design/`: `DESIGN.md` (sistema común aplicado a esta web), `README.md` y `hero.py` (genera `docs/hero.svg`).
+
+## Dos idiomas
+
+- Cada texto lleva sus dos versiones juntas, en la plantilla donde se usa: `t('Índice', 'Contents')`. Quien cambie una ve la otra al lado.
+- Los nombres que vienen de `src/data` (equipos, corrientes, actividades…) se traducen en `src/i18n/data.en.ts`. Si en un JSON cambia un nombre o una cifra, la compilación se para y dice qué falta por traducir.
+- Las cifras salen de los mismos datos: `formats('en')` solo cambia la puntuación (`4.071 t` → `4,071 t`, `71,2 M€` → `€71.2M`).
+- Las pruebas comparan las dos versiones sección a sección: las mismas cifras y ningún resto de español en la inglesa.
 
 ## Datos y modelo
 
 - Todas las cifras salen de `src/data/*.json` o de la sección 5 del brief. Las derivadas se calculan en `src/lib/data.ts` con su fórmula en un comentario (por ejemplo, 1,50 €/kg = 32,29 M€ de ventas de 2037 ÷ 21.500 t; 112–140 kWh = 168,5 kg ÷ 1,5–1,2 kg/kWh).
-- Formato español centralizado en `src/lib/format.ts`: miles con punto también en cuatro cifras, coma decimal, signo menos U+2212 y espacio fino duro antes de la unidad.
+- Formato centralizado en `src/lib/format.ts`. En español: miles con punto también en cuatro cifras, coma decimal, signo menos U+2212 y espacio fino duro antes de la unidad.
 - Las cifras son las de la memoria final (ingeniería básica, diciembre de 2026): caso realista con pirólisis del 32 %, molienda del 75 % y tres hornos; decisión a 8 €/kg (VAN +30,39 M€, TIR 13,59 %, inversión 71,24 M€). Los JSON de `src/data` se generan desde el modelo Python de la memoria (fuera de este repositorio), igual que los vectores de prueba.
 - `src/lib/model.ts` es la traducción literal de `docs/reference/model.js` y no cambia; `src/lib/realista.ts` traduce el caso realista de la memoria final (`work/realista.py`: balance por pirólisis y molienda, planta de tres hornos, partidas escaladas con su caudal, energía y plantilla) y el caso con capacidad limitada del tornado y el Monte Carlo. `src/lib/sim.ts` aplica la regla de ayudas (`aid_test = 0,4` si `aid_ier > 0`).
 - `tests/model.test.ts` recorre los 11 casos de `model.test.json` (los cuatro escenarios de la memoria y siete variantes: VAN, TIR, recuperación, inversión, ventas y EBITDA de 2037, hard carbon, precio mínimo y los 25 flujos) con tolerancia absoluta 1e-6, y comprueba la tabla R.2 de la memoria.
@@ -143,14 +163,15 @@ Las cinco funcionan en carga en frío (iOS Safari y Chrome Android): la página 
 
 ## Calidad
 
-**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`), medido el 27 de diciembre de 2026 con Lighthouse CI 0.18:
+**Lighthouse móvil** (build de producción, 4G lento simulado, tres pasadas, `npm run lhci`), medido el 28 de diciembre de 2026 con Lighthouse CI 0.18:
 
-- `/`: 95–97 en rendimiento y 100 en accesibilidad, buenas prácticas y SEO. LCP de 1,2 a 1,4 s, CLS de 0,001 y TBT de 200 a 260 ms.
-- `/video`: 100 en todo. LCP de 0,9 s, CLS de 0 y TBT de 20 a 30 ms.
+- `/`: 96–97 en rendimiento y 100 en accesibilidad, buenas prácticas y SEO. LCP de 1,3 a 1,4 s, CLS de 0,001 y TBT de 180 a 210 ms.
+- `/en`: 97–98 en rendimiento y 100 en lo demás. LCP de 1,3 s, CLS de 0,001 y TBT de 160 a 200 ms.
+- `/video`: 100 en todo. LCP de 0,9 s, CLS de 0 y TBT de 35 a 80 ms.
 
-JS de la carga inicial: 67 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis y el código de la página). Las islas, three.js y el *worker* de Monte Carlo se cargan cuando hacen falta.
+JS de la carga inicial: 63 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis y el código de la página). Las islas, three.js y el *worker* de Monte Carlo se cargan cuando hacen falta.
 
-**Pruebas e2e** (Playwright, Chromium y WebKit en 390 × 844 y 1440 × 900): las 12 anclas en carga en frío, el riel del viaje oculto al llegar a `/#proceso` y `/#planta`, la portada sin scroll a 1440 × 810, 1366 × 768 y 1440 × 900, ausencia de scroll horizontal de 360 a 1440 px, los cuatro escenarios del simulador (Prudente, Suelo, Realista y Realista + ayudas) y el estado en la URL, `/video` (src, póster, rangos y Open Graph), la página 404 y el modo de movimiento reducido.
+**Pruebas e2e** (Playwright, Chromium y WebKit en 390 × 844 y 1440 × 900): las 12 anclas en carga en frío, el riel del viaje oculto al llegar a `/#proceso` y `/#planta`, la portada sin scroll a 1440 × 810, 1366 × 768 y 1440 × 900, ausencia de scroll horizontal de 360 a 1440 px, los cuatro escenarios del simulador (Prudente, Suelo, Realista y Realista + ayudas) y el estado en la URL, `/video` (src, póster, rangos y Open Graph), la página 404, el modo de movimiento reducido y los dos idiomas: mismas secciones y cifras, sin restos de español en la versión inglesa, y el enlace que conserva la sección y el escenario.
 
 ## Despliegue en Vercel
 

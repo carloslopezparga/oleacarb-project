@@ -1,11 +1,14 @@
 <script lang="ts">
   /* Ficha de un edificio de la planta. En escritorio es una tarjeta al lado del plano;
      en el móvil, una hoja inferior arrastrable. La abren el plano 2D y la maqueta 3D con el evento plant:select. */
+  import { pick } from '../i18n/pick';
+  import type { Lang } from '../lib/format';
   interface Zone {
     id: string; name: string; cat: string; text: string; area: string | null; dims: string; height: string;
     equipment: [string, string][];
   }
-  let { zones, initial = 'N4' }: { zones: Zone[]; initial?: string } = $props();
+  let { zones, initial = 'N4', lang = 'es' }: { zones: Zone[]; initial?: string; lang?: Lang } = $props();
+  const t = $derived(pick(lang));
 
   let sel = $state(initial);
   let open = $state(false);
@@ -53,13 +56,13 @@
   onkeydown={(e) => { if (e.key === 'Escape' && open) close(); }}>
   <div class="grab" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
     <span class="pf-tag mono">{zone.id} · {zone.cat}</span>
-    <button type="button" class="ibtn pf-close" aria-label="Cerrar la ficha" bind:this={closeBtn} onclick={close}>×</button>
+    <button type="button" class="ibtn pf-close" aria-label={t('Cerrar la ficha', 'Close the card')} bind:this={closeBtn} onclick={close}>×</button>
   </div>
   <h3>{zone.name}</h3>
   <dl class="pf-kv">
-    {#if zone.area}<dt>Superficie</dt><dd>{zone.area}</dd>{/if}
-    <dt>Dimensiones</dt><dd>{zone.dims}</dd>
-    <dt>Altura</dt><dd>{zone.height}</dd>
+    {#if zone.area}<dt>{t('Superficie', 'Area')}</dt><dd>{zone.area}</dd>{/if}
+    <dt>{t('Dimensiones', 'Size')}</dt><dd>{zone.dims}</dd>
+    <dt>{t('Altura', 'Height')}</dt><dd>{zone.height}</dd>
   </dl>
   <p class="pf-text">{zone.text}</p>
   {#if zone.equipment.length}

@@ -2,9 +2,12 @@
   /* Sankey de materia y energía con selector. Al cambiar de modo las bandas se reordenan
      (se interpolan sus seis números), no hay corte. */
   import type { Geo, Band, Orient } from '../lib/sankey';
-  import { bandPath, bandCenter } from '../lib/sankey';
+  import { bandPath, bandCenter } from '../lib/bands';
+  import { pick } from '../i18n/pick';
+  import type { Lang } from '../lib/format';
 
-  let { geo }: { geo: { mass: { h: Geo; v: Geo }; energy: { h: Geo; v: Geo } } } = $props();
+  let { geo, lang = 'es' }: { geo: { mass: { h: Geo; v: Geo }; energy: { h: Geo; v: Geo } }; lang?: Lang } = $props();
+  const say = $derived(pick(lang));
 
   type Mode = 'mass' | 'energy';
   let mode: Mode = $state('mass');
@@ -60,17 +63,19 @@
 </script>
 
 <div class="sk" data-mode={mode}>
-  <div class="sk-ctrl" role="group" aria-label="Tipo de balance">
-    <button type="button" class="btn btn--line" aria-pressed={mode === 'mass'} onclick={() => setMode('mass')}>Materia <span class="mono">t/año</span></button>
-    <button type="button" class="btn btn--line" aria-pressed={mode === 'energy'} onclick={() => setMode('energy')}>Energía <span class="mono">GWh/año</span></button>
+  <div class="sk-ctrl" role="group" aria-label={say('Tipo de balance', 'Kind of balance')}>
+    <button type="button" class="btn btn--line" aria-pressed={mode === 'mass'} onclick={() => setMode('mass')}>{say('Materia', 'Mass')} <span class="mono">{say('t/año', 't/year')}</span></button>
+    <button type="button" class="btn btn--line" aria-pressed={mode === 'energy'} onclick={() => setMode('energy')}>{say('Energía', 'Energy')} <span class="mono">{say('GWh/año', 'GWh/year')}</span></button>
   </div>
 
   {#each (['h', 'v'] as const) as o (o)}
     {@const G = geo[mode][o]}
     <svg class={`sk-svg sk-${o}`} viewBox={`0 0 ${G.w} ${G.h}`} role="group"
       aria-label={mode === 'mass'
-        ? 'Diagrama de Sankey del balance de materia: de 24.157 toneladas de hueso recibido salen agua, rechazos, volátiles, minerales, gases, hard carbon y carbón activo.'
-        : 'Diagrama de Sankey del balance de energía: de 77,6 GWh de gases de proceso salen calor de proceso, electricidad del ORC, calor a 80 °C y pérdidas por humos.'}>
+        ? say('Diagrama de Sankey del balance de materia: de 24.157 toneladas de hueso recibido salen agua, rechazos, volátiles, minerales, gases, hard carbon y carbón activo.',
+          'Sankey diagram of the mass balance: 24,157 tonnes of pits received become water, rejects, volatiles, minerals, gases, hard carbon and activated carbon.')
+        : say('Diagrama de Sankey del balance de energía: de 77,6 GWh de gases de proceso salen calor de proceso, electricidad del ORC, calor a 80 °C y pérdidas por humos.',
+          'Sankey diagram of the energy balance: 77.6 GWh of process gases become process heat, ORC electricity, heat at 80 °C and flue-gas losses.')}>
       <g class="bands">
         {#each S[o] as slot, i (i)}
           {@const g = geomOf(slot)}
@@ -78,7 +83,7 @@
           {@const op = opacityOf(slot)}
           <path d={bandPath(g, o)} class={`band c-${b.cls}`} class:hc={b.hc && t >= 1} class:on={info === b}
             style:opacity={op}
-            role="button" tabindex={op > 0.5 ? 0 : -1} aria-label={`${b.label}: ${b.value}, ${b.pct} de la entrada`}
+            role="button" tabindex={op > 0.5 ? 0 : -1} aria-label={`${b.label}: ${b.value}, ${b.pct} ${say('de la entrada', 'of the input')}`}
             onpointerenter={(e) => { if (e.pointerType === 'mouse') show(b); }} onpointerleave={(e) => { if (e.pointerType === 'mouse') hide(); }}
             onclick={() => pin(b)} onfocus={() => { info = b; }} onblur={hide}
             onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(b); } }} />
@@ -100,9 +105,9 @@
 
   <p class="sk-info" aria-live="polite">
     {#if info}
-      <b>{info.label}</b> <span class="num">{info.value}</span> · <span class="num">{info.pct}</span> de la entrada
+      <b>{info.label}</b> <span class="num">{info.value}</span> · <span class="num">{info.pct}</span> {say('de la entrada', 'of the input')}
     {:else}
-      <span class="sk-hint">Toca una banda para ver su valor y su peso sobre la entrada.</span>
+      <span class="sk-hint">{say('Toca una banda para ver su valor y su peso sobre la entrada.', 'Tap a band to see its value and its share of the input.')}</span>
     {/if}
   </p>
 </div>

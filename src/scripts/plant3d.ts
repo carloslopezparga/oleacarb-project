@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { gsap } from 'gsap';
 import plant from '../data/plant.json';
+import { page } from '../i18n/pick';
 
 const C = {
   bg: '#1D2320', ground: '#2E3530', parcel: '#F6F4EE', road: '#D8DCD0', green: '#DDE3C8',
@@ -31,6 +32,7 @@ function pvTexture(): THREE.CanvasTexture {
 interface Opts { reduced: boolean; onClose: () => void }
 
 export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
+  const { t } = page();
   const wrap = sec.querySelector<HTMLElement>('.p3d')!;
   const host = wrap.querySelector<HTMLElement>('.p3d-canvas')!;
   const card = wrap.querySelector<HTMLElement>('.p3d-card')!;
@@ -46,7 +48,8 @@ export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.setAttribute('aria-label', 'Maqueta 3D de la planta: naves de proceso en oliva, almacenes en ocre, servicios en gris, seguridad en terracota y personas en azul. La extractora de El Tejar, al norte, en volumen transparente.');
+  renderer.domElement.setAttribute('aria-label', t('Maqueta 3D de la planta: naves de proceso en oliva, almacenes en ocre, servicios en gris, seguridad en terracota y personas en azul. La extractora de El Tejar, al norte, en volumen transparente.',
+    '3D model of the plant: process buildings in olive, storage in ochre, utilities in grey, safety in terracotta and people in blue. The El Tejar pomace plant, to the north, as a see-through volume.'));
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.bg);
@@ -178,15 +181,18 @@ export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
   }
 
   // recorrido guiado por las siete paradas de la ruta
-  const zoneName = (id: string) => plant.zones.find(z => z.id === id)?.name ?? id;
+  // Los nombres, del plano y de la lista de la ruta: ya están en la página, en su idioma.
+  const zoneName = (id: string) => sec.querySelector(`.zone[data-id="${id}"]`)?.getAttribute('aria-label')?.slice(id.length + 2) ?? id;
+  const stops = [...sec.querySelectorAll('.pl-route-list li')].map(li => li.children[1].textContent);
+  const start = tourBtn.textContent;
   let tour: gsap.core.Timeline | null = null;
   function stopTour() {
-    tour?.kill(); tour = null; tourBtn.textContent = 'Recorrido'; tourBtn.setAttribute('aria-pressed', 'false');
+    tour?.kill(); tour = null; tourBtn.textContent = start; tourBtn.setAttribute('aria-pressed', 'false');
     card.hidden = true; controls.enabled = true;
   }
   function startTour() {
     controls.enabled = false;
-    tourBtn.textContent = 'Detener'; tourBtn.setAttribute('aria-pressed', 'true');
+    tourBtn.textContent = t('Detener', 'Stop'); tourBtn.setAttribute('aria-pressed', 'true');
     const d = opts.reduced ? 0 : 1.7, hold = opts.reduced ? 3.6 : 2.3;
     tour = gsap.timeline({ onComplete: () => { stopTour(); highlight(null); } });
     plant.route.forEach((r, i) => {
@@ -195,7 +201,7 @@ export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
       const pos = new THREE.Vector3(t.x + Math.cos(a) * 92, 70, t.z + Math.sin(a) * 92);
       tour!.add(() => {
         card.hidden = false;
-        card.innerHTML = `<span class="mono">${i + 1} / 7 · ${r.zone}</span><b>${r.label}</b><span>${zoneName(r.zone)}</span>`;
+        card.innerHTML = `<span class="mono">${i + 1} / 7 · ${r.zone}</span><b>${stops[i]}</b><span>${zoneName(r.zone)}</span>`;
         highlight(r.zone);
         window.dispatchEvent(new CustomEvent('plant:select', { detail: { id: r.zone, quiet: true } }));
       });

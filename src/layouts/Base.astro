@@ -4,35 +4,40 @@ import '../styles/base.css';
 import '../styles/components.css';
 import Fonts from '../components/Fonts.astro';
 import Header from '../components/Header.astro';
-import { SITE_URL } from '../config';
+import { SITE_URL, VIDEO } from '../config';
+import { site, pathOf, type Page } from '../i18n';
 
 interface Props {
   title: string;
   description: string;
-  path?: string;
-  ogImage?: string;
+  page: Page | '404';
   ogType?: string;
-  headerBase?: string;
   bodyClass?: string;
 }
-const { title, description, path = '/', ogImage = '/img/og-video.jpg', ogType = 'website', headerBase = '', bodyClass = '' } = Astro.props;
-const canonical = new URL(path, SITE_URL).toString();
-const og = new URL(ogImage, SITE_URL).toString();
+const { title, description, page, ogType = 'website', bodyClass = '' } = Astro.props;
+const { lang, t } = site(Astro.currentLocale);
+const abs = (path: string) => new URL(path, SITE_URL).toString();
+const canonical = abs(page === '404' ? '/404' : pathOf(page, lang));
+const og = abs(VIDEO.og[lang]);
 ---
 <!doctype html>
-<html lang="es-ES">
+<html lang={t('es-ES', 'en')}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {page !== '404' && <>
+      <link rel="alternate" hreflang="es" href={abs(pathOf(page, 'es'))} />
+      <link rel="alternate" hreflang="en" href={abs(pathOf(page, 'en'))} />
+    </>}
     <meta name="theme-color" content="#0b0b0b" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:site_name" content="OLEACARB" />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content={t('es_ES', 'en_GB')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -44,7 +49,7 @@ const og = new URL(ogImage, SITE_URL).toString();
     <Fonts />
   </head>
   <body class={bodyClass}>
-    <Header base={headerBase} />
+    <Header page={page} />
     <slot />
   </body>
 </html>

@@ -88,5 +88,9 @@ export const stageEquipment: Equip[][] = [
 ];
 
 /* ---------- calendario ---------- */
-export const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-export const monthLabel = (m: number) => `${MONTHS[m % 12]}-${2027 + Math.floor(m / 12)}`;
+const MONTHS = {
+  es: ['ene-', 'feb-', 'mar-', 'abr-', 'may-', 'jun-', 'jul-', 'ago-', 'sep-', 'oct-', 'nov-', 'dic-'],
+  en: ['Jan ', 'Feb ', 'Mar ', 'Apr ', 'May ', 'Jun ', 'Jul ', 'Aug ', 'Sep ', 'Oct ', 'Nov ', 'Dec ']
+};
+/** Mes contado desde enero de 2027: «dic-2027» o «Dec 2027». */
+export const monthLabels = (lang: 'es' | 'en') => (m: number) => `${MONTHS[lang][m % 12]}${2027 + Math.floor(m / 12)}`;

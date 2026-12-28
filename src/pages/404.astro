@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+// Una sola página para las dos lenguas: el servidor no sabe en cuál venía quien se ha perdido.
 ---
-<Base title="Página no encontrada · OLEACARB" description="Esta dirección no existe en la web de OLEACARB." path="/404" headerBase="/" bodyClass="on-char">
+<Base title="Página no encontrada · OLEACARB" description="Esta dirección no existe en la web de OLEACARB." page="404" bodyClass="on-char">
   <main id="main" class="nf on-char chapter">
     <div class="wrap">
       <p class="mono k">Error 404 · hoja no encontrada</p>
       <h1>Esta dirección no está en el plano</h1>
       <p class="lede">Puede que el enlace esté mal copiado. Las direcciones de la memoria son la portada, <code>#proceso</code>, <code>#planta</code>, <code>#simulador</code> y <code>/video</code>.</p>
       <p class="links"><a class="btn btn--ion" href="/">Ir a la portada</a><a class="btn btn--line" href="/video">Ver el vídeo</a></p>
+      <p class="en" lang="en">This address is not on the plan. The site is also in English: <a href="/en">start here</a> or <a href="/en/video">watch the video</a>.</p>
     </div>
   </main>
 </Base>
@@ -17,5 +19,7 @@ import Base from '../layouts/Base.astro';
   h1 { font-size: clamp(36px, 6vw, 72px); max-width: 11.5ch; color: var(--char-ink); }
   .lede { margin: 18px 0 28px; }
   code { font-family: var(--f-mono); font-size: .9em; color: var(--char-ink); }
+  .en { margin-top: 32px; color: var(--char-muted); }
+  .en a { color: var(--char-ink); }
   .links { display: flex; flex-wrap: wrap; gap: 10px; }
 </style>

@@ -76,11 +76,10 @@ export async function settleInitialHash(): Promise<void> {
 
 export function bindAnchorLinks(): void {
   document.addEventListener('click', (e) => {
-    const a = (e.target as Element | null)?.closest?.('a[href^="#"], a[href^="/#"]') as HTMLAnchorElement | null;
+    const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const href = a.getAttribute('href') || '';
-    const id = href.slice(href.indexOf('#') + 1);
-    if (!id || !document.getElementById(id)) return;
+    const id = a.hash.slice(1);
+    if (!id || a.origin !== location.origin || a.pathname !== location.pathname || !document.getElementById(id)) return;
     e.preventDefault();
     history.pushState(null, '', '#' + id);
     scrollToId(id);

@@ -2,7 +2,7 @@
  * titular por líneas con SplitText y cifras que ruedan una sola vez. */
 import { gsap, ScrollTrigger, reduced, coarse } from '../lib/motion';
 import { SplitText } from 'gsap/SplitText';
-import { num } from '../lib/format';
+import { page } from '../i18n/pick';
 
 const C = { olive: '#8C9A55', oliveL: '#A3B465', ion: '#16AEBF' };
 
@@ -39,6 +39,7 @@ export function initHero(): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const { num } = page();
   let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, s = 1;
   let hexes: { p: Path2D; d: number }[] = [];
   let cache: HTMLCanvasElement | null = null;
@@ -165,25 +166,16 @@ export function initHero(): void {
   let rz = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = window.setTimeout(() => { layout(); if (reduced) draw(performance.now()); }, 150); });
 
-  // Titular por líneas. Solo se parte cuando ya está su fuente (redonda 600 y cursiva 500 de Source Serif),
-  // para no rehacer las líneas después y mover la entradilla. Si la fuente tarda más de 1 s, el titular aparece sin animación.
+  // Titular por líneas, sin esperar a su fuente: se parten con la de reserva, que ocupa lo mismo, y siguen fijas cuando
+  // llega Syne. Esperarla retrasaría el titular y movería la entradilla (en el móvil, CLS de 0,001 a 0,026).
   const h1 = hero.querySelector<HTMLElement>('h1');
   if (h1) {
-    const show = () => h1.classList.add('split');
-    if (reduced) show();
-    else {
-      const fontsIn = Promise.all([
-        document.fonts.load('600 48px "Source Serif 4"', 'Del hueso'),
-        document.fonts.load('italic 500 48px "Source Serif 4"', 'ánodo')
-      ]).then(() => true, () => false);
-      Promise.race([fontsIn, new Promise<boolean>(r => setTimeout(() => r(false), 1000))]).then((ok) => {
-        if (!ok || h1.classList.contains('split')) { show(); return; }
-        const split = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln' });
-        show();
-        gsap.from(split.lines, { yPercent: 108, duration: 1.0, ease: 'expo.out', stagger: 0.08, delay: 0.02,
-          onComplete: () => split.revert() });
-      });
+    if (!reduced) {
+      const split = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln' });
+      gsap.from(split.lines, { yPercent: 108, duration: 1.0, ease: 'expo.out', stagger: 0.08, delay: 0.02,
+        onComplete: () => split.revert() });
     }
+    h1.classList.add('split');
   }
 
   // Paralaje ligero de la foto

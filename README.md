@@ -50,7 +50,7 @@ The realistic case of the final report, in constant 2026 euros:
 
 - **Olive pits in:** 24,157 t a year.
 - **Hard carbon out, from three kilns:** 4,071 t a year.
-- **Investment in the plant:** €71.24M (± 30%).
+- **Investment in the plant:** €71.24M (±30%).
 - **Real NPV at 8%, selling at €8/kg and with no grants:** +€30.39M.
 - **Real IRR:** 13.59%.
 - **Lowest price for an NPV of zero:** €6.30/kg.
@@ -101,7 +101,7 @@ The code and its comments are in Spanish. [The Spanish README](README.es.md) goe
 
 ## Credits
 
-Project of Group T1 of *Proyectos* (55000037), GITI, ETSII, Universidad Politécnica de Madrid, December 2026. The technical content and the figures come from the group's final report, a basic engineering study with the investment at ± 30%.
+Project of Group T1 of *Proyectos* (55000037), GITI, ETSII, Universidad Politécnica de Madrid, December 2026. The technical content and the figures come from the group's final report, a basic engineering study with the investment at ±30%.
 
 As the site itself says, its content was made with the help of Claude Code and of GitHub repositories, and the information was checked against research done with Claude. [The full bibliography is there](https://oleacarb.vercel.app/en#fuentes).
 

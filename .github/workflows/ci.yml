@@ -1,7 +1,9 @@
 name: CI
 
+# Una vez por cambio: en la PR, y otra al entrar en main.
 on:
   push:
+    branches: [main]
   pull_request:
 
 concurrency:
@@ -12,6 +14,7 @@ jobs:
   build:
     name: Comprobación, pruebas del modelo y build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -27,6 +30,7 @@ jobs:
     name: E2E (Chromium y WebKit)
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,7 +38,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # Los navegadores se guardan de una vez para otra. Si la descarga se queda colgada (pasó 28 min.), se corta y se repite.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: timeout 420 npx playwright install --with-deps chromium webkit || timeout 420 npx playwright install --with-deps chromium webkit
       - run: npm run build
       - run: npx playwright test
       - uses: actions/upload-artifact@v6

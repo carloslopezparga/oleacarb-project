@@ -16,3 +16,4 @@ jobs:
     with:
       site: https://oleacarb.vercel.app
       start: npx astro preview --port 3000
+      mirror: true

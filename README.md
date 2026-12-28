@@ -58,15 +58,17 @@ Requiere Node 22.23.4 o posterior.
 
 ```bash
 npm ci
-npm run dev        # desarrollo en http://localhost:4321
-npm run build      # build estática en dist/
-npm run preview    # sirve dist/
-npm test           # Vitest: modelo, formatos, Monte Carlo y las cifras de las dos lenguas
-npm run check      # astro check (TypeScript estricto)
-npm run test:e2e   # Playwright (Chromium y WebKit), contra la build servida en :4321
-npm run lhci       # Lighthouse móvil sobre dist/ con los umbrales del brief
-npm run screens    # capturas de revisión en docs/screens/
+npm run dev
 ```
+
+Se abre en `http://localhost:4321`. Lo demás:
+
+- `npm run build` y `npm run preview`<br>La web estática, en `dist/`, y verla.
+- `npm test`<br>Vitest: el modelo, los formatos, el Monte Carlo y las cifras de las dos lenguas.
+- `npm run check`<br>`astro check`, con TypeScript estricto.
+- `npm run test:e2e`<br>Playwright, en Chromium y WebKit, contra la versión compilada.
+- `npm run lhci`<br>Lighthouse de móvil sobre `dist/`, con los umbrales del encargo.
+- `npm run screens`<br>Capturas de revisión, en `docs/screens/`.
 
 Para pasar las e2e contra producción: `E2E_BASE_URL=https://oleacarb.vercel.app npx playwright test`.
 

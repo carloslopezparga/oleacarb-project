@@ -4,13 +4,14 @@ import Sankey from '../components/Sankey.svelte';
 import { sankeyGeo } from '../lib/sankey';
 import { arc } from 'd3-shape';
 import { balances, key, elec } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
+const { lang, en, t, d, num, pct, THIN } = site(Astro.currentLocale);
 
 // Anillo de electricidad (balances.json → energy.electricidad): ORC 28,4 %, FV 7,2 %, red 64,3 % de 18,26 GWh/año.
 const parts = [
-  { k: 'ORC', v: elec.orc, cls: 'r-orc', t: 'con el calor de los gases' },
-  { k: 'Fotovoltaica', v: elec.fv, cls: 'r-fv', t: 'en cubierta, 0,8 MWp' },
-  { k: 'Red', v: elec.red, cls: 'r-red', t: 'comprada' }
+  { k: 'ORC', v: elec.orc, cls: 'r-orc', t: t('con el calor de los gases', 'from the heat of the gases') },
+  { k: t('Fotovoltaica', 'Solar'), v: elec.fv, cls: 'r-fv', t: t('en cubierta, 0,8 MWp', 'on the roofs, 0.8 MWp') },
+  { k: t('Red', 'Grid'), v: elec.red, cls: 'r-red', t: t('comprada', 'bought') }
 ];
 const R = 92, r0 = 66;
 let acc = 0;
@@ -24,44 +25,48 @@ const m = balances.mass, e = balances.energy;
 ---
 <section id="balances" class="sec on-char chapter bal" aria-labelledby="balances-h">
   <div class="wrap">
-    <SectionHead n="07" name="Balances" id="balances"
-      title="Dónde va cada tonelada y cada kilovatio hora"
-      lede="El balance cierra: de cada 100&#8239;kg de hueso que llegan, unos 17 acaban en el ánodo y dos terceras partes se queman como gas de proceso, que calienta la planta y mueve el ORC. Caso realista de la ingeniería básica: pirólisis del 32&#8239;% y molienda del 75&#8239;%." />
+    <SectionHead n="07" name={t('Balances', 'Balances')} id="balances"
+      title={t('Dónde va cada tonelada y cada kilovatio hora', 'Where every tonne and every kilowatt-hour goes')}
+      lede={t('El balance cierra: de cada 100&#8239;kg de hueso que llegan, unos 17 acaban en el ánodo y dos terceras partes se queman como gas de proceso, que calienta la planta y mueve el ORC. Caso realista de la ingeniería básica: pirólisis del 32&#8239;% y molienda del 75&#8239;%.',
+        'The balance closes: of every 100&#8239;kg of pits that arrive, some 17 end up in the anode and two thirds are burnt as process gas, which heats the plant and drives the ORC. Realistic case of the basic engineering: 32% pyrolysis and 75% milling.')} />
 
-    <Sankey client:visible geo={sankeyGeo} />
+    <Sankey client:visible geo={sankeyGeo(lang)} lang={lang} />
 
     <div class="bal-figs">
-      <div class="bf"><b class="num">{num(key.carbono_fijado_pct, 1)}{THIN}%</b><span>del carbono del hueso queda fijado en <em>hard carbon</em> y carbón activo</span></div>
-      <div class="bf"><b class="num">{num(key.calor_proceso_propio_pct)}{THIN}%</b><span>del calor de proceso sale de los gases de la propia planta</span></div>
-      <div class="bf"><b class="num">≈{THIN}{num(key.conexion_red_MW, 1)}{THIN}MW</b><span>de conexión a red, el doble que en los estudios previos: con tres hornos es el riesgo nuevo en una provincia con la red saturada, y por eso es condición del Hito 2</span></div>
+      <div class="bf"><b class="num">{pct(key.carbono_fijado_pct / 100)}</b>{en ? <span>of the carbon in the pits stays locked in hard carbon and activated carbon</span>
+        : <span>del carbono del hueso queda fijado en <em>hard carbon</em> y carbón activo</span>}</div>
+      <div class="bf"><b class="num">{pct(key.calor_proceso_propio_pct / 100, 0)}</b><span>{t('del calor de proceso sale de los gases de la propia planta', 'of the process heat comes from the plant’s own gases')}</span></div>
+      <div class="bf"><b class="num">≈{THIN}{num(key.conexion_red_MW, 1)}{THIN}MW</b><span>{t('de conexión a red, el doble que en los estudios previos: con tres hornos es el riesgo nuevo en una provincia con la red saturada, y por eso es condición del Hito 2',
+        'of grid connection, twice the preliminary studies: with three kilns it is the new risk in a province whose grid is full, and that is why Milestone 2 depends on it')}</span></div>
       <figure class="ring">
-        <svg viewBox="-100 -100 200 200" role="img" aria-label={`Electricidad consumida: ${num(elec.totalGWh, 2)} GWh al año. ORC ${num(elec.orc * 100, 1)} %, fotovoltaica ${num(elec.fv * 100, 1)} %, red ${num(elec.red * 100, 1)} %.`}>
+        <svg viewBox="-100 -100 200 200" role="img" aria-label={t(`Electricidad consumida: ${num(elec.totalGWh, 2)} GWh al año. ORC ${num(elec.orc * 100, 1)} %, fotovoltaica ${num(elec.fv * 100, 1)} %, red ${num(elec.red * 100, 1)} %.`,
+          `Electricity used: ${num(elec.totalGWh, 2)} GWh a year. ORC ${pct(elec.orc)}, solar ${pct(elec.fv)}, grid ${pct(elec.red)}.`)}>
           <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="h-bg" /><line x1="0" y1="0" x2="0" y2="5" class="h-ln" /></pattern></defs>
           {segs.map(s => <path d={s.d} class={s.cls} />)}
           <text y="-4" text-anchor="middle" class="ring-n">{num(elec.totalGWh, 2)}</text>
-          <text y="16" text-anchor="middle" class="ring-u">GWh/año</text>
+          <text y="16" text-anchor="middle" class="ring-u">{t('GWh/año', 'GWh/year')}</text>
         </svg>
         <figcaption>
-          <p class="ring-k mono">Electricidad que consume la planta</p>
+          <p class="ring-k mono">{t('Electricidad que consume la planta', 'Electricity the plant uses')}</p>
           <ul role="list">
-            {segs.map(s => <li><i class={`sw ${s.cls}`}></i><b class="num">{num(s.v * 100, 1)}{THIN}%</b> {s.k} <span>· {s.t}</span></li>)}
+            {segs.map(s => <li><i class={`sw ${s.cls}`}></i><b class="num">{pct(s.v)}</b> {s.k} <span>· {s.t}</span></li>)}
           </ul>
         </figcaption>
       </figure>
     </div>
 
     <details class="as-table">
-      <summary>Ver los balances como tabla</summary>
+      <summary>{t('Ver los balances como tabla', 'See the balances as a table')}</summary>
       <div class="tables">
         <div class="scroll-x"><table class="dtable">
-          <caption>Balance de materia, t/año (caso realista: pirólisis 32 %, molienda 75 %)</caption>
-          <thead><tr><th scope="col">De</th><th scope="col">A</th><th scope="col" class="n">t/año</th></tr></thead>
-          <tbody>{(m.links as [string, string, number][]).map(([a, b, v]) => <tr><td>{a}</td><td>{b === 'HARD CARBON' ? 'Hard carbon' : b}</td><td class="n">{num(v)}</td></tr>)}</tbody>
+          <caption>{t('Balance de materia, t/año (caso realista: pirólisis 32 %, molienda 75 %)', 'Mass balance, t/year (realistic case: 32% pyrolysis, 75% milling)')}</caption>
+          <thead><tr><th scope="col">{t('De', 'From')}</th><th scope="col">{t('A', 'To')}</th><th scope="col" class="n">{t('t/año', 't/year')}</th></tr></thead>
+          <tbody>{(m.links as [string, string, number][]).map(([a, b, v]) => <tr><td>{d(a)}</td><td>{b === 'HARD CARBON' ? 'Hard carbon' : d(b)}</td><td class="n">{num(v)}</td></tr>)}</tbody>
         </table></div>
         <div class="scroll-x"><table class="dtable">
-          <caption>Balance de energía, GWh/año</caption>
-          <thead><tr><th scope="col">De</th><th scope="col">A</th><th scope="col" class="n">GWh/año</th></tr></thead>
-          <tbody>{(e.links as [string, string, number][]).map(([a, b, v]) => <tr><td>{a}</td><td>{b}</td><td class="n">{num(v, 2)}</td></tr>)}</tbody>
+          <caption>{t('Balance de energía, GWh/año', 'Energy balance, GWh/year')}</caption>
+          <thead><tr><th scope="col">{t('De', 'From')}</th><th scope="col">{t('A', 'To')}</th><th scope="col" class="n">{t('GWh/año', 'GWh/year')}</th></tr></thead>
+          <tbody>{(e.links as [string, string, number][]).map(([a, b, v]) => <tr><td>{d(a)}</td><td>{d(b)}</td><td class="n">{num(v, 2)}</td></tr>)}</tbody>
         </table></div>
       </div>
     </details>

@@ -1,82 +1,97 @@
 ---
 import SectionHead from '../components/SectionHead.astro';
 import { key, boneCostPerT, valuePerKgDry, valuePerKgDryFloor, FUEL_PRICE_EUR_KG, plantGWh, economics } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
+const { en, t, num, meur, THIN } = site(Astro.currentLocale);
 
 const cells = Array.from({ length: 100 }, (_, i) => i);
 // Valor del hueso, €/kg seco
 const bars = [
-  { v: FUEL_PRICE_EUR_KG, d: 2, k: 'como combustible', note: `AVEBIOM, 2T-2026: 204${THIN}€/t sin IVA, entregado`, cls: 'b-muted' },
-  { v: boneCostPerT / 1000, d: 2, k: 'le cuesta a la planta, seco y puesto en planta', note: `${num(boneCostPerT)}${THIN}€/t, modelo de la memoria`, cls: 'b-muted' },
-  { v: valuePerKgDryFloor, d: 2, k: 'convertido en ánodo y carbón activo, a 7\u202f€/kg', note: `ventas de un año tipo al precio suelo, ${num(economics.scenarios.SU.kpi.sales37, 1)}${THIN}M€, entre ${num(key.hueso_seco_t)}${THIN}t`, cls: 'b-olive' },
-  { v: valuePerKgDry, d: 2, k: 'convertido en ánodo y carbón activo, a 8\u202f€/kg', note: `ventas de un año tipo en el caso de decisión, ${num(economics.scenarios.RE.kpi.sales37, 1)}${THIN}M€, entre ${num(key.hueso_seco_t)}${THIN}t`, cls: 'b-olive' }
+  { v: FUEL_PRICE_EUR_KG, d: 2, k: t('como combustible', 'as fuel'), note: t(`AVEBIOM, 2T-2026: 204${THIN}€/t sin IVA, entregado`, 'AVEBIOM, Q2 2026: €204/t before VAT, delivered'), cls: 'b-muted' },
+  { v: boneCostPerT / 1000, d: 2, k: t('le cuesta a la planta, seco y puesto en planta', 'is what it costs the plant, dry and delivered'),
+    note: t(`${num(boneCostPerT)}${THIN}€/t, modelo de la memoria`, `€${num(boneCostPerT)}/t, model of the report`), cls: 'b-muted' },
+  { v: valuePerKgDryFloor, d: 2, k: t('convertido en ánodo y carbón activo, a 7\u202f€/kg', 'turned into anode and activated carbon, at €7/kg'),
+    note: t(`ventas de un año tipo al precio suelo, ${meur(economics.scenarios.SU.kpi.sales37)}, entre ${num(key.hueso_seco_t)}${THIN}t`,
+      `sales of a typical year at the floor price, ${meur(economics.scenarios.SU.kpi.sales37)}, over ${num(key.hueso_seco_t)}${THIN}t`), cls: 'b-olive' },
+  { v: valuePerKgDry, d: 2, k: t('convertido en ánodo y carbón activo, a 8\u202f€/kg', 'turned into anode and activated carbon, at €8/kg'),
+    note: t(`ventas de un año tipo en el caso de decisión, ${meur(economics.scenarios.RE.kpi.sales37)}, entre ${num(key.hueso_seco_t)}${THIN}t`,
+      `sales of a typical year in the decision case, ${meur(economics.scenarios.RE.kpi.sales37)}, over ${num(key.hueso_seco_t)}${THIN}t`), cls: 'b-olive' }
 ];
 const vmax = 1.6;
 ---
 <section id="reto" class="sec on-paper reto" aria-labelledby="reto-h">
   <div class="wrap">
-    <SectionHead n="02" name="El reto" id="reto"
-      title="Europa quiere baterías sin litio, pero el ánodo sigue llegando de Asia"
-      lede="Las celdas de ion-sodio no llevan litio, cobalto ni níquel. Su ánodo es un carbón desordenado, el <em>hard carbon</em>, y hoy casi toda la cadena está en un solo país." />
+    <SectionHead n="02" name={t('El reto', 'Challenge')} id="reto"
+      title={t('Europa quiere baterías sin litio, pero el ánodo sigue llegando de Asia', 'Europe wants batteries without lithium, but the anode still comes from Asia')}
+      lede={t('Las celdas de ion-sodio no llevan litio, cobalto ni níquel. Su ánodo es un carbón desordenado, el <em>hard carbon</em>, y hoy casi toda la cadena está en un solo país.',
+        'Sodium-ion cells carry no lithium, cobalt or nickel. Their anode is a disordered carbon, hard carbon, and today almost the whole chain sits in a single country.')} />
 
     <div class="reto-a g12">
       <p class="big95" aria-hidden="true"><span class="gt">&gt;</span>95<span class="pc">%</span></p>
       <figure class="waffle-fig">
-        <svg class="waffle" viewBox="0 0 220 220" role="img" aria-label="Gofre de 100 cuadros: 96 en terracota (China) y 4 en oliva (resto del mundo). Más del 95 % de la capacidad de celdas de sodio prevista para 2030 está en China.">
+        <svg class="waffle" viewBox="0 0 220 220" role="img" aria-label={t('Gofre de 100 cuadros: 96 en terracota (China) y 4 en oliva (resto del mundo). Más del 95 % de la capacidad de celdas de sodio prevista para 2030 está en China.',
+          'Grid of 100 squares: 96 in terracotta (China) and 4 in olive (rest of the world). More than 95% of the sodium-cell capacity planned for 2030 is in China.')}>
           {cells.map(i => {
             const x = (i % 10) * 22, y = Math.floor(i / 10) * 22;
             return <rect x={x + 1} y={y + 1} width="19" height="19" class={i < 96 ? 'c-terra' : 'c-olive'} style={`--i:${i}`} />;
           })}
         </svg>
         <figcaption>
-          <p class="fig-k"><span class="sw sw-terra"></span>China <span class="sw sw-olive"></span>resto del mundo · capacidad de celdas de sodio prevista para 2030</p>
-          <p class="claim">Más del 95{THIN}% está en China. En Europa empiezan Bihar Batteries (Gipuzkoa, línea piloto) y Altris (Suecia).</p>
-          <p class="src"><a href="https://www.iea.org/commentaries/sodium-ion-battery-momentum-grows-but-challenges-remain">IEA, 17-02-2026</a> · <a href="https://www.ess-news.com/2026/06/18/spains-bihar-batteries-targets-sodium-ion-pilot-cell-line-by-2027/">ESS News, 18-06-2026</a></p>
+          <p class="fig-k"><span class="sw sw-terra"></span>China <span class="sw sw-olive"></span>{t('resto del mundo · capacidad de celdas de sodio prevista para 2030', 'rest of the world · sodium-cell capacity planned for 2030')}</p>
+          <p class="claim">{t(`Más del 95${THIN}% está en China. En Europa empiezan Bihar Batteries (Gipuzkoa, línea piloto) y Altris (Suecia).`,
+            'More than 95% is in China. In Europe, Bihar Batteries (Gipuzkoa, pilot line) and Altris (Sweden) are starting.')}</p>
+          <p class="src"><a href="https://www.iea.org/commentaries/sodium-ion-battery-momentum-grows-but-challenges-remain">IEA, {t('17-02-2026', '17 Feb 2026')}</a> · <a href="https://www.ess-news.com/2026/06/18/spains-bihar-batteries-targets-sodium-ion-pilot-cell-line-by-2027/">ESS News, {t('18-06-2026', '18 Jun 2026')}</a></p>
         </figcaption>
       </figure>
     </div>
 
     <div class="reto-b g12">
       <div class="eq-block">
-        <p class="eq" role="img" aria-label="60 GWh por 1,5 kilos por kWh son 90.000 toneladas">
+        <p class="eq" role="img" aria-label={t('60 GWh por 1,5 kilos por kWh son 90.000 toneladas', '60 GWh times 1.5 kilos per kWh is 90,000 tonnes')}>
           <span class="t t1">60<small>{THIN}GWh</small></span>
           <span class="op t2">×</span>
-          <span class="t t3">1,5<small>{THIN}kg/kWh</small></span>
+          <span class="t t3">{num(1.5, 1)}<small>{THIN}kg/kWh</small></span>
           <span class="op t4">=</span>
-          <span class="t t5 res"><span class="eqn" data-to="90000">90.000</span><small>{THIN}t</small></span>
+          <span class="t t5 res"><span class="eqn" data-to="90000">{num(90000)}</span><small>{THIN}t</small></span>
         </p>
-        <p>Cada kWh de celda consume entre 1,2 y 1,5{THIN}kg de <em>hard carbon</em>. Solo el contrato de CATL con HyperStrong, 60{THIN}GWh en tres años, pide a 1,5{THIN}kg/kWh unas 90.000{THIN}t: más que toda la producción mundial de 2025.</p>
-        <p class="src"><a href="https://news.metal.com/newscontent/104121178">SMM, sep-2026</a> · <a href="https://www.nacells.com/reports/hard-carbon-2026">SPIR, 2026</a> · <a href="https://www.energy-storage.news/a-turning-point-catl-and-hyperstrong-sign-60gwh-sodium-ion-agreement/">Energy-Storage.news, 27-04-2026</a></p>
+        {en
+          ? <p>Every kWh of cells takes between 1.2 and 1.5{THIN}kg of hard carbon. CATL’s contract with HyperStrong alone, 60{THIN}GWh in three years, needs some 90,000{THIN}t at 1.5{THIN}kg/kWh: more than the whole world made in 2025.</p>
+          : <p>Cada kWh de celda consume entre 1,2 y 1,5{THIN}kg de <em>hard carbon</em>. Solo el contrato de CATL con HyperStrong, 60{THIN}GWh en tres años, pide a 1,5{THIN}kg/kWh unas 90.000{THIN}t: más que toda la producción mundial de 2025.</p>}
+        <p class="src"><a href="https://news.metal.com/newscontent/104121178">SMM, {t('sep-2026', 'Sep 2026')}</a> · <a href="https://www.nacells.com/reports/hard-carbon-2026">SPIR, 2026</a> · <a href="https://www.energy-storage.news/a-turning-point-catl-and-hyperstrong-sign-60gwh-sodium-ion-agreement/">Energy-Storage.news, {t('27-04-2026', '27 Apr 2026')}</a></p>
       </div>
       <div class="prec-block">
-        <p class="prec-h"><b class="num">54{THIN}%</b> biomasa · <b class="num">32{THIN}%</b> coco</p>
+        <p class="prec-h"><b class="num">54{t(`${THIN}%`, '%')}</b> {t('biomasa', 'biomass')} · <b class="num">32{t(`${THIN}%`, '%')}</b> {t('coco', 'coconut')}</p>
         <!-- El 14 % restante = 100 − 54 − 32; la fuente no lo desglosa. -->
-        <div class="prec" role="img" aria-label="Precursores del hard carbon en 2025: 54 % biomasa, 32 % cáscara de coco y 14 % otros">
-          <span class="p1" style="--w:54"><i>biomasa</i></span><span class="p2" style="--w:32"><i>coco</i></span><span class="p3" style="--w:14"></span>
+        <div class="prec" role="img" aria-label={t('Precursores del hard carbon en 2025: 54 % biomasa, 32 % cáscara de coco y 14 % otros', 'Hard carbon precursors in 2025: 54% biomass, 32% coconut shell and 14% other')}>
+          <span class="p1" style="--w:54"><i>{t('biomasa', 'biomass')}</i></span><span class="p2" style="--w:32"><i>{t('coco', 'coconut')}</i></span><span class="p3" style="--w:14"></span>
         </div>
-        <p>Así se repartieron los precursores del <em>hard carbon</em> en 2025, y el coco escasea. El hueso de aceituna es otro precursor duro y limpio, y Jaén lo tiene a mano.</p>
-        <p class="src"><a href="https://www.nacells.com/reports/hard-carbon-2026">SPIR 2025, recopilado por NaCells</a></p>
+        {en
+          ? <p>That is how hard carbon precursors were split in 2025, and coconut is running short. Olive pits are another hard, clean precursor, and Jaén has them at hand.</p>
+          : <p>Así se repartieron los precursores del <em>hard carbon</em> en 2025, y el coco escasea. El hueso de aceituna es otro precursor duro y limpio, y Jaén lo tiene a mano.</p>}
+        <p class="src"><a href="https://www.nacells.com/reports/hard-carbon-2026">{t('SPIR 2025, recopilado por NaCells', 'SPIR 2025, compiled by NaCells')}</a></p>
       </div>
     </div>
 
     <figure class="value g12" aria-labelledby="value-cap">
       <figcaption id="value-cap" class="value-cap">
-        <h3>Lo que vale un kilo de hueso seco</h3>
-        <p>Convertido en ánodo y carbón activo vale entre seis y siete veces más que quemado, y la energía de la planta sale del propio hueso.</p>
+        <h3>{t('Lo que vale un kilo de hueso seco', 'What a kilo of dry pits is worth')}</h3>
+        <p>{t('Convertido en ánodo y carbón activo vale entre seis y siete veces más que quemado, y la energía de la planta sale del propio hueso.',
+          'Turned into anode and activated carbon it is worth six to seven times more than burnt, and the energy for the plant comes from the pits themselves.')}</p>
       </figcaption>
       <div class="vbars" role="list">
         {bars.map(b => (
           <div class={`vbar ${b.cls}`} role="listitem">
-            <p class="vk"><b class="num">{num(b.v, b.d)}{THIN}€/kg</b> {b.k}</p>
+            <p class="vk"><b class="num">{t(`${num(b.v, b.d)}${THIN}€/kg`, `€${num(b.v, b.d)}/kg`)}</b> {b.k}</p>
             <span class="track" aria-hidden="true"><span class="fill" style={`--w:${(b.v / vmax * 100).toFixed(2)}%`}></span></span>
             <p class="src">{b.note}</p>
           </div>
         ))}
-        <div class="vscale" aria-hidden="true"><span>0</span><span>0,50</span><span>1,00</span><span>1,50{THIN}€/kg</span></div>
+        <div class="vscale" aria-hidden="true"><span>0</span><span>{num(0.5, 2)}</span><span>{num(1, 2)}</span><span>{t(`1,50${THIN}€/kg`, '€1.50/kg')}</span></div>
       </div>
     </figure>
 
-    <p class="closing g12"><span>Con 1,2–1,5{THIN}kg/kWh, las {num(key.hc_t)}{THIN}t/año de la planta abastecen entre {num(plantGWh.re.lo, 1)} y {num(plantGWh.re.hi, 1)}{THIN}GWh de celdas al año ({num(plantGWh.pr.lo, 1)}–{num(plantGWh.pr.hi, 1)}{THIN}GWh con las {num(key.hc_t_prudente)}{THIN}t de la molienda prudente del 68{THIN}%): una línea piloto grande o una fábrica pequeña.</span></p>
+    {en ? <p class="closing g12"><span>At 1.2–1.5{THIN}kg/kWh, the plant’s {num(key.hc_t)}{THIN}t/year supply between {num(plantGWh.re.lo, 1)} and {num(plantGWh.re.hi, 1)}{THIN}GWh of cells a year ({num(plantGWh.pr.lo, 1)}–{num(plantGWh.pr.hi, 1)}{THIN}GWh with the {num(key.hc_t_prudente)}{THIN}t of the cautious 68% milling yield): a large pilot line or a small factory.</span></p>
+      : <p class="closing g12"><span>Con 1,2–1,5{THIN}kg/kWh, las {num(key.hc_t)}{THIN}t/año de la planta abastecen entre {num(plantGWh.re.lo, 1)} y {num(plantGWh.re.hi, 1)}{THIN}GWh de celdas al año ({num(plantGWh.pr.lo, 1)}–{num(plantGWh.pr.hi, 1)}{THIN}GWh con las {num(key.hc_t_prudente)}{THIN}t de la molienda prudente del 68{THIN}%): una línea piloto grande o una fábrica pequeña.</span></p>}
   </div>
 </section>
 

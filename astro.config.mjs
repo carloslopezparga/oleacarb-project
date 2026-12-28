@@ -9,6 +9,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   build: { format: 'file', inlineStylesheets: 'always' },
+  i18n: { locales: ['es', 'en'], defaultLocale: 'es' },
   integrations: [svelte()],
   devToolbar: { enabled: false },
   vite: {

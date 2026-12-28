@@ -6,7 +6,8 @@
   import { cubicOut } from 'svelte/easing';
   import { scaleLinear } from 'd3-scale';
   import { simulate, minPrice, overridesFromState, YEARS, type SimState } from '../lib/sim';
-  import { num, signed, pct, THIN } from '../lib/format';
+  import { formats, THIN, type Lang } from '../lib/format';
+  import { pick } from '../i18n/pick';
   import type { MCConfig, Tri } from '../lib/montecarlo';
 
   interface Slider { key: string; label: string; min?: number; max?: number; step?: number; unit?: string; nota?: string; options?: number[] }
@@ -19,7 +20,10 @@
     comunes: MCConfig['comunes'];
     resultados: { hoy: { p_pos: number }; hitos: { p_pos: number } };
   }
-  let { presets, sliders, tornado, mc, initial }: { presets: Preset[]; sliders: Slider[]; tornado: TRow[]; mc: MCData; initial: SimState } = $props();
+  let { presets, sliders, tornado, mc, initial, lang = 'es' }: { presets: Preset[]; sliders: Slider[]; tornado: TRow[]; mc: MCData; initial: SimState; lang?: Lang } = $props();
+  // El idioma no cambia mientras se está en la página.
+  // svelte-ignore state_referenced_locally
+  const { num, signed, pct, meur, euros, years } = formats(lang), say = pick(lang);
 
   // ---------- estado ----------
   let st: SimState = $state({ ...initial });
@@ -74,7 +78,7 @@
   let copied = $state(false);
   async function copyLink() {
     const url = location.origin + location.pathname + query() + '#simulador';
-    try { await navigator.clipboard.writeText(url); } catch { window.prompt('Copia este enlace', url); }
+    try { await navigator.clipboard.writeText(url); } catch { window.prompt(say('Copia este enlace', 'Copy this link'), url); }
     copied = true; setTimeout(() => (copied = false), 2200);
   }
   function setPreset(i: number) { st = { ...presets[i].v }; touchUrl(); }
@@ -82,10 +86,10 @@
 
   // ---------- veredicto ----------
   const verdict = $derived(r.npv > 2
-    ? { cls: 'good', t: 'Crea valor', s: 'VAN, TIR y plazo de recuperación favorables a la vez.' }
+    ? { cls: 'good', t: say('Crea valor', 'Creates value'), s: say('VAN, TIR y plazo de recuperación favorables a la vez.', 'NPV, IRR and payback all favourable at once.') }
     : r.npv > -2
-      ? { cls: 'mid', t: 'En el umbral', s: 'La rentabilidad iguala la tasa exigida: cualquier desviación decide.' }
-      : { cls: 'bad', t: 'Destruye valor', s: 'Con estas condiciones no recomendaríamos invertir en la planta.' });
+      ? { cls: 'mid', t: say('En el umbral', 'On the edge'), s: say('La rentabilidad iguala la tasa exigida: cualquier desviación decide.', 'The return matches the required rate: any deviation decides.') }
+      : { cls: 'bad', t: say('Destruye valor', 'Destroys value'), s: say('Con estas condiciones no recomendaríamos invertir en la planta.', 'Under these conditions we would not recommend investing in the plant.') });
 
   // ---------- gráfico de flujo de caja ----------
   let cw = $state(720);
@@ -115,7 +119,7 @@
     if (fmt === 'x') return '×' + num(v, 2);
     if (fmt === 'pct0') return pct(v, 0);
     if (fmt === 'pct') return pct(v, 0);
-    if (key === 'delay') return num(v) + THIN + (v === 1 ? 'año' : 'años');
+    if (key === 'delay') return num(v) + THIN + (v === 1 ? say('año', 'year') : say('años', 'years'));
     const d = /\{:\.(\d)f\}/.exec(fmt); return num(v, d ? Number(d[1]) : 0);
   };
   function runTornado() {
@@ -170,6 +174,7 @@
   let tab: 'tornado' | 'mc' = $state('tornado');
 
   // ---------- presentación ----------
+  const npv = $derived(euros(kNpv.current, 1, true));   // «+30,4» y « M€», o «+€», «30.4» y «M»
   const fill = (k: keyof SimState) => { const s = S[k]; return s.min !== undefined && s.max !== undefined ? ((st[k] - s.min) / (s.max - s.min)) * 100 : 0; };
   const pminPos = $derived(Math.min(100, Math.max(0, ((pmin - S.price_hc.min!) / (S.price_hc.max! - S.price_hc.min!)) * 100)));
 </script>
@@ -177,15 +182,15 @@
 <div class="sim" data-ready={rolled}>
   <!-- barra fija del móvil con VAN y TIR -->
   <div class="sim-sticky" aria-hidden="true">
-    <span>VAN <b class:neg={r.npv < 0}>{signed(kNpv.current, 1)}{THIN}M€</b></span>
-    <span>TIR <b>{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</b></span>
+    <span>{say('VAN', 'NPV')} <b class:neg={r.npv < 0}>{meur(kNpv.current, 1, true)}</b></span>
+    <span>{say('TIR', 'IRR')} <b>{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</b></span>
     <span class={`pill ${verdict.cls}`}>{verdict.t}</span>
   </div>
 
   <div class="sim-grid">
-    <form class="ctrl" onsubmit={(e) => e.preventDefault()} aria-label="Parámetros del simulador">
+    <form class="ctrl" onsubmit={(e) => e.preventDefault()} aria-label={say('Parámetros del simulador', 'Simulator settings')}>
       <fieldset class="presets">
-        <legend class="mono">Escenarios</legend>
+        <legend class="mono">{say('Escenarios', 'Scenarios')}</legend>
         {#each presets as p, i (p.name)}
           <button type="button" class="btn btn--line" aria-pressed={presetOn === i} onclick={() => setPreset(i)}>{p.name}</button>
         {/each}
@@ -195,55 +200,57 @@
         {@const k = s.key as keyof SimState}
         <div class="sl">
           <label for={`sl-${s.key}`}>
-            <span>{#if s.key === 'price_hc'}Precio del <em>hard carbon</em>{:else}{s.label}{/if}</span>
+            <span>{#if s.key === 'price_hc' && lang === 'es'}Precio del <em>hard carbon</em>{:else}{s.label}{/if}</span>
             <output for={`sl-${s.key}`} class="num">
-              {#if k === 'price_hc'}{num(st[k], 2)}{THIN}€/kg
-              {:else if k === 'ms'}{num(st[k])}{THIN}t/año
-              {:else if k === 'capex_f'}{st[k] === 1 ? '±0' : (st[k] > 1 ? '+' : '−') + num(Math.abs(st[k] - 1) * 100)}{THIN}% · ×{num(st[k], 2)}
-              {:else if k === 'p_bone'}{num(st[k])}{THIN}€/t
-              {:else if k === 'char_yield' || k === 'mill'}{num(st[k] * 100, 1)}{THIN}%{/if}
+              {#if k === 'price_hc'}{say(`${num(st[k], 2)}${THIN}€/kg`, `€${num(st[k], 2)}/kg`)}
+              {:else if k === 'ms'}{num(st[k])}{THIN}{say('t/año', 't/year')}
+              {:else if k === 'capex_f'}{st[k] === 1 ? '±' : st[k] > 1 ? '+' : '−'}{pct(Math.abs(st[k] - 1), 0)} · ×{num(st[k], 2)}
+              {:else if k === 'p_bone'}{say(`${num(st[k])}${THIN}€/t`, `€${num(st[k])}/t`)}
+              {:else if k === 'char_yield' || k === 'mill'}{pct(st[k])}{/if}
             </output>
           </label>
           <div class="rail" style:--f={`${fill(k)}%`}>
             <input id={`sl-${s.key}`} type="range" min={s.min} max={s.max} step={s.step} value={st[k]}
               oninput={(e) => setKey(k, Number((e.currentTarget as HTMLInputElement).value))}
-              aria-valuetext={k === 'price_hc' ? `${num(st[k], 2)} euros por kilo` : undefined} />
+              aria-valuetext={k === 'price_hc' ? `${num(st[k], 2)} ${say('euros por kilo', 'euros per kilo')}` : undefined} />
             {#if k === 'price_hc'}
-              <span class="mark" style:left={`${pminPos}%`} aria-hidden="true"><i></i><span class="mono">mín. {num(pmin, 2)}</span></span>
+              <span class="mark" style:left={`${pminPos}%`} aria-hidden="true"><i></i><span class="mono">{say('mín.', 'min.')} {num(pmin, 2)}</span></span>
             {/if}
           </div>
-          {#if k === 'price_hc'}<small>{s.nota} · la marca es el precio mínimo para VAN = 0</small>
-          {:else if k === 'mill'}<small>{s.nota} · rendimiento global: {num(r.b.hc / r.p.ms * 100, 1)}{THIN}% del hueso seco{#if r.p.ms < st.ms - 0.5} · hornos llenos: se compra menos hueso{/if}</small>
+          {#if k === 'price_hc'}<small>{s.nota} · {say('la marca es el precio mínimo para VAN\u00a0=\u00a00', 'the mark is the lowest price for NPV\u00a0=\u00a00')}</small>
+          {:else if k === 'mill'}<small>{s.nota} · {say(`rendimiento global: ${pct(r.b.hc / r.p.ms)} del hueso seco`, `overall yield: ${pct(r.b.hc / r.p.ms)} of the dry pits`)}{#if r.p.ms < st.ms - 0.5} · {say('hornos llenos: se compra menos hueso', 'kilns full: fewer pits are bought')}{/if}</small>
+          {:else if k === 'ms' && lang === 'en'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/year of hard carbon with {r.plant.nf} kilns and {num(r.p.ms / 0.89)}{THIN}t of pits bought (dry / 0.89). Design: 21,500{THIN}t.</small>
           {:else if k === 'ms'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/año de <em>hard carbon</em> con {r.plant.nf} hornos y {num(r.p.ms / 0.89)}{THIN}t de hueso comprado (ms / 0,89). Diseño: 21.500{THIN}t.</small>
-          {:else if k === 'capex_f'}<small>Inversión total en planta: {num(r.capex, 1)}{THIN}M€ (precisión de ingeniería básica: ±{THIN}30{THIN}%)</small>
+          {:else if k === 'capex_f'}<small>{say(`Inversión total en planta: ${meur(r.capex)} (precisión de ingeniería básica: ±${THIN}30${THIN}%)`, `Total plant investment: ${meur(r.capex)} (accuracy of basic engineering: ±30%)`)}</small>
           {:else if s.nota}<small>{s.nota}</small>{/if}
         </div>
       {/each}
 
       <fieldset class="aid">
-        <legend>Ayuda regional a la inversión <output class="num">{st.aid_ier ? pct(st.aid_ier, 0) : 'ninguna'}</output></legend>
+        <legend>{S.aid_ier.label} <output class="num">{st.aid_ier ? pct(st.aid_ier, 0) : say('ninguna', 'none')}</output></legend>
         <div class="aid-b">
           {#each S.aid_ier.options ?? [] as v (v)}
-            <button type="button" class="btn btn--line" aria-pressed={st.aid_ier === v} onclick={() => setKey('aid_ier', v)}>{v ? pct(v, 0) : 'Sin ayuda'}</button>
+            <button type="button" class="btn btn--line" aria-pressed={st.aid_ier === v} onclick={() => setKey('aid_ier', v)}>{v ? pct(v, 0) : say('Sin ayuda', 'No grant')}</button>
           {/each}
         </div>
-        <small>Con ayuda, la Fase 1 recibe además el 40{THIN}% del equipo de ensayo.</small>
+        <small>{say(`Con ayuda, la Fase 1 recibe además el 40${THIN}% del equipo de ensayo.`, 'With a grant, Phase 1 also gets 40% of the test rig.')}</small>
       </fieldset>
 
-      <button type="button" class="btn btn--ink share" onclick={copyLink}>{copied ? 'Enlace copiado' : 'Copiar enlace a este escenario'}</button>
+      <button type="button" class="btn btn--ink share" onclick={copyLink}>{copied ? say('Enlace copiado', 'Link copied') : say('Copiar enlace a este escenario', 'Copy a link to this scenario')}</button>
     </form>
 
     <div class="res">
       <dl class="kpis">
-        <div><dt>VAN real al 8{THIN}%</dt><dd class:neg={r.npv < 0} class:pos={r.npv >= 0}><span class="num">{signed(kNpv.current, 1)}</span><small>{THIN}M€</small></dd></div>
-        <div><dt>TIR real del proyecto</dt><dd><span class="num">{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</span></dd></div>
-        <div><dt>Recuperación desde el arranque</dt><dd>{#if Number.isFinite(r.pb)}<span class="num">{num(kPb.current, 1)}</span><small>{THIN}años</small>{:else}<span class="nr">no recupera</span>{/if}</dd></div>
-        <div><dt>Precio mínimo para VAN = 0</dt><dd><span class="num">{num(kMin.current, 2)}</span><small>{THIN}€/kg</small></dd></div>
+        <div><dt>{say(`VAN real al 8${THIN}%`, 'Real NPV at 8%')}</dt><dd class:neg={r.npv < 0} class:pos={r.npv >= 0}><span class="num">{npv[0]}{npv[1]}</span><small>{npv[2]}</small></dd></div>
+        <div><dt>{say('TIR real del proyecto', 'Real IRR of the project')}</dt><dd><span class="num">{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</span></dd></div>
+        <div><dt>{say('Recuperación desde el arranque', 'Payback from start-up')}</dt><dd>{#if Number.isFinite(r.pb)}<span class="num">{num(kPb.current, 1)}</span><small>{say(`${THIN}años`, `${THIN}years`)}</small>{:else}<span class="nr">{years(NaN)}</span>{/if}</dd></div>
+        <div><dt>{say('Precio mínimo para VAN\u00a0=\u00a00', 'Lowest price for NPV\u00a0=\u00a00')}</dt><dd><span class="num">{say('', '€')}{num(kMin.current, 2)}</span><small>{say(`${THIN}€/kg`, '/kg')}</small></dd></div>
       </dl>
       <p class="verdict" aria-live="polite"><span class={`pill ${verdict.cls}`}>{verdict.t}</span><span>{verdict.s}</span></p>
 
       <figure class="fc" bind:clientWidth={cw}>
-        <svg viewBox={`0 0 ${cw} ${ch}`} role="img" aria-label={`Flujo de caja anual de 2027 a 2051 y acumulado. Exposición máxima ${num(r.minCash, 1)} M€ en ${YEARS[minI]}.${Number.isFinite(r.pb) ? ` Recupera la inversión ${num(r.pb, 1)} años después del arranque.` : ' No recupera la inversión.'}`}>
+        <svg viewBox={`0 0 ${cw} ${ch}`} role="img" aria-label={say(`Flujo de caja anual de 2027 a 2051 y acumulado. Exposición máxima ${num(r.minCash, 1)} M€ en ${YEARS[minI]}.${Number.isFinite(r.pb) ? ` Recupera la inversión ${num(r.pb, 1)} años después del arranque.` : ' No recupera la inversión.'}`,
+          `Yearly cash flow from 2027 to 2051 and cumulative. Largest exposure ${meur(r.minCash)} in ${YEARS[minI]}.${Number.isFinite(r.pb) ? ` It pays back ${num(r.pb, 1)} years after start-up.` : ' It never pays back.'}`)}>
           {#each yS.ticks(6) as tk (tk)}
             <line x1={M.l} x2={cw - M.r} y1={yS(tk)} y2={yS(tk)} class={tk === 0 ? 'zero' : 'gl'} />
             <text x={M.l - 6} y={yS(tk) + 4} class="ax" text-anchor="end">{num(tk)}</text>
@@ -254,32 +261,32 @@
           <polyline points={cum.map((v, i) => `${xb(i) + bw},${yS(v)}`).join(' ')} class="cum" />
           <!-- exposición máxima -->
           <circle cx={xb(minI) + bw} cy={yS(r.cum[minI])} r="4.5" class="mk-min" />
-          <text x={xb(minI) + bw + 8} y={yS(r.cum[minI]) + 4} class="ann">exposición máx. {num(r.minCash, 1)}{THIN}M€</text>
+          <text x={xb(minI) + bw + 8} y={yS(r.cum[minI]) + 4} class="ann">{say('exposición máx.', 'largest exposure')} {meur(r.minCash)}</text>
           {#if pbX !== null}
             <line x1={pbX} x2={pbX} y1={M.t} y2={ch - M.b} class="mk-pb" />
-            <text x={pbX - 6} y={M.t + 10} class="ann" text-anchor="end">recupera · {num(r.pb, 1)}{THIN}años</text>
+            <text x={pbX - 6} y={M.t + 10} class="ann" text-anchor="end">{say('recupera', 'pays back')} · {years(r.pb)}</text>
           {/if}
           {#each ticksX as y (y)}
             <text x={xb(y - 2027) + bw / 2} y={ch - 10} class="ax" text-anchor="middle">{y}</text>
           {/each}
-          <text x={M.l} y="12" class="ax">{cw < 520 ? 'M€ de 2026' : 'M€ de 2026 · barras: flujo anual · línea: acumulado'}</text>
+          <text x={M.l} y="12" class="ax">{cw < 520 ? say('M€ de 2026', '2026 €M') : say('M€ de 2026 · barras: flujo anual · línea: acumulado', '2026 €M · bars: yearly flow · line: cumulative')}</text>
         </svg>
-        <figcaption class="fc-leg"><span><i class="lg-pos"></i>flujo anual positivo</span><span><i class="lg-neg"></i>negativo</span><span><i class="lg-cum"></i>acumulado</span></figcaption>
+        <figcaption class="fc-leg"><span><i class="lg-pos"></i>{say('flujo anual positivo', 'positive yearly flow')}</span><span><i class="lg-neg"></i>{say('negativo', 'negative')}</span><span><i class="lg-cum"></i>{say('acumulado', 'cumulative')}</span></figcaption>
       </figure>
 
       <dl class="mini">
-        <div><dt>Inversión total en planta</dt><dd class="num">{num(r.capex, 1)}{THIN}M€</dd></div>
-        <div><dt>Ventas en un año tipo (2037)</dt><dd class="num">{num(r.sales37, 1)}{THIN}M€</dd></div>
-        <div><dt>EBITDA en un año tipo</dt><dd class="num">{num(r.ebitda37, 1)}{THIN}M€</dd></div>
+        <div><dt>{say('Inversión total en planta', 'Total plant investment')}</dt><dd class="num">{meur(r.capex)}</dd></div>
+        <div><dt>{say('Ventas en un año tipo (2037)', 'Sales in a typical year (2037)')}</dt><dd class="num">{meur(r.sales37)}</dd></div>
+        <div><dt>{say('EBITDA en un año tipo', 'EBITDA in a typical year')}</dt><dd class="num">{meur(r.ebitda37)}</dd></div>
       </dl>
-  <div class="tabs sim-tabs" role="tablist" aria-label="Análisis de sensibilidad">
+  <div class="tabs sim-tabs" role="tablist" aria-label={say('Análisis de sensibilidad', 'Sensitivity analysis')}>
         <button type="button" role="tab" id="tab-tor" aria-controls="pan-tor" aria-selected={tab === 'tornado'} tabindex={tab === 'tornado' ? 0 : -1} onclick={() => (tab = 'tornado')}>Tornado</button>
         <button type="button" role="tab" id="tab-mc" aria-controls="pan-mc" aria-selected={tab === 'mc'} tabindex={tab === 'mc' ? 0 : -1} onclick={() => (tab = 'mc')}>Monte Carlo</button>
       </div>
       <div class="sens">
         <section class="tor" id="pan-tor" role="tabpanel" aria-labelledby="tab-tor" class:on={tab === 'tornado'}>
-          <h3>Qué mueve el VAN alrededor de este punto</h3>
-          <p class="sub">Diez parámetros entre sus valores bajo y alto (memoria final, capítulo 23). La línea es el VAN actual: {signed(r.npv, 1)}{THIN}M€.</p>
+          <h3>{say('Qué mueve el VAN alrededor de este punto', 'What moves the NPV around this point')}</h3>
+          <p class="sub">{say('Diez parámetros entre sus valores bajo y alto (memoria final, capítulo 23). La línea es el VAN actual:', 'Ten parameters between their low and high values (final report, chapter 23). The line is the current NPV:')} {meur(r.npv, 1, true)}.</p>
           <div class="tor-w" bind:clientWidth={tw}>
             {#if tX.lw === 0}
               <ol class="tor-m" role="list">
@@ -296,7 +303,7 @@
                 {/each}
               </ol>
             {:else}
-              <svg viewBox={`0 0 ${tw} ${trows.length * 30 + 30}`} role="img" aria-label="Diagrama de tornado del VAN">
+              <svg viewBox={`0 0 ${tw} ${trows.length * 30 + 30}`} role="img" aria-label={say('Diagrama de tornado del VAN', 'Tornado chart of the NPV')}>
                 {#each tX.s.ticks(6) as tk (tk)}
                   <line x1={tX.s(tk)} x2={tX.s(tk)} y1="0" y2={trows.length * 30 + 4} class="gl" />
                   <text x={tX.s(tk)} y={trows.length * 30 + 20} class="ax" text-anchor="middle">{num(tk)}</text>
@@ -315,24 +322,26 @@
         </section>
 
         <section class="mc" id="pan-mc" role="tabpanel" aria-labelledby="tab-mc" class:on={tab === 'mc'}>
-          <h3>¿Con qué probabilidad el VAN es positivo?</h3>
-          <p class="sub">4.000 escenarios con las distribuciones triangulares de la memoria (precio, pirólisis, molienda, inversión, hueso, electricidad, ayuda y retraso).</p>
+          <h3>{say('¿Con qué probabilidad el VAN es positivo?', 'How likely is a positive NPV?')}</h3>
+          <p class="sub">{num(mc.n)} {say('escenarios con las distribuciones triangulares de la memoria (precio, pirólisis, molienda, inversión, hueso, electricidad, ayuda y retraso).', 'scenarios with the triangular distributions of the report (price, pyrolysis, milling, investment, pits, electricity, grant and delay).')}</p>
           <div class="mc-ctrl">
-            <div class="seg" role="group" aria-label="Distribución">
-              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hoy'} onclick={() => setMc('hoy')}>Hoy</button>
-              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hitos'} onclick={() => setMc('hitos')}>Si se cumplen los hitos</button>
+            <div class="seg" role="group" aria-label={say('Distribución', 'Distribution')}>
+              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hoy'} onclick={() => setMc('hoy')}>{say('Hoy', 'Today')}</button>
+              <button type="button" class="btn btn--line" aria-pressed={mcMode === 'hitos'} onclick={() => setMc('hitos')}>{say('Si se cumplen los hitos', 'If the milestones are met')}</button>
             </div>
-            <button type="button" class="btn btn--ink" onclick={launch} disabled={mcRun}>{mcRun ? 'Simulando…' : `Lanzar ${num(mc.n)} simulaciones`}</button>
+            <button type="button" class="btn btn--ink" onclick={launch} disabled={mcRun}>{mcRun ? say('Simulando…', 'Simulating…') : say(`Lanzar ${num(mc.n)} simulaciones`, `Run ${num(mc.n)} simulations`)}</button>
           </div>
           <div class="mc-out" bind:clientWidth={hw}>
             <p class="mc-p" aria-live="polite">
               {#if mcVals.length}
-                <b class="num">{pct(pPos, 1)}</b> de VAN positivo · <span class="num">{num(mcVals.length)}</span> de {num(mc.n)} · la memoria da {pct(memo, mcMode === 'hoy' ? 2 : 3)}
+                <b class="num">{pct(pPos, 1)}</b> {say('de VAN positivo', 'with a positive NPV')} · <span class="num">{num(mcVals.length)}</span> {say('de', 'of')} {num(mc.n)} · {say('la memoria da', 'the report gives')} {pct(memo, mcMode === 'hoy' ? 2 : 3)}
               {:else}
-                <span class="sub">Pulsa el botón: el histograma se llena en vivo. La memoria da {pct(memo, mcMode === 'hoy' ? 2 : 3)}.</span>
+                <span class="sub">{say('Pulsa el botón: el histograma se llena en vivo. La memoria da', 'Press the button: the histogram fills up live. The report gives')} {pct(memo, mcMode === 'hoy' ? 2 : 3)}.</span>
               {/if}
             </p>
-            <svg viewBox={`0 0 ${hw} 190`} role="img" aria-label={mcVals.length ? `Histograma del VAN en ${num(mcVals.length)} escenarios: ${pct(pPos, 1)} con VAN positivo.` : 'Histograma vacío'}>
+            <svg viewBox={`0 0 ${hw} 190`} role="img" aria-label={mcVals.length
+              ? say(`Histograma del VAN en ${num(mcVals.length)} escenarios: ${pct(pPos, 1)} con VAN positivo.`, `Histogram of the NPV in ${num(mcVals.length)} scenarios: ${pct(pPos, 1)} with a positive NPV.`)
+              : say('Histograma vacío', 'Empty histogram')}>
               {#each bins as c, i (i)}
                 {@const x0 = hx(LO + i * BIN)}
                 <rect x={x0 + 0.5} width={Math.max(1, hx(LO + (i + 1) * BIN) - x0 - 1)} y={160 - (c / hMax) * 140} height={(c / hMax) * 140} class={LO + i * BIN < 0 ? 'b-neg' : 'b-pos'} />
@@ -342,7 +351,7 @@
               {#each [-25, 0, 25, 50] as tk (tk)}
                 <text x={hx(tk)} y="178" class="ax" text-anchor="middle">{num(tk)}</text>
               {/each}
-              <text x={hw - 10} y="178" class="ax" text-anchor="end">VAN, M€</text>
+              <text x={hw - 10} y="178" class="ax" text-anchor="end">{say('VAN, M€', 'NPV, €M')}</text>
             </svg>
           </div>
         </section>

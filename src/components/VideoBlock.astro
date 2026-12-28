@@ -4,29 +4,33 @@ import { getImage } from 'astro:assets';
 import VideoPlayer from './VideoPlayer.svelte';
 import posterImg from '../assets/poster.jpg';
 import { VIDEO, PUBLIC_YOUTUBE_ID } from '../config';
+import { site } from '../i18n';
+const { lang, t } = site(Astro.currentLocale);
 // Póster optimizado: WebP de 768 px para el móvil y de 1.280 px para el resto (el JPEG original pesa 120 kB).
 const pSm = await getImage({ src: posterImg, width: 768, format: 'webp' });
 const pLg = await getImage({ src: posterImg, width: 1280, format: 'webp' });
 interface Props { eager?: boolean }
 const { eager = false } = Astro.props;
-const label = 'Vídeo de dos minutos con locución y subtítulos: el hueso de aceituna como precursor, el ánodo de las baterías de sodio y su mercado, el proceso, la planta de tres hornos en Mancha Real, la inversión, la rentabilidad y los dos hitos de decisión.';
+const label = t('Vídeo de dos minutos con locución y subtítulos: el hueso de aceituna como precursor, el ánodo de las baterías de sodio y su mercado, el proceso, la planta de tres hornos en Mancha Real, la inversión, la rentabilidad y los dos hitos de decisión.',
+  'Two-minute video, narrated in Spanish with English subtitles: olive pits as a precursor, the anode of sodium batteries and its market, the process, the three-kiln plant in Mancha Real, the investment, the return and the two decision milestones.');
+const island = { sd: VIDEO.sd, hd: VIDEO.hd, poster: pLg.src, posterSm: pSm.src, label, duration: VIDEO.seconds, lang, subtitles: t('', VIDEO.subtitlesEn) };
 ---
 {PUBLIC_YOUTUBE_ID ? (
   <div class="yt" data-id={PUBLIC_YOUTUBE_ID}>
     <img src={pLg.src} alt="" width="1280" height="720" loading="lazy" />
-    <button type="button" class="btn btn--ion yt-play">Reproducir en YouTube · {VIDEO.duration}</button>
+    <button type="button" class="btn btn--ion yt-play">{t('Reproducir en YouTube', 'Play on YouTube')} · {VIDEO.duration}</button>
   </div>
 ) : eager ? (
-  <VideoPlayer client:load sd={VIDEO.sd} hd={VIDEO.hd} poster={pLg.src} posterSm={pSm.src} eager label={label} duration={VIDEO.seconds} />
+  <VideoPlayer client:load {...island} eager />
 ) : (
-  <VideoPlayer client:visible sd={VIDEO.sd} hd={VIDEO.hd} poster={pLg.src} posterSm={pSm.src} label={label} duration={VIDEO.seconds} />
+  <VideoPlayer client:visible {...island} />
 )}
 <script>
   document.querySelectorAll<HTMLElement>('.yt').forEach(el => {
     el.querySelector('button')?.addEventListener('click', () => {
       const f = document.createElement('iframe');
       f.src = `https://www.youtube-nocookie.com/embed/${el.dataset.id}?autoplay=1`;
-      f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = 'Vídeo de OLEACARB';
+      f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = document.documentElement.lang === 'en' ? 'OLEACARB video' : 'Vídeo de OLEACARB';
       el.replaceChildren(f);
     });
   });

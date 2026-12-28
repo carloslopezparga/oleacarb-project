@@ -3,22 +3,23 @@ import SectionHead from '../components/SectionHead.astro';
 import Cajetin from '../components/Cajetin.astro';
 import PlantSheet from '../components/PlantSheet.svelte';
 import { plant } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
+const { lang, t, d, num, pct, THIN } = site(Astro.currentLocale);
 
 const CATS = ['Proceso', 'Almacenes', 'Servicios', 'Seguridad', 'Personas'] as const;
 const CATK: Record<string, string> = { Proceso: 'proc', Almacenes: 'alm', Servicios: 'serv', Seguridad: 'seg', Personas: 'pers' };
 // Alturas: las de plant.json; si faltan, 3 m en exteriores (BRIEF §5.6). Zonas planas sin volumen: aparcamiento, balsa, báscula y reserva.
 const FLAT = new Set(['PK', 'BP', 'BS', 'RS']);
 const zones = plant.zones.map(z => ({
-  id: z.id, name: z.name, cat: z.cat, text: z.text,
-  area: z.area_m2 ? `${num(z.area_m2)}${THIN}m² construidos` : null,
+  id: z.id, name: d(z.name), cat: d(z.cat), text: d(z.text),
+  area: z.area_m2 ? `${num(z.area_m2)}${THIN}${t('m² construidos', 'm² of floor area')}` : null,
   dims: `${num(z.w)} × ${num(z.h)}${THIN}m`,
-  height: z.height_m ? `${num(z.height_m)}${THIN}m (supuesta)` : FLAT.has(z.id) ? 'a nivel de suelo' : `3${THIN}m (supuesta, exterior)`,
-  equipment: z.equipment as [string, string][]
+  height: z.height_m ? `${num(z.height_m)}${THIN}m ${t('(supuesta)', '(assumed)')}` : FLAT.has(z.id) ? t('a nivel de suelo', 'at ground level') : `3${THIN}m ${t('(supuesta, exterior)', '(assumed, outdoors)')}`,
+  equipment: (z.equipment as [string, string][]).map(([tag, desc]) => [tag, d(desc)] as [string, string])
 }));
 // Superficies: parcela, construido y ocupación (plant.json → superficie). Ocupación = 9.886 / 40.000 = 24,7 %.
 const sup = plant.superficie;
-const occ = sup.foot / sup.parcel * 100;
+const occ = sup.foot / sup.parcel;
 const VB = { x: -16, y: -34, w: 232, h: 252 };
 const silos = [[7.5, 7.5], [22.5, 7.5], [7.5, 22.5], [22.5, 22.5]];
 const routePts = plant.route.map(r => `${r.x},${r.y}`).join(' ');
@@ -26,40 +27,41 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
 ---
 <section id="planta" class="sec sheet on-paper planta" aria-labelledby="planta-h">
   <div class="wrap">
-    <SectionHead n="06" name="Planta" id="planta"
-      title="Cuatro hectáreas junto a la extractora de&nbsp;El&nbsp;Tejar"
-      lede="El plano a escala sobre la parcela de 200 × 200&#8239;m. El material avanza de oeste a este: entra hueso por la cinta y los camiones, y sale <em>hard carbon</em> por el muelle sur. Toca un edificio para ver qué hace y qué equipos tiene." />
+    <SectionHead n="06" name={t('Planta', 'Plant')} id="planta"
+      title={t('Cuatro hectáreas junto a la extractora de&nbsp;El&nbsp;Tejar', 'Four hectares next to the El&nbsp;Tejar pomace plant')}
+      lede={t('El plano a escala sobre la parcela de 200 × 200&#8239;m. El material avanza de oeste a este: entra hueso por la cinta y los camiones, y sale <em>hard carbon</em> por el muelle sur. Toca un edificio para ver qué hace y qué equipos tiene.',
+        'The plan, to scale, on the 200 × 200&#8239;m plot. Material moves from west to east: pits come in by conveyor and truck, and hard carbon leaves from the south dock. Tap a building to see what it does and what equipment it holds.')} />
 
     <div class="pl-tools">
-      <div class="chips" role="group" aria-label="Resaltar por categoría">
-        {CATS.map(c => <button type="button" class="chip" data-cat={CATK[c]} aria-pressed="false"><i class={`cat-${CATK[c]}`}></i>{c}</button>)}
+      <div class="chips" role="group" aria-label={t('Resaltar por categoría', 'Highlight by category')}>
+        {CATS.map(c => <button type="button" class="chip" data-cat={CATK[c]} aria-pressed="false"><i class={`cat-${CATK[c]}`}></i>{d(c)}</button>)}
       </div>
       <div class="pl-actions">
-        <button type="button" class="btn btn--line pl-route" aria-pressed="true">Ruta del material</button>
-        <button type="button" class="btn btn--ink pl-3d" hidden>Ver en 3D</button>
+        <button type="button" class="btn btn--line pl-route" aria-pressed="true">{t('Ruta del material', 'Material route')}</button>
+        <button type="button" class="btn btn--ink pl-3d" hidden>{t('Ver en 3D', 'See it in 3D')}</button>
       </div>
     </div>
 
     <div class="pl-grid">
       <figure class="pl-fig field">
-        <div class="pl-map" tabindex="0" aria-label="Plano de implantación. Con el foco aquí, + y − acercan y alejan, y las flechas mueven el plano.">
-          <svg class="plan" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} data-vb={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} role="group" aria-label="Plano de implantación G-01 de la planta, parcela de 200 por 200 metros">
+        <div class="pl-map" tabindex="0" aria-label={t('Plano de implantación. Con el foco aquí, + y − acercan y alejan, y las flechas mueven el plano.', 'Site plan. With the focus here, + and − zoom in and out, and the arrow keys move the plan.')}>
+          <svg class="plan" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} data-vb={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} role="group" aria-label={t('Plano de implantación G-01 de la planta, parcela de 200 por 200 metros', 'Site plan G-01 of the plant, a plot of 200 by 200 metres')}>
             <defs>
               <pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10,0 L0,0 0,10" fill="none" class="g10" /></pattern>
             </defs>
             <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} fill="url(#g10)" />
             <!-- El Tejar al norte -->
             <rect x={plant.neighbour.x} y={plant.neighbour.y} width={plant.neighbour.w} height={plant.neighbour.h} class="tejar" />
-            <text x="100" y={plant.neighbour.y + 10.2} class="lbl lbl-n" text-anchor="middle">Extractora de El Tejar (existente)</text>
+            <text x="100" y={plant.neighbour.y + 10.2} class="lbl lbl-n" text-anchor="middle">{t('Extractora de El Tejar (existente)', 'El Tejar pomace plant (existing)')}</text>
             <!-- parcela, verde y viales -->
             <rect x="0" y="0" width={plant.parcel.w} height={plant.parcel.h} class="parcel" />
             <rect x={plant.green[0]} y={plant.green[1]} width={plant.green[2]} height={plant.green[3]} class="green" />
             {plant.roads.map(([x, y, w, h]) => <rect x={x} y={y} width={w} height={h} class="road" />)}
             <line x1={plant.conveyor.desde[0]} y1={plant.conveyor.desde[1]} x2={plant.conveyor.hasta[0]} y2={plant.conveyor.hasta[1]} class="conv" />
-            <text x={plant.conveyor.hasta[0] - 2.5} y="9" class="lbl lbl-s cinta" text-anchor="end">cinta desde El Tejar</text>
+            <text x={plant.conveyor.hasta[0] - 2.5} y="9" class="lbl lbl-s cinta" text-anchor="end">{t('cinta desde El Tejar', 'conveyor from El Tejar')}</text>
             <!-- zonas -->
             {plant.zones.map(z => (
-              <g class={`zone cat-${CATK[z.cat]} t-${z.type}`} data-id={z.id} data-cat={CATK[z.cat]} tabindex="0" role="button" aria-label={`${z.id}: ${z.name}`}>
+              <g class={`zone cat-${CATK[z.cat]} t-${z.type}`} data-id={z.id} data-cat={CATK[z.cat]} tabindex="0" role="button" aria-label={`${z.id}: ${d(z.name)}`}>
                 {z.type === 'silo' ? <>
                   <rect x={z.x} y={z.y} width={z.w} height={z.h} class="zhit" />
                   {silos.map(([a, b]) => <circle cx={z.x + a} cy={z.y + b} r="5.25" class="zshape" />)}
@@ -89,12 +91,12 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
               <rect width="25" height="2" class="s1" /><rect x="25" width="25" height="2" class="s2" />
               <text y="-1.5" class="lbl lbl-c">0</text><text x="50" y="-1.5" text-anchor="middle" class="lbl lbl-c">50 m</text>
             </g>
-            <text x="122" y="152.2" text-anchor="middle" class="lbl lbl-s acc">{plant.acceso}</text>
+            <text x="122" y="152.2" text-anchor="middle" class="lbl lbl-s acc">{d(plant.acceso)}</text>
           </svg>
           <div class="pl-zoom">
-            <button type="button" class="ibtn" data-z="in" aria-label="Acercar">+</button>
-            <button type="button" class="ibtn" data-z="out" aria-label="Alejar">−</button>
-            <button type="button" class="ibtn" data-z="fit" aria-label="Encuadrar toda la parcela">
+            <button type="button" class="ibtn" data-z="in" aria-label={t('Acercar', 'Zoom in')}>+</button>
+            <button type="button" class="ibtn" data-z="out" aria-label={t('Alejar', 'Zoom out')}>−</button>
+            <button type="button" class="ibtn" data-z="fit" aria-label={t('Encuadrar toda la parcela', 'Fit the whole plot')}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             </button>
           </div>
@@ -102,28 +104,29 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
         </div>
   <div class="p3d" hidden>
           <div class="p3d-bar">
-            <span class="mono p3d-k">Maqueta 3D · alturas supuestas</span>
+            <span class="mono p3d-k">{t('Maqueta 3D · alturas supuestas', '3D model · assumed heights')}</span>
             <div class="p3d-btns">
-              <button type="button" class="btn btn--ion p3d-tour">Recorrido</button>
-              <button type="button" class="btn btn--line p3d-close">Cerrar 3D</button>
+              <button type="button" class="btn btn--ion p3d-tour">{t('Recorrido', 'Tour')}</button>
+              <button type="button" class="btn btn--line p3d-close">{t('Cerrar 3D', 'Close 3D')}</button>
             </div>
           </div>
           <div class="p3d-canvas"></div>
           <div class="p3d-card" aria-live="polite" hidden></div>
         </div>
         <figcaption class="pl-cap">
-          <p class="src">Parcela de {num(sup.parcel)}{THIN}m² · {num(sup.built)}{THIN}m² construidos · {num(sup.foot)}{THIN}m² de ocupación ({num(occ, 1)}{THIN}%). Alturas supuestas a falta del proyecto de estructuras. Línea azul: ruta del material, del 1 al 7; línea ocre: cinta de hueso desde El Tejar.</p>
-          <p class="src pl-help"><span class="h-fine">Rueda (tras hacer clic en el plano), botones o + y − para acercar · arrastra para moverte.</span><span class="h-touch">Pellizca con dos dedos para acercar y moverte, o usa los botones.</span></p>
+          <p class="src">{t(`Parcela de ${num(sup.parcel)}${THIN}m² · ${num(sup.built)}${THIN}m² construidos · ${num(sup.foot)}${THIN}m² de ocupación (${pct(occ)}). Alturas supuestas a falta del proyecto de estructuras. Línea azul: ruta del material, del 1 al 7; línea ocre: cinta de hueso desde El Tejar.`,
+            `Plot of ${num(sup.parcel)}${THIN}m² · ${num(sup.built)}${THIN}m² of floor area · ${num(sup.foot)}${THIN}m² of footprint (${pct(occ)}). Heights are assumed until there is a structural design. Blue line: material route, from 1 to 7; ochre line: conveyor of pits from El Tejar.`)}</p>
+          <p class="src pl-help"><span class="h-fine">{t('Rueda (tras hacer clic en el plano), botones o + y − para acercar · arrastra para moverte.', 'Wheel (after clicking on the plan), buttons or + and − to zoom · drag to move.')}</span><span class="h-touch">{t('Pellizca con dos dedos para acercar y moverte, o usa los botones.', 'Pinch with two fingers to zoom and move, or use the buttons.')}</span></p>
         </figcaption>
       </figure>
       <div class="pl-side">
-        <PlantSheet client:idle zones={zones} initial="N4" />
+        <PlantSheet client:idle zones={zones} initial="N4" lang={lang} />
         <ol class="pl-route-list" role="list">
-          {plant.route.map((r, i) => <li><span class="mono">{i + 1}</span><span>{r.label}</span><span class="mono z">{r.zone}</span></li>)}
+          {plant.route.map((r, i) => <li><span class="mono">{i + 1}</span><span>{d(r.label)}</span><span class="mono z">{r.zone}</span></li>)}
         </ol>
       </div>
     </div>
-    <Cajetin code="G-01" title="Implantación" scale="1:1.000" />
+    <Cajetin code="G-01" title={t('Implantación', 'Site plan')} scale={`1:${num(1000)}`} />
   </div>
 </section>
 

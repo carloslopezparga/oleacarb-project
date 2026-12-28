@@ -3,30 +3,36 @@ import SectionHead from '../components/SectionHead.astro';
 import Cajetin from '../components/Cajetin.astro';
 import Simulator from '../components/Simulator.svelte';
 import { economics, key } from '../lib/data';
-import { num, signed, pct, THIN } from '../lib/format';
+import { site } from '../i18n';
 import type { SimState } from '../lib/sim';
 import type { MCConfig } from '../lib/montecarlo';
 
+const { lang, t, d, num, pct, meur, THIN } = site(Astro.currentLocale);
 const E = economics;
-const presets = E.presets_simulador as { name: string; v: SimState }[];
-const iRE = presets.findIndex(p => (p as { id?: string }).id === 'RE');
+const presets = (E.presets_simulador as { id: string; name: string; v: SimState }[]).map(p => ({ ...p, name: d(p.name) }));
+const iRE = presets.findIndex(p => p.id === 'RE');
+const sliders = E.sliders.map(s => ({ ...s, label: d(s.label), ...('nota' in s && s.nota ? { nota: d(s.nota) } : {}) }));
 // Solo lo necesario para el cliente: las distribuciones y la probabilidad de la memoria.
 const mc = { n: E.montecarlo.n, hoy: E.montecarlo.hoy, hitos: E.montecarlo.hitos, comunes: E.montecarlo.comunes as unknown as MCConfig['comunes'],
   resultados: { hoy: { p_pos: E.montecarlo.resultados.hoy.p_pos }, hitos: { p_pos: E.montecarlo.resultados.hitos.p_pos } } };
-const tornado = E.tornado.rows.map(r => ({ label: r.label, key: r.key, lo: r.lo, hi: r.hi, fmt: r.fmt }));
+const tornado = E.tornado.rows.map(r => ({ label: d(r.label), key: r.key, lo: r.lo, hi: r.hi, fmt: r.fmt }));
 // Entradilla: escenarios RE, SU y RA de la memoria final (tabla R.2)
 const sc = key.escenarios;
-const lede = `Es el mismo modelo de la memoria, en euros constantes de 2026, con una tasa real del 8${THIN}% y flujos de 2027 a 2051. `
-  + `Con la pirólisis del 32${THIN}%, la molienda del 75${THIN}% y tres hornos, a 8${THIN}€/kg la planta da un VAN de ${signed(sc.RE.npv, 1)}${THIN}M€ y una TIR del ${pct(sc.RE.irr, 1)}. `
-  + `Al suelo contractual de 7${THIN}€/kg sigue creando valor (${signed(sc.SU.npv, 1)}${THIN}M€), y el precio mínimo es ${num(sc.RE.breakeven, 2)}${THIN}€/kg.`;
+const lede = t(`Es el mismo modelo de la memoria, en euros constantes de 2026, con una tasa real del 8${THIN}% y flujos de 2027 a 2051. `
+  + `Con la pirólisis del 32${THIN}%, la molienda del 75${THIN}% y tres hornos, a 8${THIN}€/kg la planta da un VAN de ${meur(sc.RE.npv, 1, true)} y una TIR del ${pct(sc.RE.irr, 1)}. `
+  + `Al suelo contractual de 7${THIN}€/kg sigue creando valor (${meur(sc.SU.npv, 1, true)}), y el precio mínimo es ${num(sc.RE.breakeven, 2)}${THIN}€/kg.`,
+  `It is the same model as in the report, in constant 2026 euros, with a real rate of 8% and cash flows from 2027 to 2051. `
+  + `With 32% pyrolysis, 75% milling and three kilns, at €8/kg the plant gives an NPV of ${meur(sc.RE.npv, 1, true)} and an IRR of ${pct(sc.RE.irr, 1)}. `
+  + `At the contract floor of €7/kg it still creates value (${meur(sc.SU.npv, 1, true)}), and the lowest price that works is €${num(sc.RE.breakeven, 2)}/kg.`);
 ---
 <section id="simulador" class="sec sheet on-paper simu" aria-labelledby="simulador-h">
   <div class="wrap">
-    <SectionHead n="09" name="Simulador" id="simulador" title="¿Cuándo crea valor la planta?"
+    <SectionHead n="09" name={t('Simulador', 'Simulator')} id="simulador" title={t('¿Cuándo crea valor la planta?', 'When does the plant create value?')}
       lede={lede} />
-    <Simulator client:visible presets={presets} sliders={E.sliders} tornado={tornado} mc={mc} initial={presets[iRE].v} />
-    <p class="src simu-foot">Modelo de la ingeniería básica (memoria final, capítulo 22 y anexo G). La planta se dimensiona para una pirólisis del 32{THIN}% y una molienda del 75{THIN}% con la capacidad elegida; si con otra pirólisis no cabe el carbonizado en los hornos, se compra menos hueso. Sin financiación: el préstamo no cambia el VAN del proyecto. Las ayudas se tratan como fondos propios no reembolsables.</p>
-    <Cajetin code="E-01" title="Modelo económico" scale="M€ de 2026" />
+    <Simulator client:visible lang={lang} presets={presets} sliders={sliders} tornado={tornado} mc={mc} initial={presets[iRE].v} />
+    <p class="src simu-foot">{t(`Modelo de la ingeniería básica (memoria final, capítulo 22 y anexo G). La planta se dimensiona para una pirólisis del 32${THIN}% y una molienda del 75${THIN}% con la capacidad elegida; si con otra pirólisis no cabe el carbonizado en los hornos, se compra menos hueso. Sin financiación: el préstamo no cambia el VAN del proyecto. Las ayudas se tratan como fondos propios no reembolsables.`,
+      'Model of the basic engineering (final report, chapter 22 and annex G). The plant is sized for 32% pyrolysis and 75% milling at the chosen capacity; if a different pyrolysis yields more char than the kilns can take, fewer pits are bought. Without financing: the loan does not change the NPV of the project. Grants count as non-repayable equity.')}</p>
+    <Cajetin code="E-01" title={t('Modelo económico', 'Economic model')} scale={t('M€ de 2026', '2026 €M')} />
   </div>
 </section>
 

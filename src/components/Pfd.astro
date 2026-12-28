@@ -2,20 +2,22 @@
 /* Diagrama de flujo del proceso, vivo. Mismo componente para el escritorio y para el móvil (vertical). */
 import { type Layout, STREAM_KIND, streams, flowStyle, toD, badgeAt } from '../lib/pfd';
 import { process, balances } from '../lib/data';
-import { num, THIN } from '../lib/format';
+import { site } from '../i18n';
 interface Props { L: Layout; variant: 'desk' | 'mob' }
+const { t, d: name, num, THIN } = site(Astro.currentLocale);
 const { L, variant } = Astro.props;
 const mob = variant === 'mob';
 const ST = process.stages;
 const heatGWh = balances.energy.links[0][2] as number;      // 66,0 GWh de calor útil en aceite térmico
 const orcGWh = balances.energy.electricidad.orc_MWh / 1000; // 7,96 GWh eléctricos
 const fs = mob ? 13.5 : 15;
-const stageName = (i: number) => (ST[i].short === 'Lavado' ? 'Lavado ácido' : ST[i].short);
+const stageName = (i: number) => name(ST[i].short === 'Lavado' ? 'Lavado ácido' : ST[i].short);
 const label = (s: typeof process.streams[number]) =>
-  `Corriente ${s.id}: ${s.name}. ${num(s.ta)} toneladas al año, ${num(s.th, 2)} t/h, ${s.T} °C, de ${s.frm} a ${s.to}.`;
+  t(`Corriente ${s.id}: ${s.name}. ${num(s.ta)} toneladas al año, ${num(s.th, 2)} t/h, ${s.T} °C, de ${s.frm} a ${s.to}.`,
+    `Stream ${s.id}: ${name(s.name)}. ${num(s.ta)} tonnes a year, ${num(s.th, 2)} t/h, ${s.T} °C, from ${name(s.frm)} to ${name(s.to)}.`);
 ---
 <svg class={`pfd pfd-${variant}`} viewBox={`0 0 ${L.w} ${L.h}`} role="group"
-  aria-label={mob ? 'Diagrama de flujo del proceso, versión vertical' : 'Diagrama de flujo del proceso'}>
+  aria-label={mob ? t('Diagrama de flujo del proceso, versión vertical', 'Process flow diagram, vertical version') : t('Diagrama de flujo del proceso', 'Process flow diagram')}>
   <defs>
     <marker id={`ah-${variant}`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ah" /></marker>
     <marker id={`ahq-${variant}`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="ahq" /></marker>
@@ -50,7 +52,7 @@ const label = (s: typeof process.streams[number]) =>
       <circle cx={s.x + 18} cy={s.y + 20} r="10.5" class="snum" />
       <text x={s.x + 18} y={s.y + 24.5} class="snum-t">{s.i + 1}</text>
       <text x={s.x + 34} y={s.y + 25} class="sname" font-size={fs + 1}>{stageName(s.i)}</text>
-      <text x={s.x + 12} y={s.y + s.h - 13} class="ssub" font-size={mob ? 12 : 12.5}>{s.sub}</text>
+      <text x={s.x + 12} y={s.y + s.h - 13} class="ssub" font-size={mob ? 12 : 12.5}>{name(s.sub)}</text>
     </g>
   ))}
 
@@ -58,35 +60,35 @@ const label = (s: typeof process.streams[number]) =>
   <g class="prod">
     <rect x={L.hc.x} y={L.hc.y} width={L.hc.w} height={L.hc.h} class="hcbox" />
     <text x={L.hc.x + L.hc.w / 2} y={L.hc.y + (mob ? 22 : 25)} class="hc-t" font-size={fs + 2}>Hard carbon</text>
-    <text x={L.hc.x + L.hc.w / 2} y={L.hc.y + (mob ? 40 : 44)} class="hc-s" font-size={fs - 2}>{num(streams['13'].ta)}{THIN}t/año</text>
+    <text x={L.hc.x + L.hc.w / 2} y={L.hc.y + (mob ? 40 : 44)} class="hc-s" font-size={fs - 2}>{num(streams['13'].ta)}{THIN}{t('t/año', 't/year')}</text>
     {!mob && <>
       <rect x={L.ca.x} y={L.ca.y} width={L.ca.w} height={L.ca.h} class="cabox" />
-      <text x={L.ca.x + L.ca.w / 2} y={L.ca.y + 23} class="ca-t" font-size={fs}>Carbón activo</text>
-      <text x={L.ca.x + L.ca.w / 2} y={L.ca.y + 41} class="ca-s" font-size={fs - 2}>{num(streams['15'].ta)}{THIN}t/año</text>
+      <text x={L.ca.x + L.ca.w / 2} y={L.ca.y + 23} class="ca-t" font-size={fs}>{t('Carbón activo', 'Activated carbon')}</text>
+      <text x={L.ca.x + L.ca.w / 2} y={L.ca.y + 41} class="ca-s" font-size={fs - 2}>{num(streams['15'].ta)}{THIN}{t('t/año', 't/year')}</text>
     </>}
   </g>
   <g class="act">
     <rect x={L.act.x} y={L.act.y} width={L.act.w} height={L.act.h} />
-    <text x={L.act.x + L.act.w / 2} y={L.act.y + (mob ? 24 : 24)} font-size={fs - 1} class="act-t">Activación</text>
-    {!mob && <text x={L.act.x + L.act.w / 2} y={L.act.y + 42} font-size={12} class="act-s">vapor · 850–900{THIN}°C</text>}
+    <text x={L.act.x + L.act.w / 2} y={L.act.y + (mob ? 24 : 24)} font-size={fs - 1} class="act-t">{t('Activación', 'Activation')}</text>
+    {!mob && <text x={L.act.x + L.act.w / 2} y={L.act.y + 42} font-size={12} class="act-s">{t('vapor', 'steam')} · 850–900{THIN}°C</text>}
   </g>
   <g class="energy">
     <rect x={L.energy.x} y={L.energy.y} width={L.energy.w} height={L.energy.h} />
     {mob ? <>
-      <text x={L.energy.x + 14} y={L.energy.y + 23} font-size={14} class="en-t">Oxidador térmico, caldera y ORC</text>
-      <text x={L.energy.x + 14} y={L.energy.y + 43} font-size={12.5} class="en-s">el calor vuelve a secado, pirólisis y activación</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 23} font-size={14} class="en-t">{t('Oxidador térmico, caldera y ORC', 'Thermal oxidiser, boiler and ORC')}</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 43} font-size={12.5} class="en-s">{t('el calor vuelve a secado, pirólisis y activación', 'heat returns to drying, pyrolysis and activation')}</text>
     </> : <>
-      <text x={L.energy.x + 14} y={L.energy.y + 25} font-size={15} class="en-t">Oxidador térmico,</text>
-      <text x={L.energy.x + 14} y={L.energy.y + 44} font-size={15} class="en-t">caldera y ORC</text>
-      <text x={L.energy.x + 14} y={L.energy.y + 68} font-size={13} class="en-s">{num(heatGWh)}{THIN}GWh/año de calor</text>
-      <text x={L.energy.x + 14} y={L.energy.y + 86} font-size={13} class="en-s">{num(orcGWh, 2)}{THIN}GWh/año eléctricos</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 25} font-size={15} class="en-t">{t('Oxidador térmico,', 'Thermal oxidiser,')}</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 44} font-size={15} class="en-t">{t('caldera y ORC', 'boiler and ORC')}</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 68} font-size={13} class="en-s">{num(heatGWh)}{THIN}{t('GWh/año de calor', 'GWh/year of heat')}</text>
+      <text x={L.energy.x + 14} y={L.energy.y + 86} font-size={13} class="en-s">{num(orcGWh, 2)}{THIN}{t('GWh/año eléctricos', 'GWh/year of power')}</text>
     </>}
   </g>
   {!mob && <>
-    <text x={L.loopLabel.x} y={L.loopLabel.y} class="loop-t" font-size="13">↺ el calor vuelve a secado,</text>
-    <text x={L.loopLabel.x + 12} y={L.loopLabel.y + 27} class="loop-t" font-size="13">pirólisis y activación</text>
+    <text x={L.loopLabel.x} y={L.loopLabel.y} class="loop-t" font-size="13">↺ {t('el calor vuelve a secado,', 'heat returns to drying,')}</text>
+    <text x={L.loopLabel.x + 12} y={L.loopLabel.y + 27} class="loop-t" font-size="13">{t('pirólisis y activación', 'pyrolysis, activation')}</text>
   </>}
-  {L.terms.map(t => <text x={t.x} y={t.y} text-anchor={t.anchor} class="term" font-size={mob ? 13 : 13.5}>{t.text}</text>)}
+  {L.terms.map(m => <text x={m.x} y={m.y} text-anchor={m.anchor} class="term" font-size={mob ? 13 : 13.5}>{name(m.text)}</text>)}
 </svg>
 
 <style>

@@ -1,9 +1,11 @@
 ---
+import { site } from '../i18n';
 /* Cajetín de plano, como en las hojas de la memoria: «G-01 · Implantación · 1:1.000 · OLEACARB». */
 interface Props { code: string; title: string; scale?: string }
-const { code, title, scale = 'sin escala' } = Astro.props;
+const { t } = site(Astro.currentLocale);
+const { code, title, scale = t('sin escala', 'not to scale') } = Astro.props;
 ---
-<div class="cajetin" role="note" aria-label={`Hoja ${code} · ${title} · ${scale} · OLEACARB`}>
+<div class="cajetin" role="note" aria-label={`${t('Hoja', 'Sheet')} ${code} · ${title} · ${scale} · OLEACARB`}>
   <span><b><i>OLEA</i>CARB</b></span><span>{code}</span>
   <span>{title}</span><span class="k">{scale}</span>
 </div>

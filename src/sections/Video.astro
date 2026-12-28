@@ -2,15 +2,18 @@
 import SectionHead from '../components/SectionHead.astro';
 import VideoBlock from '../components/VideoBlock.astro';
 import { VIDEO } from '../config';
+import { site, pathOf } from '../i18n';
+const { lang, t } = site(Astro.currentLocale);
 ---
 <section id="video" class="sec on-char chapter vid" aria-labelledby="video-h">
   <div class="wrap">
-    <SectionHead n="11" name="Vídeo" id="video" title="La planta en dos minutos"
-      lede="Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, lo que cuesta, lo que rinde y cómo se decide. Con locución (voz sintética de ElevenLabs) y subtítulos." />
+    <SectionHead n="11" name={t('Vídeo', 'Video')} id="video" title={t('La planta en dos minutos', 'The plant in two minutes')}
+      lede={t('Del hueso de aceituna al ánodo de sodio: el mercado, el proceso, la planta de tres hornos, lo que cuesta, lo que rinde y cómo se decide. Con locución (voz sintética de ElevenLabs) y subtítulos.',
+        'From the olive pit to the sodium anode: the market, the process, the three-kiln plant, what it costs, what it returns and how the decision is made. Narrated in Spanish (ElevenLabs synthetic voice), with English subtitles.')} />
     <div class="vid-frame"><VideoBlock /></div>
     <p class="vid-links">
-      <a class="btn btn--line" href="/video">Abrir a pantalla completa <span aria-hidden="true">↗</span></a>
-      <span class="mono">{VIDEO.duration} · MP4 alojado en esta web</span>
+      <a class="btn btn--line" href={pathOf('video', lang)}>{t('Abrir a pantalla completa', 'Open full screen')} <span aria-hidden="true">↗</span></a>
+      <span class="mono">{VIDEO.duration} · {t('MP4 alojado en esta web', 'MP4 hosted on this site')}</span>
     </p>
   </div>
 </section>

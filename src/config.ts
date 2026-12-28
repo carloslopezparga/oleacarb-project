@@ -14,7 +14,8 @@ export const VIDEO = {
   hd: '/video/oleacarb-1080.mp4',
   sd: '/video/oleacarb-720.mp4',
   poster: '/video/poster.jpg',
-  og: '/img/og-video.jpg',
+  og: { es: '/img/og-video.jpg', en: '/img/og-video-en.jpg' },
+  subtitlesEn: '/subtitles/oleacarb.en.vtt',
   seconds: 113,
   duration: '1:53'
 };

@@ -1,18 +1,5 @@
 /* PFD vivo: fichas de corriente (hover, foco o toque) y paneles de etapa. */
 import { BottomSheet } from '../lib/sheet';
-import { num } from '../lib/format';
-import processData from '../data/process.json';
-
-const STREAMS = Object.fromEntries(processData.streams.map(s => [s.id, s]));
-const T = ' ';
-
-function fichaHTML(id: string): string {
-  const s = STREAMS[id];
-  return `<span class="fn">Corriente ${s.id}</span><b>${s.name}</b><dl>
-    <dt>caudal</dt><dd>${num(s.ta)}${T}t/año · ${num(s.th, 2)}${T}t/h</dd>
-    <dt>temperatura</dt><dd>${num(s.T)}${T}°C</dd>
-    <dt>de</dt><dd>${s.frm}</dd><dt>a</dt><dd>${s.to}</dd></dl>`;
-}
 
 export function initProceso(): void {
   const sec = document.getElementById('proceso');
@@ -28,6 +15,8 @@ export function initProceso(): void {
   const panels = [...sec.querySelectorAll<HTMLElement>('.spanel')];
   const stages = [...sec.querySelectorAll<SVGGElement>('.stage')];
   const streams = [...sec.querySelectorAll<SVGGElement>('.st')];
+  // Las fichas vienen escritas en la página, en su idioma (Proceso.astro).
+  const fichas = Object.fromEntries([...wrap.querySelectorAll<HTMLTemplateElement>('template[data-s]')].map(f => [f.dataset.s, f.innerHTML]));
 
   // Solo el diagrama visible es navegable con el teclado.
   const syncVariant = () => {
@@ -68,7 +57,7 @@ export function initProceso(): void {
   // Fichas de corriente
   let pinned: string | null = null;
   function showFicha(id: string, x: number, y: number) {
-    ficha.innerHTML = fichaHTML(id);
+    ficha.innerHTML = fichas[id];
     ficha.hidden = false;
     const W = wrap.clientWidth, fw = ficha.offsetWidth, fh = ficha.offsetHeight;
     const left = Math.min(Math.max(8, x + 16), W - fw - 8);
@@ -86,7 +75,7 @@ export function initProceso(): void {
     g.addEventListener('click', (e) => {
       if (mq.matches) {
         streams.forEach(s => s.classList.toggle('is-on', s.dataset.s === id));
-        sheet.open(`<div class="ficha-m">${fichaHTML(id)}</div>`);
+        sheet.open(`<div class="ficha-m">${fichas[id]}</div>`);
         return;
       }
       const [x, y] = local(e); pinned = pinned === id ? null : id;

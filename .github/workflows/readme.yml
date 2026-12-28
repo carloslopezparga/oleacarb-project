@@ -13,3 +13,6 @@ permissions:
 jobs:
   readme:
     uses: carloslopezparga/carloslopezparga/.github/workflows/readme.yml@main
+    with:
+      site: https://oleacarb.vercel.app
+      start: npx astro preview --port 3000

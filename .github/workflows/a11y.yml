@@ -15,4 +15,4 @@ jobs:
     uses: carloslopezparga/carloslopezparga/.github/workflows/a11y.yml@main
     with:
       start: npx astro preview --port 3000
-      paths: / /video
+      paths: / /video /en /en/video

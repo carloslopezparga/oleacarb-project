@@ -4,7 +4,8 @@
  * Cada banda se reduce a seis números (x0, y0a, y0b, x1, y1a, y1b) para poder interpolar entre modos. */
 import { sankey } from 'd3-sankey';
 import balances from '../data/balances.json';
-import { num } from './format';
+import { formats, type Lang } from './format';
+import { site } from '../i18n';
 
 export type Mode = 'mass' | 'energy';
 export type Orient = 'h' | 'v';
@@ -21,24 +22,25 @@ const CLS: Record<string, string> = {
   'Gases de proceso': 'ochre', 'Calor útil en aceite térmico': 'ochre', 'Pérdidas por humos': 'gray', 'Calor de proceso': 'ochre',
   'Entrada al ORC': 'ochre', 'Electricidad ORC': 'ion', 'Calor a 80 °C': 'ochre'
 };
-const pretty = (n: string) => (n === 'HARD CARBON' ? 'Hard carbon' : n);
 
 /* Posición de cada nodo: [depth, breadth] = [x, y] en escritorio y [y, x] en móvil (ambas en px del viewBox).
- * side: dónde va el rótulo. short: nombre corto para el móvil. */
+ * side: dónde va el rótulo. short: nombre corto para el móvil. short y sub, en español y en inglés. */
 // over: sobre la banda que sale hacia abajo (solo si es ancha); beside: a la derecha de la barra del nodo, a su altura.
 type Side = 'right' | 'above' | 'below' | 'over' | 'beside';
-interface Spec { at: [number, number]; side: Side; short?: string; sub?: string }
+type Both = [es: string, en: string];
+interface Spec { at: [number, number]; side: Side; short?: Both; sub?: Both }
+const orcGWh = balances.energy.electricidad.orc_MWh / 1000;
 const SPEC: Record<Mode, Record<Orient, { w: number; h: number; total: number; nw: number; nodes: Record<string, Spec> }>> = {
   mass: {
     h: { w: 1000, h: 520, total: 300, nw: 9, nodes: {
       'Hueso recibido': { at: [0, 150], side: 'below' },
       'Agua evaporada': { at: [205, 26], side: 'right' },
       'Rechazos → árido': { at: [205, 72], side: 'right' },
-      'Hueso seco a pirólisis': { at: [205, 188], side: 'below', short: 'Hueso seco' },
-      'Volátiles → oxidador': { at: [400, 116], side: 'right', sub: `al oxidador: todo el calor de la planta y ${num(balances.energy.electricidad.orc_MWh / 1000, 2)} GWh eléctricos` },
+      'Hueso seco a pirólisis': { at: [205, 188], side: 'below', short: ['Hueso seco', 'Dry pits'] },
+      'Volátiles → oxidador': { at: [400, 116], side: 'right', sub: [`al oxidador: todo el calor de la planta y ${formats('es').num(orcGWh, 2)} GWh eléctricos`, `to the oxidiser: all the plant’s heat and ${formats('en').num(orcGWh, 2)} GWh of electricity`] },
       'Carbonizado': { at: [400, 396], side: 'below' },
-      'Carbonizado lavado': { at: [510, 397.5], side: 'below', short: 'Lavado' },
-      'Carbonizado a 1.300 °C': { at: [610, 406], side: 'below', short: 'A 1.300 °C' },
+      'Carbonizado lavado': { at: [510, 397.5], side: 'below', short: ['Lavado', 'Washed'] },
+      'Carbonizado a 1.300 °C': { at: [610, 406], side: 'below', short: ['A 1.300 °C', 'At 1,300 °C'] },
       'Finos': { at: [700, 470], side: 'below' },
       'Minerales → sales': { at: [780, 318], side: 'right' },
       'Gases de carbonización → oxidador': { at: [780, 342], side: 'right' },
@@ -48,39 +50,39 @@ const SPEC: Record<Mode, Record<Orient, { w: number; h: number; total: number; n
     } },
     v: { w: 360, h: 960, total: 150, nw: 8, nodes: {
       'Hueso recibido': { at: [40, 16], side: 'above' },
-      'Hueso seco a pirólisis': { at: [190, 16], side: 'over', short: 'Hueso seco' },
-      'Agua evaporada': { at: [190, 182], side: 'below', short: 'Agua' },
-      'Rechazos → árido': { at: [190, 282], side: 'below', short: 'Rechazos' },
+      'Hueso seco a pirólisis': { at: [190, 16], side: 'over', short: ['Hueso seco', 'Dry pits'] },
+      'Agua evaporada': { at: [190, 182], side: 'below', short: ['Agua', 'Water'] },
+      'Rechazos → árido': { at: [190, 282], side: 'below', short: ['Rechazos', 'Rejects'] },
       'Carbonizado': { at: [350, 16], side: 'beside' },
-      'Volátiles → oxidador': { at: [350, 206], side: 'below', short: 'Volátiles' },
-      'Carbonizado lavado': { at: [480, 16], side: 'beside', short: 'Lavado' },
-      'Minerales → sales': { at: [480, 182], side: 'below', short: 'Minerales' },
-      'Carbonizado a 1.300 °C': { at: [600, 16], side: 'beside', short: 'A 1.300 °C' },
-      'Gases de carbonización → oxidador': { at: [600, 182], side: 'below', short: 'Gases' },
+      'Volátiles → oxidador': { at: [350, 206], side: 'below', short: ['Volátiles', 'Volatiles'] },
+      'Carbonizado lavado': { at: [480, 16], side: 'beside', short: ['Lavado', 'Washed'] },
+      'Minerales → sales': { at: [480, 182], side: 'below', short: ['Minerales', 'Minerals'] },
+      'Carbonizado a 1.300 °C': { at: [600, 16], side: 'beside', short: ['A 1.300 °C', 'At 1,300 °C'] },
+      'Gases de carbonización → oxidador': { at: [600, 182], side: 'below', short: ['Gases', 'Gases'] },
       'HARD CARBON': { at: [720, 16], side: 'below' },
       'Finos': { at: [720, 182], side: 'beside' },
-      'Carbón activo': { at: [840, 182], side: 'below' },
-      'Gases de activación → oxidador': { at: [840, 282], side: 'below', short: 'Gases' }
+      'Carbón activo': { at: [840, 182], side: 'below', short: ['Carbón activo', 'Active carbon'] },
+      'Gases de activación → oxidador': { at: [840, 282], side: 'below', short: ['Gases', 'Gases'] }
     } }
   },
   energy: {
     h: { w: 1000, h: 520, total: 300, nw: 9, nodes: {
       'Gases de proceso': { at: [0, 150], side: 'below' },
       'Pérdidas por humos': { at: [260, 60], side: 'right' },
-      'Calor útil en aceite térmico': { at: [260, 195], side: 'below', short: 'Calor útil en aceite' },
-      'Calor de proceso': { at: [520, 112], side: 'right', sub: 'pirólisis, secaderos y activación' },
+      'Calor útil en aceite térmico': { at: [260, 195], side: 'below', short: ['Calor útil en aceite', 'Useful heat in oil'] },
+      'Calor de proceso': { at: [520, 112], side: 'right', sub: ['pirólisis, secaderos y activación', 'pyrolysis, dryers and activation'] },
       'Entrada al ORC': { at: [520, 261], side: 'below' },
       'Electricidad ORC': { at: [760, 222], side: 'right' },
-      'Calor a 80 °C': { at: [760, 291], side: 'right', sub: 'secado del hueso y aerorrefrigeración' }
+      'Calor a 80 °C': { at: [760, 291], side: 'right', sub: ['secado del hueso y aerorrefrigeración', 'drying the pits and dry coolers'] }
     } },
     v: { w: 360, h: 960, total: 150, nw: 8, nodes: {
       'Gases de proceso': { at: [40, 16], side: 'above' },
-      'Calor útil en aceite térmico': { at: [250, 16], side: 'over', short: 'Calor útil' },
-      'Pérdidas por humos': { at: [250, 190], side: 'below', short: 'Pérdidas' },
-      'Entrada al ORC': { at: [460, 16], side: 'over', short: 'Entrada ORC' },
-      'Calor de proceso': { at: [460, 190], side: 'below', short: 'Calor de proceso' },
+      'Calor útil en aceite térmico': { at: [250, 16], side: 'over', short: ['Calor útil', 'Useful heat'] },
+      'Pérdidas por humos': { at: [250, 190], side: 'below', short: ['Pérdidas', 'Losses'] },
+      'Entrada al ORC': { at: [460, 16], side: 'over', short: ['Entrada ORC', 'ORC input'] },
+      'Calor de proceso': { at: [460, 190], side: 'below', short: ['Calor de proceso', 'Process heat'] },
       'Calor a 80 °C': { at: [670, 16], side: 'below' },
-      'Electricidad ORC': { at: [670, 190], side: 'below', short: 'Electricidad' }
+      'Electricidad ORC': { at: [670, 190], side: 'below', short: ['Electricidad', 'Electricity'] }
     } }
   }
 };
@@ -88,7 +90,9 @@ const SPEC: Record<Mode, Record<Orient, { w: number; h: number; total: number; n
 interface SNode { name: string; x0?: number; x1?: number; y0?: number; y1?: number; value?: number }
 interface SLink { source: SNode | number; target: SNode | number; value: number; y0?: number; y1?: number; width?: number }
 
-function build(mode: Mode, orient: Orient): Geo {
+function build(mode: Mode, orient: Orient, lang: Lang): Geo {
+  const { t, d, num, pct } = site(lang);
+  const pretty = (n: string) => (n === 'HARD CARBON' ? 'Hard carbon' : d(n));
   const src = mode === 'mass' ? balances.mass : balances.energy;
   const unit = mode === 'mass' ? 't' : 'GWh';
   const dec = (v: number) => (mode === 'mass' ? 0 : v < 10 ? 2 : 1);
@@ -116,24 +120,24 @@ function build(mode: Mode, orient: Orient): Geo {
   gen.update(g);
 
   const bands: Band[] = g.links.map(l => {
-    const s = l.source as SNode, t = l.target as SNode, w = l.width ?? 0;
+    const s = l.source as SNode, to = l.target as SNode, w = l.width ?? 0;
     return {
-      g: [s.x1!, l.y0! - w / 2, l.y0! + w / 2, t.x0!, l.y1! - w / 2, l.y1! + w / 2],
-      v: l.value, cls: CLS[t.name], hc: t.name === 'HARD CARBON',
-      label: `${pretty(s.name)} → ${pretty(t.name)}`,
-      value: `${num(l.value, mode === 'mass' ? 0 : 2)} ${unit}/año`,
-      pct: `${num(l.value / input * 100, 1)} %`
+      g: [s.x1!, l.y0! - w / 2, l.y0! + w / 2, to.x0!, l.y1! - w / 2, l.y1! + w / 2],
+      v: l.value, cls: CLS[to.name], hc: to.name === 'HARD CARBON',
+      label: `${pretty(s.name)} → ${pretty(to.name)}`,
+      value: `${num(l.value, mode === 'mass' ? 0 : 2)} ${unit}/${t('año', 'year')}`,
+      pct: t(`${num(l.value / input * 100, 1)} %`, pct(l.value / input))
     };
   });
   const nodes: Node[] = g.nodes.map(n => {
     const s = spec.nodes[n.name];
     const value = `${num(n.value ?? 0, dec(n.value ?? 0))} ${unit}`;
-    const name = orient === 'v' ? (s.short ?? pretty(n.name)) : pretty(n.name);
+    const short = s.short ? t(...s.short) : pretty(n.name);
+    const name = orient === 'v' ? short : pretty(n.name);
     // en el dibujo vertical se cambian los ejes
     const [x, y, w, h] = orient === 'h' ? [n.x0!, n.y0!, n.x1! - n.x0!, n.y1! - n.y0!] : [n.y0!, n.x0!, n.y1! - n.y0!, n.x1! - n.x0!];
     let label: Label;
-    const short = s.short ?? pretty(n.name);
-    if (s.side === 'right') label = { x: x + w + 8, y: y + h / 2 + (s.sub ? -3 : 4.5), lines: [`${name} · ${value}`, ...(s.sub ? [s.sub] : [])], sub: !!s.sub };
+    if (s.side === 'right') label = { x: x + w + 8, y: y + h / 2 + (s.sub ? -3 : 4.5), lines: [`${name} · ${value}`, ...(s.sub ? [t(...s.sub)] : [])], sub: !!s.sub };
     else if (s.side === 'above') label = { x, y: y - 10, lines: [`${name} · ${value}`] };
     else if (s.side === 'over') label = { x: x + 8, y: y + h + 20, lines: [`${short} · ${value}`] };
     else if (s.side === 'beside') label = { x: x + w + 8, y: y + h / 2 + 4.5, lines: [`${short} · ${value}`] };
@@ -143,19 +147,7 @@ function build(mode: Mode, orient: Orient): Geo {
   return { w: spec.w, h: spec.h, bands, nodes };
 }
 
-export const sankeyGeo = {
-  mass: { h: build('mass', 'h'), v: build('mass', 'v') },
-  energy: { h: build('energy', 'h'), v: build('energy', 'v') }
-};
-
-/** Camino de una banda a partir de sus seis números, en horizontal o en vertical. */
-export function bandPath(g: number[], orient: Orient): string {
-  const [x0, a0, b0, x1, a1, b1] = g, xm = (x0 + x1) / 2;
-  if (orient === 'h') return `M${x0},${a0}C${xm},${a0} ${xm},${a1} ${x1},${a1}L${x1},${b1}C${xm},${b1} ${xm},${b0} ${x0},${b0}Z`;
-  return `M${a0},${x0}C${a0},${xm} ${a1},${xm} ${a1},${x1}L${b1},${x1}C${b1},${xm} ${b0},${xm} ${b0},${x0}Z`;
-}
-export function bandCenter(g: number[], orient: Orient): string {
-  const [x0, a0, b0, x1, a1, b1] = g, xm = (x0 + x1) / 2, c0 = (a0 + b0) / 2, c1 = (a1 + b1) / 2;
-  if (orient === 'h') return `M${x0},${c0}C${xm},${c0} ${xm},${c1} ${x1},${c1}`;
-  return `M${c0},${x0}C${c0},${xm} ${c1},${xm} ${c1},${x1}`;
-}
+export const sankeyGeo = (lang: Lang) => ({
+  mass: { h: build('mass', 'h', lang), v: build('mass', 'v', lang) },
+  energy: { h: build('energy', 'h', lang), v: build('energy', 'v', lang) }
+});

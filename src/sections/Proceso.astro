@@ -4,35 +4,49 @@ import Cajetin from '../components/Cajetin.astro';
 import Pfd from '../components/Pfd.astro';
 import { desktop, mobile } from '../lib/pfd';
 import { process, stageEquipment } from '../lib/data';
-import { num, THIN, chem } from '../lib/format';
+import { chem } from '../lib/format';
+import { site } from '../i18n';
+const { t, d, num, THIN } = site(Astro.currentLocale);
 const ST = process.stages;
-const kindName = { olive: 'materia y producto', ochre: 'calor y gases', ion: 'agua evaporada', gray: 'minerales y rechazos', terra: 'ácido' };
+const kindName = {
+  olive: t('materia y producto', 'material and product'), ochre: t('calor y gases', 'heat and gases'), ion: t('agua evaporada', 'evaporated water'),
+  gray: t('minerales y rechazos', 'minerals and rejects'), terra: t('ácido', 'acid')
+};
 ---
 <section id="proceso" class="sec sheet on-paper proc" aria-labelledby="proceso-h">
   <div class="wrap">
-    <SectionHead n="05" name="Proceso" id="proceso"
-      title="Siete etapas y ningún residuo a vertedero"
-      lede="Las 16 corrientes del diagrama de flujo de la memoria, con sus caudales anuales. El grosor y la velocidad de cada una siguen el logaritmo de su caudal. Toca una corriente para ver su ficha y una etapa para abrir su panel." />
+    <SectionHead n="05" name={t('Proceso', 'Process')} id="proceso"
+      title={t('Siete etapas y ningún residuo a vertedero', 'Seven stages and nothing to landfill')}
+      lede={t('Las 16 corrientes del diagrama de flujo de la memoria, con sus caudales anuales. El grosor y la velocidad de cada una siguen el logaritmo de su caudal. Toca una corriente para ver su ficha y una etapa para abrir su panel.',
+        'The 16 streams of the flow diagram in the report, with their yearly flows. The width and speed of each one follow the logarithm of its flow. Tap a stream to see its card and a stage to open its panel.')} />
 
     <figure class="pfd-fig field">
       <div class="pfd-wrap">
         <Pfd L={desktop} variant="desk" />
         <Pfd L={mobile} variant="mob" />
         <div class="ficha" role="status" aria-live="polite" hidden></div>
+        <!-- la ficha de cada corriente, que src/scripts/proceso.ts copia al señalarla -->
+        {process.streams.map(s => (
+          <template data-s={s.id}><span class="fn">{t('Corriente', 'Stream')} {s.id}</span><b set:html={chem(d(s.name))} /><dl>
+            <dt>{t('caudal', 'flow')}</dt><dd>{num(s.ta)}{THIN}{t('t/año', 't/year')} · {num(s.th, 2)}{THIN}t/h</dd>
+            <dt>{t('temperatura', 'temperature')}</dt><dd>{num(s.T)}{THIN}°C</dd>
+            <dt>{t('de', 'from')}</dt><dd>{d(s.frm)}</dd><dt>{t('a', 'to')}</dt><dd>{d(s.to)}</dd></dl></template>
+        ))}
       </div>
       <figcaption class="pfd-leg">
         <ul role="list">
           {Object.entries(kindName).map(([k, n]) => <li><i class={`lg lg-${k}`}></i>{n}</li>)}
-          <li><i class="lg lg-loop"></i>bucle de energía</li>
+          <li><i class="lg lg-loop"></i>{t('bucle de energía', 'energy loop')}</li>
         </ul>
-        <span class="src">Caudales del caso realista (pirólisis del 32{THIN}%, molienda del 75{THIN}%, tres hornos), t/año. Fuente: memoria final, capítulo 9 y anexo B.</span>
+        <span class="src">{t(`Caudales del caso realista (pirólisis del 32${THIN}%, molienda del 75${THIN}%, tres hornos), t/año. Fuente: memoria final, capítulo 9 y anexo B.`,
+          'Flows of the realistic case (32% pyrolysis, 75% milling, three kilns), t/year. Source: final report, chapter 9 and annex B.')}</span>
       </figcaption>
     </figure>
 
-    <div class="stage-tabs" role="tablist" aria-label="Etapas del proceso">
+    <div class="stage-tabs" role="tablist" aria-label={t('Etapas del proceso', 'Stages of the process')}>
       {ST.map((s, i) => (
         <button type="button" role="tab" id={`tab-st-${i}`} aria-controls={`panel-st-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
-          <span class="mono">{i + 1}</span>{s.short}
+          <span class="mono">{i + 1}</span>{d(s.short)}
         </button>
       ))}
     </div>
@@ -40,25 +54,25 @@ const kindName = { olive: 'materia y producto', ochre: 'calor y gases', ion: 'ag
       {ST.map((s, i) => (
         <div class="spanel" id={`panel-st-${i}`} role="tabpanel" aria-labelledby={`tab-st-${i}`} data-i={i} hidden={i !== 0}>
           <div class="sp-main">
-            <p class="sp-n mono">Etapa {i + 1} de 7</p>
-            <h3 set:html={chem(s.title)} />
-            <p class="sp-cond mono" set:html={chem(s.cond)} />
-            <p set:html={chem(s.text)} />
-            <dl class="sp-kv">{s.kv.map(([k, v]) => <><dt>{k}</dt><dd set:html={chem(v)} /></>)}</dl>
+            <p class="sp-n mono">{t('Etapa', 'Stage')} {i + 1} {t('de', 'of')} 7</p>
+            <h3 set:html={chem(d(s.title))} />
+            <p class="sp-cond mono" set:html={chem(d(s.cond))} />
+            <p set:html={chem(d(s.text))} />
+            <dl class="sp-kv">{s.kv.map(([k, v]) => <><dt>{d(k)}</dt><dd set:html={chem(d(v))} /></>)}</dl>
             {i === 4 && (
               <a class="to-viaje" href="#viaje">
-                <span class="mono">0,38{THIN}nm</span>
-                <span>Ver la microestructura en el viaje de una tonelada <span aria-hidden="true">→</span></span>
+                <span class="mono">{num(0.38, 2)}{THIN}nm</span>
+                <span>{t('Ver la microestructura en el viaje de una tonelada', 'See the microstructure in the journey of one tonne')} <span aria-hidden="true">→</span></span>
               </a>
             )}
           </div>
           <div class="sp-eq">
-            <h4 class="mono">Equipos del área {stageEquipment[i][0]?.area}{i === 5 ? ' y 700' : i === 6 ? ' y 900' : ''}</h4>
+            <h4 class="mono">{t('Equipos del área', 'Equipment in area')} {stageEquipment[i][0]?.area}{i === 5 ? t(' y 700', ' and 700') : i === 6 ? t(' y 900', ' and 900') : ''}</h4>
             <ul role="list">
               {stageEquipment[i].map(e => (
                 <li>
                   <span class="eq-tag mono">{e.tag}</span>
-                  <span class="eq-body"><b set:html={chem(e.name)} /><span set:html={chem(e.spec)} /></span>
+                  <span class="eq-body"><b set:html={chem(d(e.name))} /><span set:html={chem(d(e.spec))} /></span>
                   <span class="eq-kw mono">{e.kw ? `${num(e.kw)}${THIN}kW` : '—'}</span>
                 </li>
               ))}
@@ -69,23 +83,23 @@ const kindName = { olive: 'materia y producto', ochre: 'calor y gases', ion: 'ag
     </div>
 
     <details class="as-table">
-      <summary>Ver tabla de corrientes</summary>
+      <summary>{t('Ver tabla de corrientes', 'See the table of streams')}</summary>
       <div class="scroll-x">
         <table class="dtable">
-          <caption>Las 16 corrientes del PFD (caso realista de la ingeniería básica)</caption>
-          <thead><tr><th scope="col">N.º</th><th scope="col">Corriente</th><th scope="col" class="n">t/año</th><th scope="col" class="n">t/h</th><th scope="col" class="n">°C</th><th scope="col">Origen</th><th scope="col">Destino</th></tr></thead>
+          <caption>{t('Las 16 corrientes del PFD (caso realista de la ingeniería básica)', 'The 16 streams of the PFD (realistic case of the basic engineering)')}</caption>
+          <thead><tr><th scope="col">{t('N.º', 'No.')}</th><th scope="col">{t('Corriente', 'Stream')}</th><th scope="col" class="n">{t('t/año', 't/year')}</th><th scope="col" class="n">t/h</th><th scope="col" class="n">°C</th><th scope="col">{t('Origen', 'From')}</th><th scope="col">{t('Destino', 'To')}</th></tr></thead>
           <tbody>
             {process.streams.map(s => (
-              <tr><td class="mono">{s.id}</td><th scope="row" set:html={chem(s.name)} /><td class="n">{num(s.ta)}</td><td class="n">{num(s.th, 3)}</td><td class="n">{num(s.T)}</td><td>{s.frm}</td><td>{s.to}</td></tr>
+              <tr><td class="mono">{s.id}</td><th scope="row" set:html={chem(d(s.name))} /><td class="n">{num(s.ta)}</td><td class="n">{num(s.th, 3)}</td><td class="n">{num(s.T)}</td><td>{d(s.frm)}</td><td>{d(s.to)}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
     </details>
-    <Cajetin code="P-01" title="Diagrama de flujo del proceso" />
+    <Cajetin code="P-01" title={t('Diagrama de flujo del proceso', 'Process flow diagram')} />
   </div>
-  <div class="bsheet pfd-sheet" role="dialog" aria-modal="false" aria-label="Detalle del proceso">
-    <div class="grab"><span></span><button type="button" class="ibtn bs-close" aria-label="Cerrar">×</button></div>
+  <div class="bsheet pfd-sheet" role="dialog" aria-modal="false" aria-label={t('Detalle del proceso', 'Process detail')}>
+    <div class="grab"><span></span><button type="button" class="ibtn bs-close" aria-label={t('Cerrar', 'Close')}>×</button></div>
     <div class="bs-body"></div>
   </div>
 </section>

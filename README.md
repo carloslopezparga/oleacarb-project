@@ -177,7 +177,7 @@ JS de la carga inicial: 63 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis
 
 1. vercel.com → **Add New → Project** → importar `oleacarb-project` desde GitHub.
 2. Nombre del proyecto: **oleacarb** (la URL queda en `https://oleacarb.vercel.app`). Astro se detecta solo; `vercel.json` fija la build, las cabeceras de caché y seguridad y las URL limpias (`/video`).
-3. **Deploy.** Cada *push* a `main` publica en producción y cada PR tiene vista previa.
+3. **Deploy.** Cada *push* a `main` publica en producción y cada PR tiene vista previa. El plan gratis admite 100 despliegues al día entre todos los proyectos de la cuenta: las ramas que se llaman `claude/sin-vista-…` no crean ninguno.
 
 Con la URL definitiva, se cambia en `site.mjs` (la usan `astro.config.mjs` y `src/config.ts`) y en este README.
 

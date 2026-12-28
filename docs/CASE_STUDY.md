@@ -6,12 +6,12 @@ Oleacarb is a team project: the basic engineering of a plant that turns olive pi
 
 That is the risk. A slider that gives an NPV of €30.1M when the page of the report says €30.4M does more harm than having no slider. So the site has one job before looking good: never to disagree with the document it comes from.
 
-| What has to agree | How it is checked | Allowed difference |
-|---|---|---|
-| The economic model | 11 cases worked out in Python, run again in the browser's code: NPV, IRR, payback, investment, sales, EBITDA, lowest price and 25 years of cash flow | one euro |
-| The Monte Carlo | 4,000 draws, with other random numbers than the report's | 2 points today, 1 point if the milestones are met |
-| The two languages | every figure on the page, section by section | none |
-| The QR codes printed in the report | their addresses opened cold, in two engines and two screen sizes | the heading has to be in view |
+| What has to agree | How closely |
+|---|---|
+| The economic model | **To one euro.** 11 cases worked out in Python and run again in the browser's code: NPV, IRR, payback, investment, sales, EBITDA, lowest price and 25 years of cash flow |
+| The Monte Carlo | **To 2 points,** or 1 if the milestones are met. 4,000 draws, with other random numbers than the report's |
+| The two languages | **Exactly.** Every figure on the page, section by section |
+| The QR codes printed in the report | **The heading is in view.** Their addresses are opened cold, in two engines and two screen sizes |
 
 <picture>
   <source media="(max-width: 600px)" srcset="readme/two-languages-tall.webp">

@@ -42,7 +42,7 @@ Notas para quien vaya a tocar el código o a publicar la web. Qué es el proyect
 - `src/fonts/`: subconjuntos de glifos (flechas, signos y subíndices), el del logotipo y sus licencias OFL.
 - `public/`: el vídeo (720p, 1080p y póster), sus subtítulos en inglés (`subtitles/`), `img/` y los iconos.
 - `tests/`: `model.test.ts`, `montecarlo.test.ts`, `idiomas.test.ts` y las e2e (`e2e/*.spec.ts`).
-- `docs/`: `CASE_STUDY.md` (en inglés: cómo se consigue que la web no contradiga a la memoria), `TECNICA.md` (estas notas), `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
+- `docs/`: `CASE_STUDY.md` y `CASE_STUDY.es.md` (cómo se consigue que la web no contradiga a la memoria), `TECNICA.md` (estas notas), `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
 - `.design/`: `DESIGN.md` (sistema común aplicado a esta web), `README.md` y `hero.py` (genera `docs/hero.svg`).
 
 ## Dos idiomas

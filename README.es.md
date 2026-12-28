@@ -13,7 +13,7 @@
 
 **De hueso de aceituna a *hard carbon* para baterías de ion-sodio: la web de un proyecto de planta industrial.**
 
-[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; [Cómo se hizo, en inglés](docs/CASE_STUDY.md) &nbsp;·&nbsp; [In English](README.md)
+[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; [Cómo se hizo](docs/CASE_STUDY.es.md) &nbsp;·&nbsp; [In English](README.md)
 
 [Abre la máquina en 3D](https://motionforge-gamma.vercel.app/taller/oleacarb): gírala, párala y mira de cerca [el hueso de aceituna](https://motionforge-gamma.vercel.app/taller/oleacarb#1), [el horno](https://motionforge-gamma.vercel.app/taller/oleacarb#2), [el *hard carbon*](https://motionforge-gamma.vercel.app/taller/oleacarb#3), [la batería](https://motionforge-gamma.vercel.app/taller/oleacarb#4) y [las cuentas](https://motionforge-gamma.vercel.app/taller/oleacarb#5).
 
@@ -68,7 +68,7 @@ Un deslizador que dice una cosa mientras la memoria dice otra hace más daño qu
 - **Los dos idiomas:** [las mismas cifras](tests/idiomas.test.ts), sección a sección, y ningún resto de español en la versión inglesa.
 - **Los códigos QR impresos en la memoria:** sus direcciones se abren en frío, en dos motores y dos tamaños de pantalla, y el titular tiene que quedar a la vista.
 
-[Cómo se hizo](docs/CASE_STUDY.md) lo cuenta en cinco partes cortas, en inglés.
+[Cómo se hizo](docs/CASE_STUDY.es.md) lo cuenta en cinco partes cortas.
 
 ## Ponerlo en marcha
 

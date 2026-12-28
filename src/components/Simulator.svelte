@@ -259,11 +259,12 @@
             <rect x={xb(i) + bw * 0.16} width={bw * 0.68} y={Math.min(yS(v), yS(0))} height={Math.max(1, Math.abs(yS(v) - yS(0)))} class={v < 0 ? 'b-neg' : 'b-pos'} />
           {/each}
           <polyline points={cum.map((v, i) => `${xb(i) + bw},${yS(v)}`).join(' ')} class="cum" />
+          <!-- la raya va antes que los rótulos: así no los tacha -->
+          {#if pbX !== null}<line x1={pbX} x2={pbX} y1={M.t} y2={ch - M.b} class="mk-pb" />{/if}
           <!-- exposición máxima -->
           <circle cx={xb(minI) + bw} cy={yS(r.cum[minI])} r="4.5" class="mk-min" />
           <text x={xb(minI) + bw + 8} y={yS(r.cum[minI]) + 4} class="ann">{say('exposición máx.', 'largest exposure')} {meur(r.minCash)}</text>
           {#if pbX !== null}
-            <line x1={pbX} x2={pbX} y1={M.t} y2={ch - M.b} class="mk-pb" />
             <text x={pbX - 6} y={M.t + 10} class="ann" text-anchor="end">{say('recupera', 'pays back')} · {years(r.pb)}</text>
           {/if}
           {#each ticksX as y (y)}

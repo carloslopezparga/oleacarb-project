@@ -13,7 +13,7 @@
 
 **De hueso de aceituna a *hard carbon* para baterías de ion-sodio: la web de un proyecto de planta industrial.**
 
-[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Website in English](https://oleacarb.vercel.app/en) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
+[Web](https://oleacarb.vercel.app) &nbsp;·&nbsp; [Website in English](https://oleacarb.vercel.app/en) &nbsp;·&nbsp; [Vídeo](https://oleacarb.vercel.app/video) &nbsp;·&nbsp; [Caso de estudio](docs/CASE_STUDY.md) (en inglés) &nbsp;·&nbsp; Proyecto del Grupo T1 de Proyectos, ETSII-UPM
 
 [Abre la máquina en 3D](https://motionforge-gamma.vercel.app/taller/oleacarb): gírala, párala y mira de cerca [el hueso de aceituna](https://motionforge-gamma.vercel.app/taller/oleacarb#1), [el horno](https://motionforge-gamma.vercel.app/taller/oleacarb#2), [el *hard carbon*](https://motionforge-gamma.vercel.app/taller/oleacarb#3), [la batería](https://motionforge-gamma.vercel.app/taller/oleacarb#4) y [las cuentas](https://motionforge-gamma.vercel.app/taller/oleacarb#5).
 
@@ -32,7 +32,7 @@ University team project at ETSII-UPM: the basic engineering of a plant in Mancha
 
 In the realistic case the plant makes 4,071 t of hard carbon a year with an investment of €71.2M (±30%), and at €8/kg without grants it has a real NPV of +€30.4M and an IRR of 13.6%.
 
-Built with Astro, Svelte, d3 and three.js; tested with Vitest and Playwright. The rest of this document is in Spanish.
+Built with Astro, Svelte, d3 and three.js; tested with Vitest and Playwright. [How the website is made to agree with the report](docs/CASE_STUDY.md) is a short case study. The rest of this document is in Spanish.
 
 </details>
 
@@ -142,7 +142,7 @@ Todas funcionan en carga en frío (iOS Safari y Chrome Android): la página espe
 - `src/fonts/`: subconjuntos de glifos (flechas, signos y subíndices), el del logotipo y sus licencias OFL.
 - `public/`: el vídeo (720p, 1080p y póster), sus subtítulos en inglés (`subtitles/`), `img/` y los iconos.
 - `tests/`: `model.test.ts`, `montecarlo.test.ts`, `idiomas.test.ts` y las e2e (`e2e/*.spec.ts`).
-- `docs/`: `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
+- `docs/`: `CASE_STUDY.md` (en inglés: cómo se consigue que la web no contradiga a la memoria), `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
 - `.design/`: `DESIGN.md` (sistema común aplicado a esta web), `README.md` y `hero.py` (genera `docs/hero.svg`).
 
 ## Dos idiomas

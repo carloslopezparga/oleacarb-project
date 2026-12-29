@@ -48,4 +48,6 @@ export function markInView(selector: string, threshold = 0.25): void {
     es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
   }, { threshold });
   els.forEach(e => io.observe(e));
+  // al imprimir sale la página entera, también lo que no se ha llegado a ver
+  window.addEventListener('beforeprint', () => { els.forEach(e => e.classList.add('is-in')); io.disconnect(); });
 }

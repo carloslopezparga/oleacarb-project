@@ -126,8 +126,6 @@
     const a = Math.min(t.lo, t.hi), b = Math.max(t.lo, t.hi);
     return [{ cls: 'b-neg', from: a, to: Math.min(b, now) }, { cls: 'b-pos', from: Math.max(a, now), to: b }].filter(p => p.to > p.from);
   };
-  let trows: TRes[] = $state([]);
-  let tT = 0;
   const fmtT = (fmt: string, v: number, key: string) => {
     if (fmt === 'x') return '×' + num(v, 2);
     if (fmt === 'pct0') return pct(v, 0);
@@ -135,14 +133,17 @@
     if (key === 'delay') return num(v) + THIN + (v === 1 ? say('año', 'year') : say('años', 'years'));
     const d = /\{:\.(\d)f\}/.exec(fmt); return num(v, d ? Number(d[1]) : 0);
   };
-  function runTornado() {
+  function runTornado(): TRes[] {
     const base = overridesFromState(st);
-    trows = tornado.map(row => {
+    return tornado.map(row => {
       const lo = simulate({ ...base, [row.key]: row.lo }).npv, hi = simulate({ ...base, [row.key]: row.hi }).npv;
       return { label: row.label, lo, hi, vlo: fmtT(row.fmt, row.lo, row.key), vhi: fmtT(row.fmt, row.hi, row.key), span: Math.abs(hi - lo) };
     }).sort((a, b) => b.span - a.span);
   }
-  $effect(() => { void r; clearTimeout(tT); tT = window.setTimeout(runTornado, 120); });
+  // El primero sale ya en el HTML: se ve sin JavaScript, al imprimir y sin que la página dé un salto.
+  let trows: TRes[] = $state(runTornado());
+  let tT = 0;
+  $effect(() => { void r; clearTimeout(tT); tT = window.setTimeout(() => { trows = runTornado(); }, 120); });
   let tw = $state(640);
   const tX = $derived.by(() => {
     const vals = trows.flatMap(t => [t.lo, t.hi]).concat(r.npv);

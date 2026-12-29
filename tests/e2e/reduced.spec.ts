@@ -15,6 +15,9 @@ test('con movimiento reducido no hay secciones fijadas y todo se ve', async ({ p
     await expect(s).toBeVisible();
     expect(Number(await s.evaluate(e => getComputedStyle(e).opacity))).toBe(1);
   }
+  // y ninguno queda debajo de la sección siguiente (en el móvil quedaban seis)
+  const [last, next] = [await steps.last().boundingBox(), await page.locator('#proceso').boundingBox()];
+  expect(last!.y + last!.height).toBeLessThanOrEqual(next!.y);
   // sin partículas
   expect(await page.locator('#proceso .st .dots').first().evaluate(e => getComputedStyle(e).display)).toBe('none');
 });

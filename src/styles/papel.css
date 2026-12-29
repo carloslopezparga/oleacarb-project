@@ -1,0 +1,38 @@
+/* Al imprimir o guardar en PDF: tinta sobre papel, sin la cabecera fija ni la foto, y el viaje de la tonelada
+   en sus ocho pasos en vez de una pantalla parada. Fuera de capas: manda sobre todas. */
+@page { margin: 12mm; }
+
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html, body { background: none; }
+  .site-head, #menu, .skip, .hero-bg, .hero-canvas, .hero-cta, .sim-sticky { display: none !important; }
+
+  /* Los capítulos oscuros, con los colores del papel */
+  .on-char {
+    --char: transparent; --char-2: transparent; --char-rule: var(--rule);
+    --char-ink: #1B201C; --char-muted: #5D655E;
+    --olive-l: #5B6B2E; --ochre-l: #B9862C; --terra-l: #A35A3A; --ion: #0E7F8C; --accent: #3C4A1C;
+    background: none;
+  }
+  .on-char .btn[aria-pressed="true"] { color: #fff; }
+  .chapter::before, .chapter::after { display: none; }
+  .sheet { background-image: none; }
+
+  .hero { min-height: 0; }
+  .sec { padding-block: 8mm; }
+  .sec[id] { content-visibility: visible; }
+  h2, h3, figcaption { break-after: avoid; }
+  figure, tr, .vstep, .vp { break-inside: avoid; }
+
+  /* Los fondos que son dato: barras, cuadros, muestras de color y mandos */
+  figure, .sim, .btn, .chip, [role="tab"], .conesa { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* GSAP fija la sección con estilos en línea, y deja la ilustración a medias */
+  .viaje .pin-spacer, .viaje .vpin {
+    position: static !important; inset: auto !important; transform: none !important;
+    width: auto !important; max-width: none !important; height: auto !important; max-height: none !important;
+    padding: 0 !important; margin: 0 !important;
+  }
+  .viaje .cell { opacity: 1 !important; }
+  .viaje .spiral { stroke-dashoffset: 0 !important; }
+}

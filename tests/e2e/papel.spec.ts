@@ -27,3 +27,13 @@ test('en papel: el viaje entero, tinta oscura y los gráficos dibujados', async 
   expect(seen.blank).toBeLessThan(200);
   expect(seen.tornado).toBeGreaterThan(9);
 });
+
+test('sin JavaScript también se leen las siete paradas y se ven los gráficos', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto('/', { waitUntil: 'load' });
+  for (const step of await page.locator('#viaje .vstep').all()) await expect(step).toHaveCSS('opacity', '1');
+  await expect(page.locator('.waffle .c-terra').first()).toHaveCSS('fill', 'rgb(163, 90, 58)');
+  expect(await page.locator('#pan-tor .b-neg, #pan-tor .b-pos').count()).toBeGreaterThan(9);
+  await context.close();
+});

@@ -111,6 +111,7 @@ const vmax = 1.6;
     .waffle rect { fill: var(--rule-2); transition: fill var(--t-mid) var(--ease-out); transition-delay: calc(var(--i) * 9ms); }
     .waffle.is-in .c-terra { fill: var(--terra); }
     .waffle.is-in .c-olive { fill: var(--olive); }
+    @media (scripting: none) { .waffle .c-terra { fill: var(--terra); } .waffle .c-olive { fill: var(--olive); } }
     .fig-k { font: 500 12px/1.5 var(--f-mono); color: var(--muted); margin-bottom: 12px; }
     .sw { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin-right: 4px; }
     .sw-terra { background: var(--terra); } .sw-olive { background: var(--olive); margin-left: 8px; }

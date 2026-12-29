@@ -78,7 +78,7 @@
   let copied = $state(false);
   async function copyLink() {
     const url = location.origin + location.pathname + query() + '#simulador';
-    try { await navigator.clipboard.writeText(url); } catch { window.prompt(say('Copia este enlace', 'Copy this link'), url); }
+    try { await navigator.clipboard.writeText(url); } catch { window.prompt(say('Copia este enlace', 'Copy this link'), url); return; }
     copied = true; setTimeout(() => (copied = false), 2200);
   }
   function setPreset(i: number) { st = { ...presets[i].v }; touchUrl(); }
@@ -172,6 +172,14 @@
   const hx = $derived(scaleLinear().domain([LO, HI]).range([36, hw - 10]));
 
   let tab: 'tornado' | 'mc' = $state('tornado');
+  // En la lista de pestañas se entra una vez con el tabulador y dentro se cambia con las flechas.
+  function tabKeys(e: KeyboardEvent) {
+    const to = e.key === 'Home' ? 'tornado' : e.key === 'End' ? 'mc' : e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? (tab === 'tornado' ? 'mc' : 'tornado') : null;
+    if (!to) return;
+    e.preventDefault();
+    tab = to;
+    document.getElementById(to === 'mc' ? 'tab-mc' : 'tab-tor')?.focus();
+  }
 
   // ---------- presentación ----------
   const npv = $derived(euros(kNpv.current, 1, true));   // «+30,4» y « M€», o «+€», «30.4» y «M»
@@ -280,7 +288,7 @@
         <div><dt>{say('Ventas en un año tipo (2037)', 'Sales in a typical year (2037)')}</dt><dd class="num">{meur(r.sales37)}</dd></div>
         <div><dt>{say('EBITDA en un año tipo', 'EBITDA in a typical year')}</dt><dd class="num">{meur(r.ebitda37)}</dd></div>
       </dl>
-  <div class="tabs sim-tabs" role="tablist" aria-label={say('Análisis de sensibilidad', 'Sensitivity analysis')}>
+      <div class="tabs sim-tabs" role="tablist" tabindex="-1" aria-label={say('Análisis de sensibilidad', 'Sensitivity analysis')} onkeydown={tabKeys}>
         <button type="button" role="tab" id="tab-tor" aria-controls="pan-tor" aria-selected={tab === 'tornado'} tabindex={tab === 'tornado' ? 0 : -1} onclick={() => (tab = 'tornado')}>Tornado</button>
         <button type="button" role="tab" id="tab-mc" aria-controls="pan-mc" aria-selected={tab === 'mc'} tabindex={tab === 'mc' ? 0 : -1} onclick={() => (tab = 'mc')}>Monte Carlo</button>
       </div>

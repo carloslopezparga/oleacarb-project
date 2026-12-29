@@ -1,6 +1,7 @@
 <script lang="ts">
   /* Ficha de un edificio de la planta. En escritorio es una tarjeta al lado del plano;
      en el móvil, una hoja inferior arrastrable. La abren el plano 2D y la maqueta 3D con el evento plant:select. */
+  import { tick } from 'svelte';
   import { pick } from '../i18n/pick';
   import type { Lang } from '../lib/format';
   interface Zone {
@@ -17,6 +18,7 @@
   let y0 = 0;
   let panel: HTMLElement | undefined = $state();
   let closeBtn: HTMLButtonElement | undefined = $state();
+  let opener: HTMLElement | SVGElement | null = null;   // quien la abrió: el foco vuelve ahí al cerrarla
   const zone = $derived(zones.find(z => z.id === sel) ?? zones[0]);
   const isMobile = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 900px)').matches;
 
@@ -26,9 +28,10 @@
       if (!zones.some(z => z.id === id)) return;
       sel = id;
       if (isMobile() && !quiet) {
+        if (!open) opener = document.activeElement as HTMLElement | SVGElement | null;
         open = true;
         window.dispatchEvent(new CustomEvent('sheet:open', { detail: panel }));
-        queueMicrotask(() => closeBtn?.focus({ preventScroll: true }));
+        tick().then(() => closeBtn?.focus({ preventScroll: true }));
       }
     };
     const onClose = () => { open = false; };
@@ -41,7 +44,7 @@
 
   function close() {
     open = false;
-    window.dispatchEvent(new CustomEvent('plant:closed'));
+    opener?.focus({ preventScroll: true });
   }
   function down(e: PointerEvent) {
     if ((e.target as Element).closest('button')) return;
@@ -99,7 +102,8 @@
       transform: translateY(105%); visibility: hidden;
       transition: transform var(--t-mid) var(--ease-out), visibility var(--t-mid);
     }
-    .pficha.is-open { transform: translateY(0); visibility: visible; }
+    /* Visible desde el primer instante: con la visibilidad a medio camino no se puede llevar el foco dentro. */
+    .pficha.is-open { transform: translateY(0); visibility: visible; transition: transform var(--t-mid) var(--ease-out), visibility 0s; }
     .grab { position: sticky; top: 0; background: var(--surface); padding: 14px 0 6px; touch-action: none; z-index: 1; }
     .grab::before { content: ""; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--rule); }
     .pf-close { display: inline-grid; }

@@ -58,7 +58,7 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
             <rect x={plant.green[0]} y={plant.green[1]} width={plant.green[2]} height={plant.green[3]} class="green" />
             {plant.roads.map(([x, y, w, h]) => <rect x={x} y={y} width={w} height={h} class="road" />)}
             <line x1={plant.conveyor.desde[0]} y1={plant.conveyor.desde[1]} x2={plant.conveyor.hasta[0]} y2={plant.conveyor.hasta[1]} class="conv" />
-            <text x={plant.conveyor.hasta[0] - 2.5} y="9" class="lbl lbl-s cinta" text-anchor="end">{t('cinta desde El Tejar', 'conveyor from El Tejar')}</text>
+            <text x={plant.conveyor.hasta[0] - 2.5} y="8" class="lbl lbl-s cinta" text-anchor="end">{t('cinta desde', 'conveyor from')}<tspan x={plant.conveyor.hasta[0] - 2.5} dy="1.15em">El Tejar</tspan></text>
             <!-- zonas -->
             {plant.zones.map(z => (
               <g class={`zone cat-${CATK[z.cat]} t-${z.type}`} data-id={z.id} data-cat={CATK[z.cat]} tabindex="0" role="button" aria-label={`${z.id}: ${d(z.name)}`}>
@@ -168,6 +168,9 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
     .lbl { font-family: var(--f-cond); font-weight: 500; fill: var(--muted); font-size: calc(12px * var(--upx)); }
     .lbl-n { fill: var(--ink); }
     .plan.dense .cinta { display: none; }
+    /* en el móvil, el número de la primera parada tapaba el rótulo de su nave */
+    .plan.dense .zid-tl { transform: translate(-1.2px, -1.2px); }
+    .plan.dense .rs-c { r: calc(7px * var(--upx)); }
     .lbl-c { font-family: var(--f-mono); fill: var(--ink); font-size: calc(11.5px * var(--upx)); }
     .acc { font-size: calc(11px * var(--upx)); }
     .cotas line { stroke: var(--ink); stroke-width: .35; }

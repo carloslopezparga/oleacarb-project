@@ -14,7 +14,7 @@
   let t = $state(1);          // progreso de la transición (1 = en reposo)
   let from: Mode = $state('mass');
   let info: Band | null = $state(null);
-  let pinned = false;
+  let pinned: Band | null = null;   // la que se ha dejado puesta con un clic
 
   // Emparejamiento por caudal: la banda mayor de un modo pasa a ser la mayor del otro.
   function slots(o: Orient) {
@@ -48,7 +48,7 @@
 
   function setMode(m: Mode) {
     if (m === mode) return;
-    info = null; pinned = false;
+    info = null; pinned = null;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     from = mode; mode = m;
     if (reduced) { t = 1; return; }
@@ -58,8 +58,8 @@
     requestAnimationFrame(step);
   }
   const show = (b: Band) => { if (!pinned) info = b; };
-  const hide = () => { if (!pinned) info = null; };
-  const pin = (b: Band) => { pinned = !(pinned && info === b); info = pinned ? b : null; };
+  const hide = () => { info = pinned; };
+  const pin = (b: Band) => { pinned = pinned === b ? null : b; info = pinned; };
 </script>
 
 <div class="sk" data-mode={mode}>

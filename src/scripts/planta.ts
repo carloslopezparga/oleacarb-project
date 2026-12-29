@@ -47,7 +47,7 @@ export function initPlanta(): void {
   // Rueda: solo cuando el plano está activo (tras un clic) o con Ctrl, para no secuestrar el scroll de la página.
   let active = false;
   let hintT = 0;
-  const showHint = (txt: string) => { hint.textContent = txt; hint.classList.add('is-on'); clearTimeout(hintT); hintT = window.setTimeout(() => hint.classList.remove('is-on'), 1400); };
+  const showHint = (txt: string, ms = 1400) => { hint.textContent = txt; hint.classList.add('is-on'); clearTimeout(hintT); hintT = window.setTimeout(() => hint.classList.remove('is-on'), ms); };
   map.addEventListener('pointerdown', () => { active = true; });
   document.addEventListener('pointerdown', (e) => { if (!map.contains(e.target as Node)) active = false; });
   svg.addEventListener('wheel', (e) => {
@@ -58,13 +58,16 @@ export function initPlanta(): void {
   }, { passive: false });
 
   // Arrastre con ratón; con el dedo, pellizco y desplazamiento a dos dedos (un dedo deja desplazar la página).
-  const ptrs = new Map<number, { x: number; y: number; type: string }>();
+  // El plano no se queda con el puntero hasta que se arrastra de verdad: si lo hiciera al pulsar, el clic le
+  // llegaría a él y no al edificio que tiene debajo, y su ficha no se abriría.
+  const DRAG = 4;   // píxeles que separan un clic de un arrastre
+  const ptrs = new Map<number, { x: number; y: number; x0: number; y0: number }>();
   let pinch0: { d: number; w: number } | null = null;
   let moved = false;
   svg.addEventListener('pointerdown', (e) => {
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
     moved = false;
-    if (e.pointerType === 'mouse') { svg.setPointerCapture(e.pointerId); svg.classList.add('is-drag'); }
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), w: vb.w };
@@ -74,7 +77,8 @@ export function initPlanta(): void {
   svg.addEventListener('pointermove', (e) => {
     const prev = ptrs.get(e.pointerId);
     if (!prev) return;
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { up(e); return; }   // se soltó fuera del plano
+    ptrs.set(e.pointerId, { ...prev, x: e.clientX, y: e.clientY });
     if (ptrs.size === 2 && pinch0) {
       const [a, b] = [...ptrs.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -86,9 +90,13 @@ export function initPlanta(): void {
       return;
     }
     if (e.pointerType !== 'mouse') return;
+    if (!moved) {
+      if (Math.hypot(e.clientX - prev.x0, e.clientY - prev.y0) < DRAG) return;
+      moved = true;
+      svg.setPointerCapture(e.pointerId); svg.classList.add('is-drag');
+    }
     const r = svg.getBoundingClientRect();
     const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
     vb.x -= dx / r.width * vb.w; vb.y -= dy / r.height * vb.h; clamp(); setVB();
   });
   const up = (e: PointerEvent) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; if (!ptrs.size) svg.classList.remove('is-drag'); };
@@ -147,11 +155,18 @@ export function initPlanta(): void {
   if (hasGL && (navigator.hardwareConcurrency || 0) >= 4) {
     btn3d.hidden = false;
     const label = btn3d.textContent;
+    const back = () => { map.inert = false; btn3d.disabled = false; btn3d.textContent = label; };
     btn3d.addEventListener('click', async () => {
       btn3d.disabled = true; btn3d.textContent = t('Cargando…', 'Loading…');
-      const m = await import('./plant3d');
-      await m.open3D(sec, { reduced, onClose: () => { btn3d.disabled = false; btn3d.textContent = label; btn3d.focus(); } });
-      btn3d.textContent = label;
+      try {
+        const m = await import('./plant3d');
+        await m.open3D(sec, { reduced, onClose: () => { back(); btn3d.focus(); } });
+        map.inert = true;   // la maqueta tapa el plano: que el tabulador no entre en lo que no se ve
+        btn3d.textContent = label;
+      } catch {
+        back();
+        showHint(t('No se ha podido abrir la maqueta 3D. Prueba a recargar la página.', 'The 3D model could not be opened. Try reloading the page.'), 5000);
+      }
     });
   }
 }

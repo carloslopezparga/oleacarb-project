@@ -51,5 +51,9 @@ const og = abs(VIDEO.og[lang]);
   <body class={bodyClass}>
     <Header page={page} />
     <slot />
+    <script>
+      import { keepUpWithTranslator } from '../scripts/traductor';
+      keepUpWithTranslator();
+    </script>
   </body>
 </html>

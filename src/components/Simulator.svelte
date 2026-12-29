@@ -204,8 +204,8 @@
 <div class="sim" data-ready={rolled}>
   <!-- barra fija del móvil con VAN y TIR -->
   <div class="sim-sticky" aria-hidden="true">
-    <span>{say('VAN', 'NPV')} <b class:neg={r.npv < 0}>{meur(kNpv.current, 1, true)}</b></span>
-    <span>{say('TIR', 'IRR')} <b>{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</b></span>
+    <span>{say('VAN', 'NPV')} <b class:neg={r.npv < 0} translate="no">{meur(kNpv.current, 1, true)}</b></span>
+    <span>{say('TIR', 'IRR')} <b translate="no">{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</b></span>
     <span class={`pill ${verdict.cls}`}>{verdict.t}</span>
   </div>
 
@@ -223,7 +223,7 @@
         <div class="sl">
           <label for={`sl-${s.key}`}>
             <span>{#if s.key === 'price_hc' && lang === 'es'}Precio del <em>hard carbon</em>{:else}{s.label}{/if}</span>
-            <output for={`sl-${s.key}`} class="num">
+            <output for={`sl-${s.key}`} class="num" translate="no">
               {#if k === 'price_hc'}{say(`${num(st[k], 2)}${THIN}€/kg`, `€${num(st[k], 2)}/kg`)}
               {:else if k === 'ms'}{num(st[k])}{THIN}{say('t/año', 't/year')}
               {:else if k === 'capex_f'}{st[k] === 1 ? '±' : st[k] > 1 ? '+' : '−'}{pct(Math.abs(st[k] - 1), 0)} · ×{num(st[k], 2)}
@@ -240,7 +240,7 @@
             {/if}
           </div>
           {#if k === 'price_hc'}<small>{s.nota} · {say('la marca es el precio mínimo para VAN\u00a0=\u00a00', 'the mark is the lowest price for NPV\u00a0=\u00a00')}</small>
-          {:else if k === 'mill'}<small>{s.nota} · {say(`rendimiento global: ${pct(r.b.hc / r.p.ms)} del hueso seco`, `overall yield: ${pct(r.b.hc / r.p.ms)} of the dry pits`)}{#if r.p.ms < st.ms - 0.5} · {say('hornos llenos: se compra menos hueso', 'kilns full: fewer pits are bought')}{/if}</small>
+          {:else if k === 'mill'}<small>{s.nota} · {say(`rendimiento global: ${pct(r.b.hc / r.p.ms)} del hueso seco`, `overall yield: ${pct(r.b.hc / r.p.ms)} of the dry pits`)}{#if r.p.ms < st.ms - 0.5}<span> · {say('hornos llenos: se compra menos hueso', 'kilns full: fewer pits are bought')}</span>{/if}</small>
           {:else if k === 'ms' && lang === 'en'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/year of hard carbon with {r.plant.nf} kilns and {num(r.p.ms / 0.89)}{THIN}t of pits bought (dry / 0.89). Design: 21,500{THIN}t.</small>
           {:else if k === 'ms'}<small>≈{THIN}{num(r.b.hc)}{THIN}t/año de <em>hard carbon</em> con {r.plant.nf} hornos y {num(r.p.ms / 0.89)}{THIN}t de hueso comprado (ms / 0,89). Diseño: 21.500{THIN}t.</small>
           {:else if k === 'capex_f'}<small>{say(`Inversión total en planta: ${meur(r.capex)} (precisión de ingeniería básica: ±${THIN}30${THIN}%)`, `Total plant investment: ${meur(r.capex)} (accuracy of basic engineering: ±30%)`)}</small>
@@ -263,10 +263,10 @@
 
     <div class="res">
       <dl class="kpis">
-        <div><dt>{say(`VAN real al 8${THIN}%`, 'Real NPV at 8%')}</dt><dd class:neg={r.npv < 0} class:pos={r.npv >= 0}><span class="num">{npv[0]}{npv[1]}</span><small>{npv[2]}</small></dd></div>
-        <div><dt>{say('TIR real del proyecto', 'Real IRR of the project')}</dt><dd><span class="num">{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</span></dd></div>
-        <div><dt>{say('Recuperación desde el arranque', 'Payback from start-up')}</dt><dd>{#if Number.isFinite(r.pb)}<span class="num">{num(kPb.current, 1)}</span><small>{say(`${THIN}años`, `${THIN}years`)}</small>{:else}<span class="nr">{years(NaN)}</span>{/if}</dd></div>
-        <div><dt>{say('Precio mínimo para VAN\u00a0=\u00a00', 'Lowest price for NPV\u00a0=\u00a00')}</dt><dd><span class="num">{say('', '€')}{num(kMin.current, 2)}</span><small>{say(`${THIN}€/kg`, '/kg')}</small></dd></div>
+        <div><dt>{say(`VAN real al 8${THIN}%`, 'Real NPV at 8%')}</dt><dd class:neg={r.npv < 0} class:pos={r.npv >= 0}><span class="num" translate="no">{npv[0]}{npv[1]}</span><small>{npv[2]}</small></dd></div>
+        <div><dt>{say('TIR real del proyecto', 'Real IRR of the project')}</dt><dd><span class="num" translate="no">{Number.isFinite(r.irr) ? pct(kIrr.current, 1) : '—'}</span></dd></div>
+        <div><dt>{say('Recuperación desde el arranque', 'Payback from start-up')}</dt><dd>{#if Number.isFinite(r.pb)}<span class="num" translate="no">{num(kPb.current, 1)}</span><small>{say(`${THIN}años`, `${THIN}years`)}</small>{:else}<span class="nr">{years(NaN)}</span>{/if}</dd></div>
+        <div><dt>{say('Precio mínimo para VAN\u00a0=\u00a00', 'Lowest price for NPV\u00a0=\u00a00')}</dt><dd><span class="num" translate="no">{say('', '€')}{num(kMin.current, 2)}</span><small>{say(`${THIN}€/kg`, '/kg')}</small></dd></div>
       </dl>
       <p class="verdict" aria-live="polite"><span class={`pill ${verdict.cls}`}>{verdict.t}</span><span>{verdict.s}</span></p>
 
@@ -362,7 +362,7 @@
           <div class="mc-out" bind:clientWidth={hw}>
             <p class="mc-p" aria-live="polite">
               {#if mcVals.length}
-                <b class="num">{pct(pPos, 1)}</b> {say('de VAN positivo', 'with a positive NPV')} · <span class="num">{num(mcVals.length)}</span> {say('de', 'of')} {num(mc.n)} · {say('la memoria da', 'the report gives')} {pct(memo, mcMode === 'hoy' ? 2 : 3)}
+                <span><b class="num" translate="no">{pct(pPos, 1)}</b> {say('de VAN positivo', 'with a positive NPV')} · <span class="num" translate="no">{num(mcVals.length)}</span> {say('de', 'of')} {num(mc.n)} · {say('la memoria da', 'the report gives')} {pct(memo, mcMode === 'hoy' ? 2 : 3)}</span>
               {:else}
                 <span class="sub">{say('Pulsa el botón: el histograma se llena en vivo. La memoria da', 'Press the button: the histogram fills up live. The report gives')} {pct(memo, mcMode === 'hoy' ? 2 : 3)}.</span>
               {/if}

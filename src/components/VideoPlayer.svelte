@@ -70,7 +70,7 @@
         {#if playing}<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.5" height="12" fill="currentColor" /><rect x="10.5" y="3" width="3.5" height="12" fill="currentColor" /></svg>
         {:else}<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3v12l10-6z" fill="currentColor" /></svg>{/if}
       </button>
-      <span class="vp-t mono">{fmt(now)}</span>
+      <span class="vp-t mono" translate="no">{fmt(now)}</span>
       <input class="vp-range" type="range" min="0" max={dur} step="0.1" value={now} oninput={seek} aria-label={t('Posición del vídeo', 'Position in the video')} aria-valuetext={`${fmt(now)} ${t('de', 'of')} ${fmt(Math.round(dur))}`} style:--p={`${(now / dur) * 100}%`} />
       <span class="vp-t mono">{fmt(Math.round(dur))}</span>
       <button type="button" class="vp-b" onclick={mute} aria-label={muted ? t('Activar el sonido', 'Unmute') : t('Silenciar', 'Mute')} aria-pressed={muted}>

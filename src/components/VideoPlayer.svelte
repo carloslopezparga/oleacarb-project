@@ -35,7 +35,7 @@
   function toggle() {
     if (!video) return;
     started = true;
-    if (video.paused) video.play(); else video.pause();
+    if (video.paused) video.play().catch(() => { /* se paró antes de empezar */ }); else video.pause();
   }
   function seek(e: Event) { if (video) video.currentTime = Number((e.currentTarget as HTMLInputElement).value); }
   function mute() { if (video) { video.muted = !video.muted; muted = video.muted; } }

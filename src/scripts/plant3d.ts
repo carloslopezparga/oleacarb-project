@@ -38,10 +38,11 @@ export async function open3D(sec: HTMLElement, opts: Opts): Promise<void> {
   const card = wrap.querySelector<HTMLElement>('.p3d-card')!;
   const tourBtn = wrap.querySelector<HTMLButtonElement>('.p3d-tour')!;
   const closeBtn = wrap.querySelector<HTMLButtonElement>('.p3d-close')!;
+  // Lo primero que puede fallar (un navegador sin memoria gráfica), antes de tapar el plano.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   wrap.hidden = false;
   document.documentElement.classList.add('p3d-open');
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

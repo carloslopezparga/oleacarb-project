@@ -85,7 +85,7 @@ Todas funcionan en carga en frío (iOS Safari y Chrome Android): la página espe
 
 JS de la carga inicial: 63 kB comprimidos (GSAP, ScrollTrigger, SplitText, Lenis y el código de la página). Las islas, three.js y el *worker* de Monte Carlo se cargan cuando hacen falta.
 
-**Pruebas e2e** (Playwright, Chromium y WebKit en 390 × 844 y 1440 × 900): las 12 anclas en carga en frío, el riel del viaje oculto al llegar a `/#proceso` y `/#planta`, la portada sin scroll a 1440 × 810, 1366 × 768 y 1440 × 900, ausencia de scroll horizontal de 360 a 1440 px, los cuatro escenarios del simulador (Prudente, Suelo, Realista y Realista + ayudas) y el estado en la URL, `/video` (src, póster, rangos y Open Graph), la página 404, el modo de movimiento reducido y los dos idiomas: mismas secciones y cifras, sin restos de español en la versión inglesa, y el enlace que conserva la sección y el escenario.
+**Pruebas e2e** (Playwright, Chromium y WebKit en 390 × 844 y 1440 × 900): las 12 anclas en carga en frío, el riel del viaje oculto al llegar a `/#proceso` y `/#planta`, la portada sin scroll a 1440 × 810, 1366 × 768 y 1440 × 900, ausencia de scroll horizontal de 360 a 1440 px, los cuatro escenarios del simulador (Prudente, Suelo, Realista y Realista + ayudas) y el estado en la URL, lo que se toca (los edificios del plano, las corrientes, las bandas de los balances y las pestañas) con el ratón, con el dedo y con el teclado, `/video` (src, póster, rangos y Open Graph), la página 404, el modo de movimiento reducido y los dos idiomas: mismas secciones y cifras, sin restos de español en la versión inglesa, y el enlace que conserva la sección y el escenario.
 
 Dos órdenes más que las del README:
 

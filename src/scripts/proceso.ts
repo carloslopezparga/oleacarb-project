@@ -72,23 +72,22 @@ export function initProceso(): void {
     g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !pinned) { const [x, y] = local(e); showFicha(id, x, y); } });
     g.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !pinned) { const [x, y] = local(e); showFicha(id, x, y); } });
     g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) hideFicha(); });
-    g.addEventListener('click', (e) => {
+    const pick = (x: number, y: number) => {
       if (mq.matches) {
         streams.forEach(s => s.classList.toggle('is-on', s.dataset.s === id));
         sheet.open(`<div class="ficha-m">${fichas[id]}</div>`);
         return;
       }
-      const [x, y] = local(e); pinned = pinned === id ? null : id;
+      pinned = pinned === id ? null : id;
       if (pinned) showFicha(id, x, y); else hideFicha();
-    });
-    g.addEventListener('focus', () => {
-      if (mq.matches) return;
-      const b = g.querySelector('.badge')!.getBoundingClientRect(), r = wrap.getBoundingClientRect();
-      showFicha(id, b.left - r.left + b.width / 2, b.top - r.top);
-    });
+    };
+    // Con el teclado no hay puntero: la ficha sale junto al número de la corriente.
+    const badge = () => { const b = g.querySelector('.badge')!.getBoundingClientRect(); return local({ clientX: b.left + b.width / 2, clientY: b.top }); };
+    g.addEventListener('click', (e) => { const [x, y] = local(e); pick(x, y); });
+    g.addEventListener('focus', () => { if (!mq.matches) { const [x, y] = badge(); showFicha(id, x, y); } });
     g.addEventListener('blur', () => { if (!pinned) hideFicha(); });
     g.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { clientX: 0, clientY: 0 })); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const [x, y] = badge(); pick(x, y); }
       if (e.key === 'Escape') hideFicha();
     });
   });

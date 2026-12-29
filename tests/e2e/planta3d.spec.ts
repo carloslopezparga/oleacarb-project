@@ -23,6 +23,9 @@ test('«Ver en 3D» abre la maqueta y se cierra con Escape', async ({ page }) =>
   await open.click();
   await expect(page.locator('.p3d-canvas canvas')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: 'Recorrido' })).toBeVisible();
+  // el plano queda tapado: el tabulador no entra en él
+  await page.keyboard.press('Shift+Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('.pl-map'))).toBe(false);
   await page.keyboard.press('Escape');
   await expect(page.locator('.p3d')).toBeHidden();
   await expect(open).toBeFocused();

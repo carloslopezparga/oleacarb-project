@@ -126,8 +126,6 @@
     const a = Math.min(t.lo, t.hi), b = Math.max(t.lo, t.hi);
     return [{ cls: 'b-neg', from: a, to: Math.min(b, now) }, { cls: 'b-pos', from: Math.max(a, now), to: b }].filter(p => p.to > p.from);
   };
-  let trows: TRes[] = $state([]);
-  let tT = 0;
   const fmtT = (fmt: string, v: number, key: string) => {
     if (fmt === 'x') return '×' + num(v, 2);
     if (fmt === 'pct0') return pct(v, 0);
@@ -135,14 +133,17 @@
     if (key === 'delay') return num(v) + THIN + (v === 1 ? say('año', 'year') : say('años', 'years'));
     const d = /\{:\.(\d)f\}/.exec(fmt); return num(v, d ? Number(d[1]) : 0);
   };
-  function runTornado() {
+  function runTornado(): TRes[] {
     const base = overridesFromState(st);
-    trows = tornado.map(row => {
+    return tornado.map(row => {
       const lo = simulate({ ...base, [row.key]: row.lo }).npv, hi = simulate({ ...base, [row.key]: row.hi }).npv;
       return { label: row.label, lo, hi, vlo: fmtT(row.fmt, row.lo, row.key), vhi: fmtT(row.fmt, row.hi, row.key), span: Math.abs(hi - lo) };
     }).sort((a, b) => b.span - a.span);
   }
-  $effect(() => { void r; clearTimeout(tT); tT = window.setTimeout(runTornado, 120); });
+  // El primero sale ya en el HTML: se ve sin JavaScript, al imprimir y sin que la página dé un salto.
+  let trows: TRes[] = $state(runTornado());
+  let tT = 0;
+  $effect(() => { void r; clearTimeout(tT); tT = window.setTimeout(() => { trows = runTornado(); }, 120); });
   let tw = $state(640);
   const tX = $derived.by(() => {
     const vals = trows.flatMap(t => [t.lo, t.hi]).concat(r.npv);
@@ -400,8 +401,9 @@
   .sim-sticky b { font: 600 18px var(--f-serif); font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--olive-l); }
   .sim-sticky b.neg { color: var(--terra-l); }
   .sim-sticky .pill { margin-left: auto; }
+  @media (max-width: 300px) { .sim-sticky .pill { display: none; } .share { white-space: normal; } }
   .sim-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gutter); align-items: start; }
-  .ctrl { display: grid; gap: 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
+  .ctrl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .presets legend, .aid legend { font: 500 12px var(--f-mono); color: var(--muted); margin-bottom: 8px; padding: 0; }
@@ -437,6 +439,7 @@
   .mark .mono { position: absolute; top: 30px; left: 50%; transform: translateX(calc(-1% * var(--p))); font-size: 11.5px; color: var(--terra); white-space: nowrap; }
   .aid-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .aid-b .btn { padding: 0 6px; font-size: 14px; }
+  @media (max-width: 380px) { .aid-b { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .share { justify-self: start; }
 
   .res { display: grid; gap: 16px; }

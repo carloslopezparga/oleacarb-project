@@ -134,5 +134,9 @@ const lat = num(territory.planta.lat, 2), lon = num(Math.abs(territory.planta.lo
       .hero-cta .btn { width: 100%; }
       .hero-loc .alt { display: none; }
     }
+    @media (max-width: 300px) {
+      .figs { grid-template-columns: minmax(0, 1fr); }
+      .figs li:nth-child(even) { padding-left: 0; border-left: 0; }
+    }
   }
 </style>

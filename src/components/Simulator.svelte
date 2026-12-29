@@ -109,10 +109,23 @@
     return null;
   });
   const minI = $derived(r.cum.indexOf(Math.min(...r.cum)));
+  // Los dos rótulos van a un lado de su punto; si por ahí se salen del gráfico, van al otro.
+  const LETTER = 6.4; // lo que ocupa cada una, de media
+  const minLab = $derived(`${say('exposición máx.', 'largest exposure')} ${meur(r.minCash)}`);
+  const minX = $derived(xb(minI) + bw);
+  const minLeft = $derived(minX + 8 + minLab.length * LETTER > cw - 4);
+  const pbLab = $derived(`${say('recupera', 'pays back')} · ${years(r.pb)}`);
+  const pbRight = $derived(pbX !== null && pbX - 6 - pbLab.length * LETTER < M.l);
   const ticksX = $derived(cw < 520 ? [2027, 2032, 2042, 2051] : [2027, 2032, 2037, 2042, 2047, 2051]);
 
   // ---------- tornado en vivo ----------
   interface TRes { label: string; lo: number; hi: number; vlo: string; vhi: string; span: number }
+  /** Los dos trozos de una barra: lo que queda por debajo del VAN actual y lo que queda por encima. Si el valor
+      elegido cae fuera del rango de la memoria, la barra entera está a un lado y no toca la línea. */
+  const pieces = (t: TRes, now: number) => {
+    const a = Math.min(t.lo, t.hi), b = Math.max(t.lo, t.hi);
+    return [{ cls: 'b-neg', from: a, to: Math.min(b, now) }, { cls: 'b-pos', from: Math.max(a, now), to: b }].filter(p => p.to > p.from);
+  };
   let trows: TRes[] = $state([]);
   let tT = 0;
   const fmtT = (fmt: string, v: number, key: string) => {
@@ -135,7 +148,8 @@
     const vals = trows.flatMap(t => [t.lo, t.hi]).concat(r.npv);
     const lo = Math.min(...vals, -5), hi = Math.max(...vals, 5);
     const lw = tw < 520 ? 0 : 230;
-    return { s: scaleLinear().domain([lo, hi]).nice().range([lw + 8, tw - 12]), lw };
+    // A los lados queda sitio para el valor de cada extremo.
+    return { s: scaleLinear().domain([lo, hi]).nice().range(lw ? [lw + 44, tw - 50] : [8, tw - 12]), lw };
   });
 
   // ---------- Monte Carlo (Web Worker, bajo demanda) ----------
@@ -222,7 +236,7 @@
               oninput={(e) => setKey(k, Number((e.currentTarget as HTMLInputElement).value))}
               aria-valuetext={k === 'price_hc' ? `${num(st[k], 2)} ${say('euros por kilo', 'euros per kilo')}` : undefined} />
             {#if k === 'price_hc'}
-              <span class="mark" style:left={`${pminPos}%`} aria-hidden="true"><i></i><span class="mono">{say('mín.', 'min.')} {num(pmin, 2)}</span></span>
+              <span class="mark" style:left={`${pminPos}%`} style:--p={pminPos} aria-hidden="true"><i></i><span class="mono">{pmin < s.min! ? '← ' : ''}{say('mín.', 'min.')} {num(pmin, 2)}{pmin > s.max! ? ' →' : ''}</span></span>
             {/if}
           </div>
           {#if k === 'price_hc'}<small>{s.nota} · {say('la marca es el precio mínimo para VAN\u00a0=\u00a00', 'the mark is the lowest price for NPV\u00a0=\u00a00')}</small>
@@ -270,10 +284,10 @@
           <!-- la raya va antes que los rótulos: así no los tacha -->
           {#if pbX !== null}<line x1={pbX} x2={pbX} y1={M.t} y2={ch - M.b} class="mk-pb" />{/if}
           <!-- exposición máxima -->
-          <circle cx={xb(minI) + bw} cy={yS(r.cum[minI])} r="4.5" class="mk-min" />
-          <text x={xb(minI) + bw + 8} y={yS(r.cum[minI]) + 4} class="ann">{say('exposición máx.', 'largest exposure')} {meur(r.minCash)}</text>
+          <circle cx={minX} cy={yS(r.cum[minI])} r="4.5" class="mk-min" />
+          <text x={minX + (minLeft ? -8 : 8)} y={minLeft ? Math.min(yS(r.cum[minI]) + 15, ch - M.b - 4) : yS(r.cum[minI]) + 4} class="ann" text-anchor={minLeft ? 'end' : 'start'}>{minLab}</text>
           {#if pbX !== null}
-            <text x={pbX - 6} y={M.t + 10} class="ann" text-anchor="end">{say('recupera', 'pays back')} · {years(r.pb)}</text>
+            <text x={pbX + (pbRight ? 6 : -6)} y={M.t + 10} class="ann" text-anchor={pbRight ? 'start' : 'end'}>{pbLab}</text>
           {/if}
           {#each ticksX as y (y)}
             <text x={xb(y - 2027) + bw / 2} y={ch - 10} class="ax" text-anchor="middle">{y}</text>
@@ -304,8 +318,9 @@
                     <span class="tl">{t.label}</span>
                     <svg viewBox={`0 0 ${tw} 26`} aria-hidden="true">
                       <line x1={tX.s(r.npv)} x2={tX.s(r.npv)} y1="0" y2="26" class="base" />
-                      <rect x={Math.min(tX.s(t.lo), tX.s(r.npv))} width={Math.abs(tX.s(t.lo) - tX.s(r.npv))} y="5" height="16" class={t.lo < r.npv ? 'b-neg' : 'b-pos'} />
-                      <rect x={Math.min(tX.s(t.hi), tX.s(r.npv))} width={Math.abs(tX.s(t.hi) - tX.s(r.npv))} y="5" height="16" class={t.hi < r.npv ? 'b-neg' : 'b-pos'} />
+                      {#each pieces(t, r.npv) as p (p.cls)}
+                        <rect x={tX.s(p.from)} width={Math.max(1, tX.s(p.to) - tX.s(p.from))} y="5" height="16" class={p.cls} />
+                      {/each}
                     </svg>
                     <span class="tv mono">{t.vlo}: {signed(t.lo, 1)} · {t.vhi}: {signed(t.hi, 1)}</span>
                   </li>
@@ -319,12 +334,16 @@
                 {/each}
                 {#each trows as t, i (t.label)}
                   <text x="0" y={i * 30 + 19} class="tlab">{t.label}</text>
-                  <rect x={Math.min(tX.s(t.lo), tX.s(r.npv))} width={Math.abs(tX.s(t.lo) - tX.s(r.npv))} y={i * 30 + 6} height="18" class={t.lo < r.npv ? 'b-neg' : 'b-pos'} />
-                  <rect x={Math.min(tX.s(t.hi), tX.s(r.npv))} width={Math.abs(tX.s(t.hi) - tX.s(r.npv))} y={i * 30 + 6} height="18" class={t.hi < r.npv ? 'b-neg' : 'b-pos'} />
+                  {#each pieces(t, r.npv) as p (p.cls)}
+                    <rect x={tX.s(p.from)} width={Math.max(1, tX.s(p.to) - tX.s(p.from))} y={i * 30 + 6} height="18" class={p.cls} />
+                  {/each}
+                {/each}
+                <!-- la línea va antes que los valores: así no los tacha -->
+                <line x1={tX.s(r.npv)} x2={tX.s(r.npv)} y1="0" y2={trows.length * 30 + 4} class="base" />
+                {#each trows as t, i (t.label)}
                   <text x={Math.min(tX.s(t.lo), tX.s(t.hi)) - 5} y={i * 30 + 19} class="tval" text-anchor="end">{t.lo < t.hi ? t.vlo : t.vhi}</text>
                   <text x={Math.max(tX.s(t.lo), tX.s(t.hi)) + 5} y={i * 30 + 19} class="tval">{t.lo < t.hi ? t.vhi : t.vlo}</text>
                 {/each}
-                <line x1={tX.s(r.npv)} x2={tX.s(r.npv)} y1="0" y2={trows.length * 30 + 4} class="base" />
               </svg>
             {/if}
           </div>
@@ -406,7 +425,8 @@
   input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--ion-d); }
   .mark { position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none; display: grid; justify-items: center; transition: left 160ms ease-out; }
   .mark i { width: 2px; height: 12px; background: var(--terra); }
-  .mark .mono { position: absolute; top: 30px; font-size: 11.5px; color: var(--terra); white-space: nowrap; }
+  /* En el centro del carril el texto va centrado en la marca; hacia los extremos se arrima, y no se sale. */
+  .mark .mono { position: absolute; top: 30px; left: 50%; transform: translateX(calc(-1% * var(--p))); font-size: 11.5px; color: var(--terra); white-space: nowrap; }
   .aid-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .aid-b .btn { padding: 0 6px; font-size: 14px; }
   .share { justify-self: start; }
@@ -450,7 +470,7 @@
   .tor-w, .mc-out { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px 12px 8px; }
   .tor-w svg, .mc-out svg { width: 100%; height: auto; display: block; }
   .tlab { font: 500 12.5px var(--f-sans); fill: var(--ink); }
-  .tval { font: 500 11.5px var(--f-mono); fill: var(--muted); }
+  .tval { font: 500 11.5px var(--f-mono); fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
   .base { stroke: var(--ink); stroke-width: 1.6; }
   .tor-m { display: grid; gap: 10px; margin: 0; }
   .tor-m li { display: grid; gap: 2px; }

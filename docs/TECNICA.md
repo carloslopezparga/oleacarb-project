@@ -42,8 +42,8 @@ Notas para quien vaya a tocar el código o a publicar la web. Qué es el proyect
 - `src/fonts/`: subconjuntos de glifos (flechas, signos y subíndices), el del logotipo y sus licencias OFL.
 - `public/`: el vídeo (720p, 1080p y póster), sus subtítulos en inglés (`subtitles/`), `img/` y los iconos.
 - `tests/`: `model.test.ts`, `montecarlo.test.ts`, `idiomas.test.ts` y las e2e (`e2e/*.spec.ts`).
-- `docs/`: `CASE_STUDY.md` y `CASE_STUDY.es.md` (cómo se consigue que la web no contradiga a la memoria), `TECNICA.md` (estas notas), `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `hero.svg`, `reference/`, `brand/`, `readme/` y `screens/` (con `screens/revision/`).
-- `.design/`: `DESIGN.md` (sistema común aplicado a esta web), `README.md` y `hero.py` (genera `docs/hero.svg`).
+- `docs/`: `CASE_STUDY.md` y `CASE_STUDY.es.md` (cómo se consigue que la web no contradiga a la memoria), `TECNICA.md` (estas notas), `BRIEF.md`, `PROMPT.md`, `DIRECCION.md`, `reference/`, `brand/` y `readme/`.
+- `.design/`: `DESIGN.md` (sistema común aplicado a esta web) y `README.md` (dónde vive en el código).
 
 ## Dos idiomas
 
@@ -89,7 +89,7 @@ JS de la carga inicial: 63 kB comprimidos (GSAP, ScrollTrigger, SplitText, Leni
 
 Dos órdenes más que las del README:
 
-- `npm run screens`<br>Capturas de revisión, en `docs/screens/`.
+- `npm run screens`<br>Capturas de revisión, en `docs/screens/`: 56, de cada sección a 390 y 1.440 px. No se suben, porque envejecen con la web.
 - `E2E_BASE_URL=https://oleacarb.vercel.app npx playwright test`<br>Las mismas pruebas e2e, contra producción.
 
 ## Despliegue en Vercel

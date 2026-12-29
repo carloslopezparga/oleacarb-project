@@ -6,5 +6,5 @@ test-results/
 playwright-report/
 .lighthouseci/
 *.log
+/docs/screens/
 .DS_Store
-/wk-tmp.mjs

@@ -7,6 +7,7 @@ const PAIRS = [['/', '/en'], ['/video', '/en/video']] as const;
 async function read(page: Page, path: string): Promise<Record<string, string>> {
   await page.emulateMedia({ reducedMotion: 'reduce' });   // sin cuentas a medias
   await page.goto(path, { waitUntil: 'load' });
+  if (path.endsWith('/video')) await page.locator('.vp.is-ready').waitFor();   // los mandos salen al activarse el reproductor
   return page.evaluate(() => {
     const out: Record<string, string> = {};
     for (const block of document.querySelectorAll('main > section[id], main > .wrap, .site-head, #menu')) {

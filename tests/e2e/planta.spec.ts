@@ -34,12 +34,14 @@ test('un edificio pulsado antes de que la ficha esté lista también la abre', a
   let release = () => {};
   const held = new Promise<void>(r => { release = r; });
   await page.route(/PlantSheet[^/]*\.js/, async route => { await held; await route.continue(); });
-  // Safari no da la página por cargada, ni las letras por listas, mientras falte ese archivo: basta con que responda el plano.
-  await page.goto('/#planta', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.zone[data-id="N4"]')).toHaveClass(/is-on/);
-  const p = await middle(page, 'N1');
-  if (wide(page)) await page.mouse.click(p.x, p.y); else await page.touchscreen.tap(p.x, p.y);
-  await expect(page.locator('.zone[data-id="N1"]')).toHaveClass(/is-on/);
+  // Sin «#planta»: mientras la página se asienta, ese enlace la vuelve a colocar y el edificio se mueve de sitio.
+  // Y sin esperar a que cargue: Safari no la da por cargada mientras falte ese archivo.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(async () => {
+    const p = await middle(page, 'N1');
+    if (wide(page)) await page.mouse.click(p.x, p.y); else await page.touchscreen.tap(p.x, p.y);
+    await expect(page.locator('.zone[data-id="N1"]')).toHaveClass(/is-on/, { timeout: 1000 });
+  }).toPass({ timeout: 40000 });
   release();
   await expect(page.locator('.pficha .pf-tag')).toHaveText(/^N1/);
   if (!wide(page)) await expect(page.locator('.pf-close')).toBeFocused();

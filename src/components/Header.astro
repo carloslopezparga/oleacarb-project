@@ -93,6 +93,8 @@ const label = (id: string) => SECTIONS.find(s => s[0] === id)![1];
   .l-code { display: none; }
   @media (max-width: 1240px) { .head-nav { display: none; } .head-lang { margin-left: auto; } }
   @media (max-width: 350px) { .menu-btn .bars { display: none; } }
+  /* La letra ampliada en el móvil deja la pantalla en 260 px: la marca se queda en la hoja */
+  @media (max-width: 300px) { .head-row :global(.wm) { display: none; } }
   /* En el móvil se ve el código y se lee el nombre. */
   @media (max-width: 480px) {
     .head-row { gap: 12px; } .l-code { display: inline; }

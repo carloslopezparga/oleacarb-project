@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-for (const path of ['/', '/en']) for (const width of [360, 375, 390, 768, 1024, 1440]) {
+// 280: un móvil con la página ampliada al 140 %.
+for (const path of ['/', '/en']) for (const width of [280, 320, 360, 375, 390, 768, 1024, 1440]) {
   test(`${path} sin scroll horizontal a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path, { waitUntil: 'load' });

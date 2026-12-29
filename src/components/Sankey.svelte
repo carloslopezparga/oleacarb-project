@@ -105,7 +105,7 @@
 
   <p class="sk-info" aria-live="polite">
     {#if info}
-      <b>{info.label}</b> <span class="num">{info.value}</span> · <span class="num">{info.pct}</span> {say('de la entrada', 'of the input')}
+      <span><b>{info.label}</b> <span class="num">{info.value}</span> · <span class="num">{info.pct}</span> {say('de la entrada', 'of the input')}</span>
     {:else}
       <span class="sk-hint">{say('Toca una banda para ver su valor y su peso sobre la entrada.', 'Tap a band to see its value and its share of the input.')}</span>
     {/if}

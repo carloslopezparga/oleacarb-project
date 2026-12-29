@@ -31,7 +31,7 @@ jobs:
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
 
   e2e:
-    name: E2E (Chromium y WebKit)
+    name: E2E (Chromium, WebKit y Firefox)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -46,7 +46,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test
+      - run: xvfb-run -a npx playwright test
+        env:
+          HOME: /root # Firefox no arranca si la carpeta personal es de otro usuario
       - uses: actions/upload-artifact@v6
         if: failure()
         with:

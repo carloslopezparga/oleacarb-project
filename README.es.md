@@ -84,7 +84,7 @@ Se abre en `http://localhost:4321`. Lo demás:
 - `npm run build` y `npm run preview`<br>La web estática, en `dist/`, y verla.
 - `npm test`<br>Vitest: el modelo, los formatos, el Monte Carlo y las cifras de los dos idiomas.
 - `npm run check`<br>`astro check`, con TypeScript estricto.
-- `npm run test:e2e`<br>Playwright, en Chromium y WebKit, contra la versión compilada.
+- `npm run test:e2e`<br>Playwright, en Chromium, WebKit y Firefox, contra la versión compilada.
 - `npm run lhci`<br>Lighthouse de móvil sobre `dist/`.
 
 ## Cómo está hecha

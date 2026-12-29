@@ -17,7 +17,8 @@ export default defineConfig({
     { name: 'chromium-movil', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'chromium-escritorio', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'webkit-iphone', use: { ...devices['iPhone 13'] } },
-    { name: 'webkit-escritorio', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } }
+    { name: 'webkit-escritorio', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'firefox-escritorio', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } }
   ],
   webServer: local ? { command: 'npm run preview -- --port 4321', url: 'http://localhost:4321', reuseExistingServer: true, timeout: 60_000 } : undefined
 });

@@ -139,7 +139,7 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip i.cat-proc { background: var(--olive); } .chip i.cat-alm { background: var(--ochre); } .chip i.cat-serv { background: var(--muted); }
     .chip i.cat-seg { background: var(--terra); } .chip i.cat-pers { background: var(--ion-d); }
-    .pl-actions { display: flex; gap: 8px; }
+    .pl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .pl-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gutter); align-items: start; }
     .pl-fig { padding: 10px; position: relative; }
     .pl-map { position: relative; overflow: hidden; touch-action: pan-y; outline: none; }

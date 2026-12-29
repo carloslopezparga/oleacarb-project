@@ -20,17 +20,50 @@ function anchorOffset(el: HTMLElement): number {
 export function scrollToId(id: string, immediate = false): void {
   const el = document.getElementById(id);
   if (!el) return;
+  // Las secciones lejanas no se maquetan hasta que se acercan (content-visibility, en components.css) y hasta entonces
+  // miden 1.600 px de mentira: el salto se quedaba corto, a veces en otra sección. Desde el primero, se maquetan todas.
+  document.documentElement.classList.add('laid-out');
   const off = id === 'inicio' ? 0 : anchorOffset(el);
-  const lenis = getLenis();
-  if (lenis) {
-    // Lenis guarda el alto de la página: tras montar los fijados de GSAP hay que recalcularlo.
-    lenis.resize();
-    lenis.scrollTo(el, { offset: -off, immediate: immediate || reduced, force: true, duration: 1.1 });
-  } else {
-    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
-    window.scrollTo({ top: y, behavior: immediate || reduced ? 'instant' : 'smooth' });
-  }
+  go(el, off, immediate || reduced);
+  arrive(el, off);
   if (immediate) ScrollTrigger.update();
+}
+
+function go(el: HTMLElement, off: number, instant: boolean): void {
+  const lenis = getLenis();
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+  if (lenis) {
+    // Lenis guarda el alto de la página: tras montar los fijados de GSAP hay que recalcularlo. Se le da la altura y no
+    // la sección, que él descontaría su margen otra vez.
+    lenis.resize();
+    lenis.scrollTo(y, { immediate: instant, force: true, duration: 1.1 });
+  } else {
+    window.scrollTo({ top: y, behavior: instant ? 'instant' : 'smooth' });
+  }
+}
+
+let trip = 0;
+
+/** Al pararse, si algo de lo que se ha pasado ha cambiado de alto (el simulador al despertar), se corrige. Si la persona
+ *  mueve la página o salta a otro sitio, se deja. */
+function arrive(el: HTMLElement, off: number): void {
+  const mine = ++trip;
+  let y = -1, still = 0, tries = 0;
+  const leave = () => { if (trip === mine) trip++; };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'mousedown']) window.addEventListener(ev, leave, { once: true, passive: true });
+  const look = () => {
+    if (trip !== mine) return;
+    still = Math.abs(window.scrollY - y) < 1 ? still + 1 : 0;
+    y = window.scrollY;
+    if (still > 8) {
+      const end = document.documentElement.scrollHeight - window.innerHeight - y < 2;
+      if (Math.abs(el.getBoundingClientRect().top - off) < 2 || (end && el.getBoundingClientRect().top > off) || ++tries > 4) return;
+      go(el, off, true);
+      still = 0;
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
 }
 
 let userMoved = false;

@@ -39,6 +39,8 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 1600px;
   }
+  /* Para saltar a una hacen falta los altos de verdad: src/lib/anchors.ts. */
+  .laid-out .sec[id] { content-visibility: visible; }
 
   /* ---------- capítulos de carbón ---------- */
   .chapter { position: relative; isolation: isolate; }

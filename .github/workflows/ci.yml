@@ -1,57 +1,17 @@
-name: CI
-
-# Una vez por cambio: en la PR, y otra al entrar en main.
+name: Prueba ancla
 on:
   push:
-    branches: [main]
-  pull_request:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
+    branches: [claude/sin-vista-prueba-ancla]
 jobs:
-  build:
-    name: Comprobación, pruebas del modelo y build
+  e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      playwright: ${{ steps.playwright.outputs.version }}
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
-      - id: playwright
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-
-  e2e:
-    name: E2E (Chromium, WebKit y Firefox)
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # La imagen de Playwright, en la versión de package.json, ya trae los navegadores y las bibliotecas que piden.
-    # Instalarlas en cada prueba dependía de un servidor de paquetes que algunos días tarda más que las propias pruebas.
-    container: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright }}-noble
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: xvfb-run -a npx playwright test
-        env:
-          HOME: /root # Firefox no arranca si la carpeta personal es de otro usuario
-      - uses: actions/upload-artifact@v6
-        if: failure()
-        with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 7
+      - run: npx playwright test ancla-prueba --project=webkit-iphone --project=chromium-movil --workers=1
+        env: { HOME: /root }

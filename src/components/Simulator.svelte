@@ -401,8 +401,9 @@
   .sim-sticky b { font: 600 18px var(--f-serif); font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--olive-l); }
   .sim-sticky b.neg { color: var(--terra-l); }
   .sim-sticky .pill { margin-left: auto; }
+  @media (max-width: 300px) { .sim-sticky .pill { display: none; } .share { white-space: normal; } }
   .sim-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gutter); align-items: start; }
-  .ctrl { display: grid; gap: 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
+  .ctrl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 22px; position: sticky; top: calc(var(--header-h) + 16px); }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .presets legend, .aid legend { font: 500 12px var(--f-mono); color: var(--muted); margin-bottom: 8px; padding: 0; }
@@ -438,6 +439,7 @@
   .mark .mono { position: absolute; top: 30px; left: 50%; transform: translateX(calc(-1% * var(--p))); font-size: 11.5px; color: var(--terra); white-space: nowrap; }
   .aid-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .aid-b .btn { padding: 0 6px; font-size: 14px; }
+  @media (max-width: 380px) { .aid-b { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .share { justify-self: start; }
 
   .res { display: grid; gap: 16px; }

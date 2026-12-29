@@ -30,6 +30,32 @@ test('un clic o un toque en un edificio abre su ficha', async ({ page }) => {
   }
 });
 
+test('un edificio pulsado antes de que la ficha esté lista también la abre', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>(r => { release = r; });
+  await page.route(/PlantSheet[^/]*\.js/, async route => { await held; await route.continue(); });
+  // Sin «#planta»: mientras la página se asienta, ese enlace la vuelve a colocar y el edificio se mueve de sitio.
+  // Y sin esperar a que cargue: Safari no la da por cargada mientras falte ese archivo.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(async () => {
+    const p = await middle(page, 'N1');
+    if (wide(page)) await page.mouse.click(p.x, p.y); else await page.touchscreen.tap(p.x, p.y);
+    await expect(page.locator('.zone[data-id="N1"]')).toHaveClass(/is-on/, { timeout: 1000 });
+  }).toPass({ timeout: 40000 });
+  release();
+  await expect(page.locator('.pficha .pf-tag')).toHaveText(/^N1/);
+  if (!wide(page)) await expect(page.locator('.pf-close')).toBeFocused();
+});
+
+test('la chimenea, que es un punto en el plano, también se puede pulsar', async ({ page }) => {
+  await go(page, 'planta');
+  const hit = page.locator('.zone[data-id="CH"] .zhit');
+  await hit.scrollIntoViewIfNeeded();
+  const r = (await hit.boundingBox())!, p = { x: r.x + r.width * 0.7, y: r.y + r.height / 2 };   // sobre su rótulo
+  if (wide(page)) await page.mouse.click(p.x, p.y); else await page.touchscreen.tap(p.x, p.y);
+  await expect(page.locator('.pficha .pf-tag')).toHaveText(/^CH/);
+});
+
 test('arrastrar mueve el plano y no abre ninguna ficha', async ({ page }) => {
   test.skip(!wide(page), 'con el dedo se mueve con dos');
   await go(page, 'planta');

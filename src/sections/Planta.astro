@@ -65,7 +65,10 @@ const ROUTE_IDS = new Set(plant.route.map(r => r.zone));   // en estas naves el 
                 {z.type === 'silo' ? <>
                   <rect x={z.x} y={z.y} width={z.w} height={z.h} class="zhit" />
                   {silos.map(([a, b]) => <circle cx={z.x + a} cy={z.y + b} r="5.25" class="zshape" />)}
-                </> : z.id === 'CH' ? <circle cx={z.x + z.w / 2} cy={z.y + z.h / 2} r="2.2" class="zshape chim" />
+                </> : z.id === 'CH' ? <>
+                  <rect x={z.x + z.w / 2 - 4} y={z.y + z.h / 2 - 4} width="17" height="9.5" class="zhit" />
+                  <circle cx={z.x + z.w / 2} cy={z.y + z.h / 2} r="2.2" class="zshape chim" />
+                </>
                   : <rect x={z.x} y={z.y} width={z.w} height={z.h} class="zshape" />}
                 {z.id === 'CH'
                   ? <text x={z.x + z.w + 2} y={z.y + z.h / 2} class="zid" dominant-baseline="central">CH</text>

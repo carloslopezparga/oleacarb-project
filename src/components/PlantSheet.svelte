@@ -1,7 +1,7 @@
 <script lang="ts">
   /* Ficha de un edificio de la planta. En escritorio es una tarjeta al lado del plano;
      en el móvil, una hoja inferior arrastrable. La abren el plano 2D y la maqueta 3D con el evento plant:select. */
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { pick } from '../i18n/pick';
   import type { Lang } from '../lib/format';
   interface Zone {
@@ -22,17 +22,25 @@
   const zone = $derived(zones.find(z => z.id === sel) ?? zones[0]);
   const isMobile = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 900px)').matches;
 
+  function choose(id: string, quiet = false) {
+    if (!zones.some(z => z.id === id)) return;
+    sel = id;
+    if (!isMobile() || quiet) return;
+    if (!open) opener = document.activeElement as HTMLElement | SVGElement | null;
+    open = true;
+    window.dispatchEvent(new CustomEvent('sheet:open', { detail: panel }));
+    tick().then(() => closeBtn?.focus({ preventScroll: true }));
+  }
+  // El plano responde antes de que esta ficha esté lista: si ya se ha pulsado un edificio, se pone al día.
+  onMount(() => {
+    const id = document.querySelector<SVGGElement>('#planta .zone.is-on')?.dataset.id;
+    if (id && id !== sel) choose(id);
+  });
+
   $effect(() => {
     const onSel = (e: Event) => {
       const { id, quiet } = (e as CustomEvent<{ id: string; quiet?: boolean }>).detail;
-      if (!zones.some(z => z.id === id)) return;
-      sel = id;
-      if (isMobile() && !quiet) {
-        if (!open) opener = document.activeElement as HTMLElement | SVGElement | null;
-        open = true;
-        window.dispatchEvent(new CustomEvent('sheet:open', { detail: panel }));
-        tick().then(() => closeBtn?.focus({ preventScroll: true }));
-      }
+      choose(id, quiet);
     };
     const onClose = () => { open = false; };
     const onOther = (e: Event) => { if ((e as CustomEvent<HTMLElement>).detail !== panel) open = false; };

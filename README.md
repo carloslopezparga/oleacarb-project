@@ -106,3 +106,7 @@ Project of Group T1 of *Proyectos* (55000037), GITI, ETSII, Universidad Politéc
 As the site itself says, its content was made with the help of Claude Code and of GitHub repositories, and the information was checked against research done with Claude. [The full bibliography is there](https://oleacarb.vercel.app/en#fuentes).
 
 Cover photo: Veinticuatro de Jahén, CC BY-SA 4.0, in duotone. Typefaces under the SIL Open Font License 1.1: Syne, Instrument Sans, IBM Plex and Source Serif 4 ([licences](src/fonts)).
+
+## License
+
+The code is [MIT](LICENSE) © 2026 Carlos López Parga. The content is not part of it: the texts, the figures, the drawings and the video are the work of Group T1. The cover photo and the typefaces keep their own licences.

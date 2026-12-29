@@ -34,7 +34,8 @@ test('un edificio pulsado antes de que la ficha esté lista también la abre', a
   let release = () => {};
   const held = new Promise<void>(r => { release = r; });
   await page.route(/PlantSheet[^/]*\.js/, async route => { await held; await route.continue(); });
-  await go(page, 'planta');
+  await page.goto('/#planta', { waitUntil: 'domcontentloaded' });   // Safari no da la página por cargada hasta tenerla
+  await ready(page, 'planta');
   const p = await middle(page, 'N1');
   if (wide(page)) await page.mouse.click(p.x, p.y); else await page.touchscreen.tap(p.x, p.y);
   await expect(page.locator('.zone[data-id="N1"]')).toHaveClass(/is-on/);

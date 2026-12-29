@@ -13,5 +13,5 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test ancla-prueba --project=webkit-iphone --project=chromium-movil --workers=1
+      - run: npx playwright test ancla-prueba --project=webkit-iphone --project=webkit-escritorio --project=chromium-movil --project=chromium-escritorio --workers=2
         env: { HOME: /root }

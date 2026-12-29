@@ -1,0 +1,34 @@
+/* Contraste alto de Windows (colores forzados). El sistema quita los fondos, y con ellos lo que está
+   elegido, los raíles y las barras. Lo elegido pasa a los colores del sistema; los dibujos conservan
+   su papel y su tinta, como una lámina impresa. Fuera de capas: manda sobre todas. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [role="tab"][aria-selected="true"] {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+  [aria-pressed="true"] *,
+  [role="tab"][aria-selected="true"] * { color: inherit; }
+
+  .chip i { forced-color-adjust: none; }
+
+  /* Con papel propio. */
+  .field, .fc, .tor-w, .mc-out { forced-color-adjust: none; }
+
+  /* Dibujados sobre el de la página: se les da uno. */
+  .waffle-fig, .value, .capital, .fp, .conesa {
+    color: var(--ink);
+    background: var(--surface);
+    outline: 10px solid var(--surface);
+    forced-color-adjust: none;
+  }
+
+  figure.ring, .sk-svg {
+    color: var(--char-ink);
+    background: var(--char);
+    outline: 10px solid var(--char);
+    forced-color-adjust: none;
+  }
+}

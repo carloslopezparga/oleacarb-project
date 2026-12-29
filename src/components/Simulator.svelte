@@ -420,6 +420,14 @@
   input[type='range']::-moz-range-progress { height: 4px; background: var(--ink); }
   input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--ink); }
   input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--ink); }
+  @media (forced-colors: active) {
+    input[type='range'] { forced-color-adjust: none; }
+    input[type='range']::-webkit-slider-runnable-track { background: linear-gradient(Highlight 0 0) 0 50% / var(--f) 4px no-repeat, linear-gradient(CanvasText 0 0) 0 50% / 100% 1px no-repeat; }
+    input[type='range']::-moz-range-track { height: 1px; background: CanvasText; }
+    input[type='range']::-moz-range-progress { background: Highlight; }
+    input[type='range']::-webkit-slider-thumb { background: Highlight; border-color: Canvas; box-shadow: 0 0 0 1px Highlight; }
+    input[type='range']::-moz-range-thumb { background: Highlight; border-color: Canvas; box-shadow: 0 0 0 1px Highlight; }
+  }
   input[type='range']:focus-visible { outline: none; }
   input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ion-d); }
   input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--ion-d); }

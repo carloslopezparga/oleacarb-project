@@ -116,6 +116,7 @@
   .vp-t { font-size: 12.5px; color: var(--char-muted); min-width: 3ch; }
   .vp-range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; background: transparent; cursor: pointer; }
   .vp-range::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--accent) var(--p), var(--char-rule) var(--p)); }
+  @media (forced-colors: active) { .vp-bar { color: var(--char-ink); forced-color-adjust: none; } }
   .vp-range::-moz-range-track { height: 4px; background: var(--char-rule); }
   .vp-range::-moz-range-progress { height: 4px; background: var(--accent); }
   .vp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--accent); }

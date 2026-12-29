@@ -106,3 +106,7 @@ Proyecto del Grupo T1 de Proyectos (55000037), GITI, ETSII, Universidad Politéc
 Como dice la propia web, su contenido se hizo con ayuda de Claude Code y de repositorios de GitHub, y la información se contrastó con investigaciones hechas con Claude. [La bibliografía completa está allí](https://oleacarb.vercel.app/#fuentes).
 
 Foto de portada: Veinticuatro de Jahén, CC BY-SA 4.0, virada a duotono. Letras con licencia SIL Open Font License 1.1: Syne, Instrument Sans, IBM Plex y Source Serif 4 ([licencias](src/fonts)).
+
+## Licencia
+
+El código es [MIT](LICENSE) © 2026 Carlos López Parga. El contenido no entra: los textos, las cifras, los dibujos y el vídeo son trabajo del Grupo T1. La foto de portada y las letras conservan la suya.
